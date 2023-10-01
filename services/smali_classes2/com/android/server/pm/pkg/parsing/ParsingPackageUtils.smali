@@ -802,25 +802,27 @@
     const/4 v0, 0x2
 
     :cond_7
-    if-eqz p2, :cond_e
+    if-eqz p2, :cond_f
+
+    const/4 v0, 0x1
 
     invoke-static {p0, p1, v0}, Landroid/util/apk/ApkSignatureVerifier;->unsafeGetCertsWithoutVerification(Landroid/content/pm/parsing/result/ParseInput;Ljava/lang/String;I)Landroid/content/pm/parsing/result/ParseResult;
 
     move-result-object v1
 
-    goto :goto_12
+    goto :goto_13
 
-    :cond_e
+    :cond_f
     invoke-static {p0, p1, v0}, Landroid/util/apk/ApkSignatureVerifier;->verify(Landroid/content/pm/parsing/result/ParseInput;Ljava/lang/String;I)Landroid/content/pm/parsing/result/ParseResult;
 
     move-result-object v1
 
-    :goto_12
+    :goto_13
     invoke-interface {v1}, Landroid/content/pm/parsing/result/ParseResult;->isError()Z
 
     move-result v2
 
-    if-eqz v2, :cond_1d
+    if-eqz v2, :cond_1e
 
     invoke-interface {p0, v1}, Landroid/content/pm/parsing/result/ParseInput;->error(Landroid/content/pm/parsing/result/ParseResult;)Landroid/content/pm/parsing/result/ParseResult;
 
@@ -828,14 +830,14 @@
 
     return-object v2
 
-    :cond_1d
+    :cond_1e
     sget-object v2, Landroid/content/pm/SigningDetails;->UNKNOWN:Landroid/content/pm/SigningDetails;
 
-    if-ne p4, v2, :cond_22
+    if-ne p4, v2, :cond_23
 
     return-object v1
 
-    :cond_22
+    :cond_23
     invoke-virtual {p4}, Landroid/content/pm/SigningDetails;->getSignatures()[Landroid/content/pm/Signature;
 
     move-result-object v2
@@ -854,7 +856,7 @@
 
     move-result v2
 
-    if-nez v2, :cond_50
+    if-nez v2, :cond_51
 
     const/16 v2, -0x68
 
@@ -882,7 +884,7 @@
 
     return-object v2
 
-    :cond_50
+    :cond_51
     invoke-interface {p0, p4}, Landroid/content/pm/parsing/result/ParseInput;->success(Ljava/lang/Object;)Landroid/content/pm/parsing/result/ParseResult;
 
     move-result-object v2

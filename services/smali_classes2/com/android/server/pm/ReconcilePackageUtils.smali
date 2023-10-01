@@ -134,7 +134,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_3b5
+    if-eqz v0, :cond_3bb
 
     invoke-interface/range {v16 .. v16}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -547,7 +547,7 @@
 
     move-object/from16 v39, v10
 
-    goto/16 :goto_35e
+    goto/16 :goto_364
 
     :cond_1b1
     new-instance v0, Lcom/android/server/pm/ReconcileFailure;
@@ -857,7 +857,7 @@
     :goto_2a4
     move-object v0, v10
 
-    goto/16 :goto_35e
+    goto/16 :goto_364
 
     :catch_2a7
     move-exception v0
@@ -899,17 +899,23 @@
     :goto_2c1
     and-int/lit8 v2, v3, 0x10
 
-    if-eqz v2, :cond_3ad
+    if-eqz v2, :cond_3b3
 
     invoke-interface {v1}, Lcom/android/server/pm/parsing/pkg/ParsedPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
     move-result-object v2
 
-    if-eqz v11, :cond_33d
+    if-eqz v11, :cond_343
 
     iget-object v9, v11, Lcom/android/server/pm/SharedUserSetting;->signaturesChanged:Ljava/lang/Boolean;
 
-    if-eqz v9, :cond_32b
+    if-eqz v9, :cond_331
+
+    invoke-interface {v1}, Lcom/android/server/pm/parsing/pkg/AndroidPackage;->isSignedWithPlatformKey()Z
+
+    move-result v9
+
+    if-nez v9, :cond_331
 
     invoke-interface {v1}, Lcom/android/server/pm/parsing/pkg/ParsedPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
@@ -923,7 +929,7 @@
 
     move-result v9
 
-    if-nez v9, :cond_32b
+    if-nez v9, :cond_331
 
     const-string/jumbo v4, "ro.product.first_api_level"
 
@@ -935,7 +941,7 @@
 
     const/16 v5, 0x1d
 
-    if-gt v4, v5, :cond_304
+    if-gt v4, v5, :cond_30a
 
     new-instance v4, Lcom/android/server/pm/ReconcileFailure;
 
@@ -963,7 +969,7 @@
 
     throw v4
 
-    :cond_304
+    :cond_30a
     new-instance v4, Ljava/lang/IllegalStateException;
 
     new-instance v5, Ljava/lang/StringBuilder;
@@ -1002,7 +1008,7 @@
 
     throw v4
 
-    :cond_32b
+    :cond_331
     const/4 v9, 0x1
 
     iget-object v10, v11, Lcom/android/server/pm/SharedUserSetting;->signatures:Lcom/android/server/pm/PackageSignatures;
@@ -1021,12 +1027,12 @@
 
     move/from16 v33, v9
 
-    goto :goto_33f
+    goto :goto_345
 
-    :cond_33d
+    :cond_343
     move-object/from16 v19, v2
 
-    :goto_33f
+    :goto_345
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -1057,7 +1063,7 @@
 
     move-object/from16 v0, v19
 
-    :goto_35e
+    :goto_364
     new-instance v10, Lcom/android/server/pm/ReconciledPackage;
 
     iget-object v4, v7, Lcom/android/server/pm/ScanResult;->mPkgSetting:Lcom/android/server/pm/PackageSetting;
@@ -1144,7 +1150,7 @@
 
     goto/16 :goto_36
 
-    :cond_3ad
+    :cond_3b3
     move-object/from16 v19, v1
 
     new-instance v1, Lcom/android/server/pm/ReconcileFailure;
@@ -1153,7 +1159,7 @@
 
     throw v1
 
-    :cond_3b5
+    :cond_3bb
     move-object/from16 v38, v9
 
     move-object/from16 v39, v10
@@ -1170,12 +1176,12 @@
 
     move-result-object v0
 
-    :goto_3c4
+    :goto_3ca
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v1
 
-    if-eqz v1, :cond_427
+    if-eqz v1, :cond_42d
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -1197,7 +1203,7 @@
 
     and-int/lit8 v4, v4, 0x10
 
-    if-nez v4, :cond_41e
+    if-nez v4, :cond_424
 
     iget-object v4, v3, Lcom/android/server/pm/ScanResult;->mRequest:Lcom/android/server/pm/ScanRequest;
 
@@ -1205,14 +1211,14 @@
 
     and-int/lit8 v4, v4, 0x10
 
-    if-eqz v4, :cond_3eb
+    if-eqz v4, :cond_3f1
 
     move-object/from16 v29, v2
 
-    goto :goto_3c4
+    goto :goto_3ca
 
-    :cond_3eb
-    :try_start_3eb
+    :cond_3f1
+    :try_start_3f1
     invoke-interface {v15, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v4
@@ -1222,8 +1228,8 @@
     iget-object v5, v3, Lcom/android/server/pm/ScanResult;->mRequest:Lcom/android/server/pm/ScanRequest;
 
     iget-object v5, v5, Lcom/android/server/pm/ScanRequest;->mParsedPackage:Lcom/android/server/pm/parsing/pkg/ParsedPackage;
-    :try_end_3f5
-    .catch Lcom/android/server/pm/PackageManagerException; {:try_start_3eb .. :try_end_3f5} :catch_40b
+    :try_end_3fb
+    .catch Lcom/android/server/pm/PackageManagerException; {:try_start_3f1 .. :try_end_3fb} :catch_411
 
     move-object/from16 v6, p1
 
@@ -1231,14 +1237,14 @@
 
     move-object/from16 v7, v39
 
-    :try_start_3fb
+    :try_start_401
     invoke-virtual {v6, v5, v7, v8}, Lcom/android/server/pm/SharedLibrariesImpl;->collectSharedLibraryInfos(Lcom/android/server/pm/parsing/pkg/AndroidPackage;Ljava/util/Map;Ljava/util/Map;)Ljava/util/ArrayList;
 
     move-result-object v5
 
     iput-object v5, v4, Lcom/android/server/pm/ReconciledPackage;->mCollectedSharedLibraryInfos:Ljava/util/ArrayList;
-    :try_end_401
-    .catch Lcom/android/server/pm/PackageManagerException; {:try_start_3fb .. :try_end_401} :catch_409
+    :try_end_407
+    .catch Lcom/android/server/pm/PackageManagerException; {:try_start_401 .. :try_end_407} :catch_40f
 
     nop
 
@@ -1248,14 +1254,14 @@
 
     move-object/from16 v38, v8
 
-    goto :goto_3c4
+    goto :goto_3ca
 
-    :catch_409
+    :catch_40f
     move-exception v0
 
-    goto :goto_412
+    goto :goto_418
 
-    :catch_40b
+    :catch_411
     move-exception v0
 
     move-object/from16 v6, p1
@@ -1264,7 +1270,7 @@
 
     move-object/from16 v7, v39
 
-    :goto_412
+    :goto_418
     new-instance v4, Lcom/android/server/pm/ReconcileFailure;
 
     iget v5, v0, Lcom/android/server/pm/PackageManagerException;->error:I
@@ -1277,7 +1283,7 @@
 
     throw v4
 
-    :cond_41e
+    :cond_424
     move-object/from16 v6, p1
 
     move-object/from16 v8, v38
@@ -1286,8 +1292,8 @@
 
     move-object/from16 v29, v2
 
-    goto :goto_3c4
+    goto :goto_3ca
 
-    :cond_427
+    :cond_42d
     return-object v15
 .end method

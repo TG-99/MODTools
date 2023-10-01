@@ -799,6 +799,10 @@
 
     nop
 
+    and-int/lit8 v0, p1, 0x10
+
+    if-nez v0, :cond_e
+
     invoke-interface {p0}, Lcom/android/server/pm/parsing/pkg/AndroidPackage;->getTargetSdkVersion()I
 
     move-result v0
@@ -807,6 +811,12 @@
 
     move-result v0
 
+    goto :goto_f
+
+    :cond_e
+    const/4 v0, 0x1
+
+    :goto_f
     invoke-interface {p0}, Lcom/android/server/pm/parsing/pkg/AndroidPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
     move-result-object v1
@@ -815,11 +825,11 @@
 
     move-result v1
 
-    if-lt v1, v0, :cond_14
+    if-lt v1, v0, :cond_1a
 
     return-void
 
-    :cond_14
+    :cond_1a
     new-instance v1, Lcom/android/server/pm/PackageManagerException;
 
     const/16 v2, -0x67

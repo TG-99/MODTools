@@ -787,6 +787,18 @@
     return v1
 
     :cond_c
+    invoke-interface {v0}, Lcom/android/server/pm/pkg/PackageStateInternal;->getPkg()Lcom/android/server/pm/parsing/pkg/AndroidPackage;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_3e
+
+    invoke-interface {v3}, Lcom/android/server/pm/parsing/pkg/AndroidPackage;->isSignedWithPlatformKey()Z
+
+    move-result v3
+
+    if-nez v3, :cond_3d
+
     invoke-interface {v0}, Lcom/android/server/pm/pkg/PackageStateInternal;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
     move-result-object v2
@@ -805,7 +817,7 @@
 
     move-result v3
 
-    if-nez v3, :cond_31
+    if-nez v3, :cond_3d
 
     iget-object v3, p0, Lcom/android/server/pm/PackageManagerService$PackageManagerInternalImpl;->this$0:Lcom/android/server/pm/PackageManagerService;
 
@@ -823,12 +835,12 @@
 
     move-result v3
 
-    if-eqz v3, :cond_32
+    if-eqz v3, :cond_3e
 
-    :cond_31
+    :cond_3d
     const/4 v1, 0x1
 
-    :cond_32
+    :cond_3e
     return v1
 .end method
 

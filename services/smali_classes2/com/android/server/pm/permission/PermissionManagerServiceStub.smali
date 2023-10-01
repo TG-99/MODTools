@@ -51,3 +51,15 @@
 
     return v0
 .end method
+
+.method public onAppPermFlagsModified(Ljava/lang/String;Ljava/lang/String;IIIIZ)V
+    .registers 8
+
+    return-void
+.end method
+
+.method public onAppRuntimePermStateModified(Ljava/lang/String;Ljava/lang/String;ZIIZ)V
+    .registers 7
+
+    return-void
+.end method

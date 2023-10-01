@@ -15694,6 +15694,12 @@
 
     nop
 
+    invoke-interface {p1}, Lcom/android/server/pm/parsing/pkg/AndroidPackage;->isSignedWithPlatformKey()Z
+
+    move-result v3
+
+    if-nez v3, :cond_46
+
     invoke-direct {p0, p2}, Lcom/android/server/pm/permission/PermissionManagerServiceImpl;->getSourcePackageSigningDetails(Lcom/android/server/pm/permission/Permission;)Landroid/content/pm/SigningDetails;
 
     move-result-object v3
@@ -15710,7 +15716,7 @@
 
     move-result v4
 
-    if-nez v4, :cond_40
+    if-nez v4, :cond_46
 
     invoke-interface {p1}, Lcom/android/server/pm/parsing/pkg/AndroidPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
@@ -15724,7 +15730,7 @@
 
     move-result v4
 
-    if-nez v4, :cond_40
+    if-nez v4, :cond_46
 
     invoke-interface {v2}, Lcom/android/server/pm/parsing/pkg/AndroidPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
@@ -15738,12 +15744,12 @@
 
     move-result v4
 
-    if-eqz v4, :cond_41
+    if-eqz v4, :cond_47
 
-    :cond_40
+    :cond_46
     const/4 v1, 0x1
 
-    :cond_41
+    :cond_47
     return v1
 .end method
 
@@ -18756,6 +18762,16 @@
 
     invoke-direct/range {v0 .. v6}, Lcom/android/server/pm/permission/PermissionManagerServiceImpl;->grantRuntimePermissionInternal(Ljava/lang/String;Ljava/lang/String;ZIILcom/android/server/pm/permission/PermissionManagerServiceImpl$PermissionCallback;)V
 
+    invoke-static {}, Lcom/android/server/pm/permission/PermissionManagerServiceStub;->get()Lcom/android/server/pm/permission/PermissionManagerServiceStub;
+
+    move-result-object v0
+
+    move v6, v3
+
+    const/4 v3, 0x1
+
+    invoke-virtual/range {v0 .. v6}, Lcom/android/server/pm/permission/PermissionManagerServiceStub;->onAppRuntimePermStateModified(Ljava/lang/String;Ljava/lang/String;ZIIZ)V
+
     return-void
 .end method
 
@@ -21213,6 +21229,16 @@
 
     invoke-direct/range {v0 .. v7}, Lcom/android/server/pm/permission/PermissionManagerServiceImpl;->revokeRuntimePermissionInternal(Ljava/lang/String;Ljava/lang/String;ZIILjava/lang/String;Lcom/android/server/pm/permission/PermissionManagerServiceImpl$PermissionCallback;)V
 
+    invoke-static {}, Lcom/android/server/pm/permission/PermissionManagerServiceStub;->get()Lcom/android/server/pm/permission/PermissionManagerServiceStub;
+
+    move-result-object v0
+
+    move v6, v3
+
+    const/4 v3, 0x0
+
+    invoke-virtual/range {v0 .. v6}, Lcom/android/server/pm/permission/PermissionManagerServiceStub;->onAppRuntimePermStateModified(Ljava/lang/String;Ljava/lang/String;ZIIZ)V
+
     return-void
 .end method
 
@@ -21260,6 +21286,16 @@
     move v5, p3
 
     invoke-direct/range {v0 .. v7}, Lcom/android/server/pm/permission/PermissionManagerServiceImpl;->revokeRuntimePermissionInternal(Ljava/lang/String;Ljava/lang/String;ZIILjava/lang/String;Lcom/android/server/pm/permission/PermissionManagerServiceImpl$PermissionCallback;)V
+
+    invoke-static {}, Lcom/android/server/pm/permission/PermissionManagerServiceStub;->get()Lcom/android/server/pm/permission/PermissionManagerServiceStub;
+
+    move-result-object v0
+
+    move v6, v3
+
+    const/4 v3, 0x0
+
+    invoke-virtual/range {v0 .. v6}, Lcom/android/server/pm/permission/PermissionManagerServiceStub;->onAppRuntimePermStateModified(Ljava/lang/String;Ljava/lang/String;ZIIZ)V
 
     return-void
 .end method
@@ -21706,6 +21742,12 @@
     move v8, v0
 
     invoke-direct/range {v1 .. v9}, Lcom/android/server/pm/permission/PermissionManagerServiceImpl;->updatePermissionFlagsInternal(Ljava/lang/String;Ljava/lang/String;IIIIZLcom/android/server/pm/permission/PermissionManagerServiceImpl$PermissionCallback;)V
+
+    invoke-static {}, Lcom/android/server/pm/permission/PermissionManagerServiceStub;->get()Lcom/android/server/pm/permission/PermissionManagerServiceStub;
+
+    move-result-object v1
+
+    invoke-virtual/range {v1 .. v8}, Lcom/android/server/pm/permission/PermissionManagerServiceStub;->onAppPermFlagsModified(Ljava/lang/String;Ljava/lang/String;IIIIZ)V
 
     return-void
 .end method

@@ -4168,7 +4168,11 @@
 
     const/4 v6, 0x1
 
-    if-eqz v4, :cond_9e
+    if-eqz v4, :cond_a1
+
+    array-length v4, v4
+
+    if-eqz v4, :cond_a1
 
     nop
 
@@ -4182,7 +4186,7 @@
 
     const/16 v7, 0x8
 
-    if-nez v4, :cond_2e
+    if-nez v4, :cond_31
 
     invoke-virtual {p0}, Lcom/android/server/pm/PackageSetting;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
@@ -4192,23 +4196,23 @@
 
     move-result v4
 
-    if-eqz v4, :cond_2c
+    if-eqz v4, :cond_2f
 
-    goto :goto_2e
+    goto :goto_31
 
-    :cond_2c
+    :cond_2f
     move v4, v5
 
-    goto :goto_2f
+    goto :goto_32
 
-    :cond_2e
-    :goto_2e
+    :cond_31
+    :goto_31
     move v4, v6
 
-    :goto_2f
-    if-nez v4, :cond_3c
+    :goto_32
+    if-nez v4, :cond_3f
 
-    if-eqz p4, :cond_3c
+    if-eqz p4, :cond_3f
 
     invoke-virtual {p0}, Lcom/android/server/pm/PackageSetting;->getSignatures()Lcom/android/server/pm/PackageSignatures;
 
@@ -4220,10 +4224,10 @@
 
     move v3, v4
 
-    :cond_3c
-    if-nez v4, :cond_5a
+    :cond_3f
+    if-nez v4, :cond_5d
 
-    if-eqz p5, :cond_5a
+    if-eqz p5, :cond_5d
 
     nop
 
@@ -4235,7 +4239,7 @@
 
     move-result v8
 
-    if-nez v8, :cond_58
+    if-nez v8, :cond_5b
 
     invoke-virtual {p0}, Lcom/android/server/pm/PackageSetting;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
@@ -4245,30 +4249,30 @@
 
     move-result v7
 
-    if-eqz v7, :cond_56
+    if-eqz v7, :cond_59
 
-    goto :goto_58
+    goto :goto_5b
 
-    :cond_56
+    :cond_59
     move v7, v5
 
-    goto :goto_59
+    goto :goto_5c
 
-    :cond_58
-    :goto_58
+    :cond_5b
+    :goto_5b
     move v7, v6
 
-    :goto_59
+    :goto_5c
     move v4, v7
 
-    :cond_5a
-    if-nez v4, :cond_6d
+    :cond_5d
+    if-nez v4, :cond_70
 
     invoke-static/range {p2 .. p2}, Lcom/android/server/pm/PackageManagerServiceUtils;->isApkVerificationForced(Lcom/android/server/pm/PackageSetting;)Z
 
     move-result v7
 
-    if-eqz v7, :cond_6d
+    if-eqz v7, :cond_70
 
     invoke-virtual {p0}, Lcom/android/server/pm/PackageSetting;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
@@ -4280,15 +4284,15 @@
 
     move-result v4
 
-    goto :goto_6f
+    goto :goto_72
 
-    :cond_6d
+    :cond_70
     move-object/from16 v8, p2
 
-    :goto_6f
-    if-nez v4, :cond_7b
+    :goto_72
+    if-nez v4, :cond_7e
 
-    if-eqz p6, :cond_7b
+    if-eqz p6, :cond_7e
 
     invoke-virtual {p0}, Lcom/android/server/pm/PackageSetting;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
@@ -4298,12 +4302,12 @@
 
     move-result v4
 
-    :cond_7b
-    if-eqz v4, :cond_7e
-
-    goto :goto_a0
-
     :cond_7e
+    if-eqz v4, :cond_81
+
+    goto :goto_a3
+
+    :cond_81
     new-instance v5, Lcom/android/server/pm/PackageManagerException;
 
     const/4 v6, -0x7
@@ -4336,11 +4340,11 @@
 
     throw v5
 
-    :cond_9e
+    :cond_a1
     move-object/from16 v8, p2
 
-    :goto_a0
-    if-eqz v0, :cond_1a5
+    :goto_a3
+    if-eqz v0, :cond_1a8
 
     invoke-virtual {p1}, Lcom/android/server/pm/SharedUserSetting;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
@@ -4348,7 +4352,7 @@
 
     sget-object v7, Landroid/content/pm/SigningDetails;->UNKNOWN:Landroid/content/pm/SigningDetails;
 
-    if-eq v4, v7, :cond_1a5
+    if-eq v4, v7, :cond_1a8
 
     nop
 
@@ -4366,13 +4370,13 @@
 
     move-result-object v7
 
-    if-nez v4, :cond_d1
+    if-nez v4, :cond_d4
 
     invoke-virtual {v7}, Landroid/util/ArraySet;->size()I
 
     move-result v9
 
-    if-ne v9, v6, :cond_d1
+    if-ne v9, v6, :cond_d4
 
     invoke-virtual {v7, v5}, Landroid/util/ArraySet;->valueAt(I)Ljava/lang/Object;
 
@@ -4388,14 +4392,14 @@
 
     move-result v9
 
-    if-eqz v9, :cond_d1
+    if-eqz v9, :cond_d4
 
     const/4 v4, 0x1
 
-    :cond_d1
-    if-nez v4, :cond_db
+    :cond_d4
+    if-nez v4, :cond_de
 
-    if-eqz p4, :cond_db
+    if-eqz p4, :cond_de
 
     iget-object v9, v0, Lcom/android/server/pm/SharedUserSetting;->signatures:Lcom/android/server/pm/PackageSignatures;
 
@@ -4403,12 +4407,12 @@
 
     move-result v4
 
-    :cond_db
+    :cond_de
     const/4 v9, 0x2
 
-    if-nez v4, :cond_f7
+    if-nez v4, :cond_fa
 
-    if-eqz p5, :cond_f7
+    if-eqz p5, :cond_fa
 
     iget-object v10, v0, Lcom/android/server/pm/SharedUserSetting;->signatures:Lcom/android/server/pm/PackageSignatures;
 
@@ -4418,7 +4422,7 @@
 
     move-result v10
 
-    if-nez v10, :cond_f4
+    if-nez v10, :cond_f7
 
     iget-object v10, v0, Lcom/android/server/pm/SharedUserSetting;->signatures:Lcom/android/server/pm/PackageSignatures;
 
@@ -4428,37 +4432,37 @@
 
     move-result v10
 
-    if-eqz v10, :cond_f5
+    if-eqz v10, :cond_f8
 
-    :cond_f4
+    :cond_f7
     move v5, v6
 
-    :cond_f5
+    :cond_f8
     move v4, v5
 
     or-int/2addr v3, v4
 
-    :cond_f7
+    :cond_fa
     const-string v5, "Package "
 
     const/4 v6, -0x8
 
-    if-eqz v4, :cond_17c
+    if-eqz v4, :cond_17f
 
     invoke-virtual/range {p3 .. p3}, Landroid/content/pm/SigningDetails;->hasPastSigningCertificates()Z
 
     move-result v10
 
-    if-eqz v10, :cond_154
+    if-eqz v10, :cond_157
 
     const/4 v10, 0x0
 
-    :goto_103
+    :goto_106
     invoke-virtual {v7}, Landroid/util/ArraySet;->size()I
 
     move-result v11
 
-    if-ge v10, v11, :cond_154
+    if-ge v10, v11, :cond_157
 
     invoke-virtual {v7, v10}, Landroid/util/ArraySet;->valueAt(I)Ljava/lang/Object;
 
@@ -4474,11 +4478,11 @@
 
     move-result v12
 
-    if-eqz v12, :cond_11a
+    if-eqz v12, :cond_11d
 
-    goto :goto_151
+    goto :goto_154
 
-    :cond_11a
+    :cond_11d
     nop
 
     invoke-interface {v11}, Lcom/android/server/pm/pkg/PackageStateInternal;->getSigningDetails()Landroid/content/pm/SigningDetails;
@@ -4489,17 +4493,17 @@
 
     move-result v13
 
-    if-eqz v13, :cond_151
+    if-eqz v13, :cond_154
 
     invoke-virtual {v1, v12, v9}, Landroid/content/pm/SigningDetails;->checkCapability(Landroid/content/pm/SigningDetails;I)Z
 
     move-result v13
 
-    if-eqz v13, :cond_12c
+    if-eqz v13, :cond_12f
 
-    goto :goto_151
+    goto :goto_154
 
-    :cond_12c
+    :cond_12f
     new-instance v9, Lcom/android/server/pm/PackageManagerException;
 
     new-instance v13, Ljava/lang/StringBuilder;
@@ -4536,13 +4540,13 @@
 
     throw v9
 
-    :cond_151
-    :goto_151
+    :cond_154
+    :goto_154
     add-int/lit8 v10, v10, 0x1
 
-    goto :goto_103
+    goto :goto_106
 
-    :cond_154
+    :cond_157
     iget-object v9, v0, Lcom/android/server/pm/SharedUserSetting;->signatures:Lcom/android/server/pm/PackageSignatures;
 
     iget-object v9, v9, Lcom/android/server/pm/PackageSignatures;->mSigningDetails:Landroid/content/pm/SigningDetails;
@@ -4551,11 +4555,11 @@
 
     move-result v9
 
-    if-eqz v9, :cond_15f
+    if-eqz v9, :cond_162
 
-    goto :goto_1a5
+    goto :goto_1a8
 
-    :cond_15f
+    :cond_162
     new-instance v9, Lcom/android/server/pm/PackageManagerException;
 
     new-instance v10, Ljava/lang/StringBuilder;
@@ -4584,7 +4588,7 @@
 
     throw v9
 
-    :cond_17c
+    :cond_17f
     new-instance v9, Lcom/android/server/pm/PackageManagerException;
 
     new-instance v10, Ljava/lang/StringBuilder;
@@ -4625,8 +4629,8 @@
 
     throw v9
 
-    :cond_1a5
-    :goto_1a5
+    :cond_1a8
+    :goto_1a8
     return v3
 .end method
 
