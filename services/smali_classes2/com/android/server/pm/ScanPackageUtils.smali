@@ -566,11 +566,11 @@
 
     move-result v0
 
-    if-nez v0, :cond_b0
+    if-nez v0, :cond_a8
 
-    if-eqz p2, :cond_ae
+    if-eqz p2, :cond_a6
 
-    invoke-interface {p2}, Lcom/android/server/pm/parsing/pkg/AndroidPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
+    invoke-interface {p0}, Lcom/android/server/pm/parsing/pkg/ParsedPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
 
     move-result-object v0
 
@@ -578,39 +578,31 @@
 
     move-result-object v0
 
-    invoke-interface {p0}, Lcom/android/server/pm/parsing/pkg/ParsedPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, Landroid/content/pm/SigningDetails;->getSignatures()[Landroid/content/pm/Signature;
-
-    move-result-object v3
-
-    invoke-static {v0, v3}, Lcom/android/server/pm/PackageManagerServiceUtils;->compareSignatures([Landroid/content/pm/Signature;[Landroid/content/pm/Signature;)I
+    invoke-static {v0}, Lmiui/content/pm/ExtraPackageManager;->isTrustedPlatformSignature([Landroid/content/pm/Signature;)Z
 
     move-result v0
 
-    if-nez v0, :cond_ae
+    if-eqz v0, :cond_a6
 
-    goto :goto_b0
+    goto :goto_a8
 
-    :cond_ae
+    :cond_a6
     move v1, v2
 
-    goto :goto_b1
+    goto :goto_a9
 
-    :cond_b0
-    :goto_b0
+    :cond_a8
+    :goto_a8
     nop
 
-    :goto_b1
+    :goto_a9
     invoke-interface {p0, v1}, Lcom/android/server/pm/parsing/pkg/ParsedPackage;->setSignedWithPlatformKey(Z)Lcom/android/server/pm/parsing/pkg/ParsedPackage;
 
     invoke-interface {p0}, Lcom/android/server/pm/parsing/pkg/ParsedPackage;->isSystem()Z
 
     move-result v0
 
-    if-nez v0, :cond_c1
+    if-nez v0, :cond_b9
 
     invoke-interface {p0}, Lcom/android/server/pm/parsing/pkg/ParsedPackage;->clearOriginalPackages()Lcom/android/server/pm/parsing/pkg/ParsedPackage;
 
@@ -618,7 +610,7 @@
 
     invoke-interface {v0}, Lcom/android/server/pm/parsing/pkg/ParsedPackage;->clearAdoptPermissions()Lcom/android/server/pm/parsing/pkg/ParsedPackage;
 
-    :cond_c1
+    :cond_b9
     invoke-static {p0, p3}, Lcom/android/server/pm/parsing/library/PackageBackwardCompatibility;->modifySharedLibraries(Lcom/android/server/pm/parsing/pkg/ParsedPackage;Z)V
 
     return-void
