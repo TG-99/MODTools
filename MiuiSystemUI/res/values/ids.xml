@@ -2093,4 +2093,8 @@
     <item type="id" name="zero_delete_button" />
     <item type="id" name="weather_city" />
     <item type="id" name="weather_temp" />
+    <item type="id" name="statusbar_logo" />
+    <item type="id" name="right_clock_layout" />
+    <item type="id" name="Reboot" />
+    <item type="id" name="Recovery" />
 </resources>

@@ -6482,7 +6482,6 @@
     <style name="TextAppearance.MediaRouter.Title" parent="@style/TextAppearance.AppCompat.Title" />
     <style name="TextAppearance.NotificationImportanceApp" parent="@style/TextAppearance">
         <item name="android:textSize">@dimen/notification_importance_channel_group_text</item>
-        <item name="android:textSize">@dimen/notification_importance_channel_group_text</item>
         <item name="android:textColor">@color/notification_guts_sub_text_color</item>
         <item name="android:fontFamily">@android:string/config_headlineFontFamily</item>
     </style>
@@ -6494,12 +6493,10 @@
     </style>
     <style name="TextAppearance.NotificationImportanceChannel" parent="@style/TextAppearance">
         <item name="android:textSize">@dimen/notification_importance_channel_text</item>
-        <item name="android:textSize">@dimen/notification_importance_channel_text</item>
         <item name="android:textColor">@color/notification_guts_header_text_color</item>
         <item name="android:fontFamily">@android:string/config_headlineFontFamilyMedium</item>
     </style>
     <style name="TextAppearance.NotificationImportanceChannelGroup" parent="@style/TextAppearance">
-        <item name="android:textSize">@dimen/notification_importance_channel_group_text</item>
         <item name="android:textSize">@dimen/notification_importance_channel_group_text</item>
         <item name="android:textColor">@color/notification_guts_header_text_color</item>
         <item name="android:fontFamily">@android:string/config_headlineFontFamily</item>
@@ -12396,5 +12393,23 @@
     </style>
     <style name="wireless_charge_slowly_dialog" parent="@style/AlertDialog.Theme.DayNight">
         <item name="android:padding">0.0dip</item>
+    </style>
+    <style name="TextAppearance.StatusBar.MDClock" parent="@android:style/TextAppearance.StatusBar">
+        <item name="android:textSize">12.0dip</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/status_bar_textColor</item>
+        <item name="android:fontFamily">@android:string/config_headlineFontFamilyMedium</item>
+    </style>
+    <style name="TextAppearance.StatusBar.SMClock" parent="@android:style/TextAppearance.StatusBar">
+        <item name="android:textSize">11.0dip</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/status_bar_textColor</item>
+        <item name="android:fontFamily">@android:string/config_headlineFontFamilyMedium</item>
+    </style>
+    <style name="TextAppearance.StatusBar.NetworkSpeed" parent="@android:style/TextAppearance.StatusBar">
+        <item name="android:textSize">12.0dip</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/status_bar_textColor</item>
+        <item name="android:fontFamily">@android:string/config_headlineFontFamilyMedium</item>
     </style>
 </resources>
