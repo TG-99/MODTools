@@ -3350,148 +3350,103 @@
 .end method
 
 .method public engineGetCertificateChain(Ljava/lang/String;)[Ljava/security/cert/Certificate;
-    .registers 11
+    .registers 7
 
-    invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
+    invoke-static {}, Lcom/android/internal/util/custom/SrUtils;->onEngineGetCertificateChain()V
 
-    move-result-object v0
+    invoke-direct {p0, p1}, Landroid/security/keystore2/AndroidKeyStoreSpi;->getKeyMetadata(Ljava/lang/String;)Landroid/system/keystore2/KeyEntryResponse;
 
-    invoke-virtual {v0}, Ljava/lang/Thread;->getStackTrace()[Ljava/lang/StackTraceElement;
+    move-result-object p1
 
-    move-result-object v0
+    const/4 v0, 0x0
 
-    array-length v1, v0
+    if-eqz p1, :cond_4c
 
-    const/4 v2, 0x0
+    iget-object v1, p1, Landroid/system/keystore2/KeyEntryResponse;->metadata:Landroid/system/keystore2/KeyMetadata;
 
-    :goto_a
-    if-ge v2, v1, :cond_29
+    iget-object v1, v1, Landroid/system/keystore2/KeyMetadata;->certificate:[B
 
-    aget-object v3, v0, v2
+    if-nez v1, :cond_11
 
-    invoke-virtual {v3}, Ljava/lang/StackTraceElement;->getClassName()Ljava/lang/String;
+    goto :goto_4c
 
-    move-result-object v3
+    :cond_11
+    iget-object v1, p1, Landroid/system/keystore2/KeyEntryResponse;->metadata:Landroid/system/keystore2/KeyMetadata;
 
-    sget-object v4, Ljava/util/Locale;->US:Ljava/util/Locale;
+    iget-object v1, v1, Landroid/system/keystore2/KeyMetadata;->certificate:[B
 
-    invoke-virtual {v3, v4}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
+    invoke-static {v1}, Landroid/security/keystore2/AndroidKeyStoreSpi;->toCertificate([B)Ljava/security/cert/X509Certificate;
 
-    move-result-object v3
+    move-result-object v1
 
-    const-string v4, "droidguard"
+    if-nez v1, :cond_1c
 
-    invoke-virtual {v3, v4}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    return-object v0
+
+    :cond_1c
+    iget-object p1, p1, Landroid/system/keystore2/KeyEntryResponse;->metadata:Landroid/system/keystore2/KeyMetadata;
+
+    iget-object p1, p1, Landroid/system/keystore2/KeyMetadata;->certificateChain:[B
+
+    const/4 v0, 0x1
+
+    if-eqz p1, :cond_46
+
+    invoke-static {p1}, Landroid/security/keystore2/AndroidKeyStoreSpi;->toCertificates([B)Ljava/util/Collection;
+
+    move-result-object p1
+
+    invoke-interface {p1}, Ljava/util/Collection;->size()I
+
+    move-result v2
+
+    add-int/2addr v2, v0
+
+    new-array v2, v2, [Ljava/security/cert/Certificate;
+
+    invoke-interface {p1}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
+
+    move-result-object p1
+
+    nop
+
+    :goto_33
+    invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v3
 
-    if-eqz v3, :cond_26
+    if-eqz v3, :cond_45
 
-    new-instance v0, Ljava/lang/UnsupportedOperationException;
+    add-int/lit8 v3, v0, 0x1
 
-    invoke-direct {v0}, Ljava/lang/UnsupportedOperationException;-><init>()V
-
-    throw v0
-
-    :cond_26
-    add-int/lit8 v2, v2, 0x1
-
-    goto :goto_a
-
-    :cond_29
-    invoke-direct {p0, p1}, Landroid/security/keystore2/AndroidKeyStoreSpi;->getKeyMetadata(Ljava/lang/String;)Landroid/system/keystore2/KeyEntryResponse;
-
-    move-result-object v0
-
-    const/4 v1, 0x0
-
-    if-eqz v0, :cond_72
-
-    iget-object v2, v0, Landroid/system/keystore2/KeyEntryResponse;->metadata:Landroid/system/keystore2/KeyMetadata;
-
-    iget-object v2, v2, Landroid/system/keystore2/KeyMetadata;->certificate:[B
-
-    if-nez v2, :cond_37
-
-    goto :goto_72
-
-    :cond_37
-    iget-object v2, v0, Landroid/system/keystore2/KeyEntryResponse;->metadata:Landroid/system/keystore2/KeyMetadata;
-
-    iget-object v2, v2, Landroid/system/keystore2/KeyMetadata;->certificate:[B
-
-    invoke-static {v2}, Landroid/security/keystore2/AndroidKeyStoreSpi;->toCertificate([B)Ljava/security/cert/X509Certificate;
-
-    move-result-object v2
-
-    if-nez v2, :cond_42
-
-    return-object v1
-
-    :cond_42
-    iget-object v1, v0, Landroid/system/keystore2/KeyEntryResponse;->metadata:Landroid/system/keystore2/KeyMetadata;
-
-    iget-object v1, v1, Landroid/system/keystore2/KeyMetadata;->certificateChain:[B
-
-    const/4 v3, 0x1
-
-    if-eqz v1, :cond_6c
-
-    invoke-static {v1}, Landroid/security/keystore2/AndroidKeyStoreSpi;->toCertificates([B)Ljava/util/Collection;
+    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v4
 
-    invoke-interface {v4}, Ljava/util/Collection;->size()I
+    check-cast v4, Ljava/security/cert/Certificate;
 
-    move-result v5
+    aput-object v4, v2, v0
 
-    add-int/2addr v5, v3
+    move v0, v3
 
-    new-array v3, v5, [Ljava/security/cert/Certificate;
+    goto :goto_33
 
-    invoke-interface {v4}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
+    :cond_45
+    goto :goto_48
 
-    move-result-object v5
+    :cond_46
+    new-array v2, v0, [Ljava/security/cert/Certificate;
 
-    const/4 v6, 0x1
+    :goto_48
+    const/4 p1, 0x0
 
-    :goto_59
-    invoke-interface {v5}, Ljava/util/Iterator;->hasNext()Z
+    aput-object v1, v2, p1
 
-    move-result v7
+    return-object v2
 
-    if-eqz v7, :cond_6b
-
-    add-int/lit8 v7, v6, 0x1
-
-    invoke-interface {v5}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v8
-
-    check-cast v8, Ljava/security/cert/Certificate;
-
-    aput-object v8, v3, v6
-
-    move v6, v7
-
-    goto :goto_59
-
-    :cond_6b
-    goto :goto_6e
-
-    :cond_6c
-    new-array v3, v3, [Ljava/security/cert/Certificate;
-
-    :goto_6e
-    const/4 v4, 0x0
-
-    aput-object v2, v3, v4
-
-    return-object v3
-
-    :cond_72
-    :goto_72
-    return-object v1
+    :cond_4c
+    :goto_4c
+    return-object v0
 .end method
 
 .method public engineGetCreationDate(Ljava/lang/String;)Ljava/util/Date;

@@ -27,11 +27,15 @@
 
 .field private static final DEFAULT_EPHEMERAL_COOKIE_MAX_SIZE_BYTES:I = 0x4000
 
-.field public static final IS_INTERNATIONAL:Z
+.field public static final IS_INTERNATIONAL:Z = false
 
 .field public static final PERMISSION_CONTROLLER_RESOURCE_PACKAGE:Ljava/lang/String; = "com.android.permissioncontroller"
 
 .field private static final TAG:Ljava/lang/String; = "ApplicationPackageManager"
+
+.field private static final featuresNexus:[Ljava/lang/String;
+
+.field private static final featuresPixel:[Ljava/lang/String;
 
 .field private static final mGetPackagesForUidCache:Landroid/app/PropertyInvalidatedCache;
     .annotation system Ldalvik/annotation/Signature;
@@ -118,23 +122,7 @@
 
 # direct methods
 .method static constructor <clinit>()V
-    .registers 3
-
-    const-string/jumbo v0, "ro.product.mod_device"
-
-    const-string v1, ""
-
-    invoke-static {v0, v1}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    const-string v1, "_global"
-
-    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result v0
-
-    sput-boolean v0, Landroid/app/ApplicationPackageManager;->IS_INTERNATIONAL:Z
+    .registers 17
 
     new-instance v0, Landroid/app/ApplicationPackageManager$1;
 
@@ -145,6 +133,50 @@
     invoke-direct {v0, v1, v2}, Landroid/app/ApplicationPackageManager$1;-><init>(ILjava/lang/String;)V
 
     sput-object v0, Landroid/app/ApplicationPackageManager;->mHasSystemFeatureCache:Landroid/app/PropertyInvalidatedCache;
+
+    const-string v3, "com.google.android.apps.photos.PIXEL_2019_PRELOAD"
+
+    const-string v4, "com.google.android.apps.photos.PIXEL_2019_MIDYEAR_PRELOAD"
+
+    const-string v5, "com.google.android.apps.photos.PIXEL_2018_PRELOAD"
+
+    const-string v6, "com.google.android.apps.photos.PIXEL_2017_PRELOAD"
+
+    const-string v7, "com.google.android.feature.PIXEL_2021_MIDYEAR_EXPERIENCE"
+
+    const-string v8, "com.google.android.feature.PIXEL_2020_EXPERIENCE"
+
+    const-string v9, "com.google.android.feature.PIXEL_2020_MIDYEAR_EXPERIENCE"
+
+    const-string v10, "com.google.android.feature.PIXEL_2019_EXPERIENCE"
+
+    const-string v11, "com.google.android.feature.PIXEL_2019_MIDYEAR_EXPERIENCE"
+
+    const-string v12, "com.google.android.feature.PIXEL_2018_EXPERIENCE"
+
+    const-string v13, "com.google.android.feature.PIXEL_2017_EXPERIENCE"
+
+    const-string v14, "com.google.android.feature.PIXEL_EXPERIENCE"
+
+    const-string v15, "com.google.android.feature.GOOGLE_BUILD"
+
+    const-string v16, "com.google.android.feature.GOOGLE_EXPERIENCE"
+
+    filled-new-array/range {v3 .. v16}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    sput-object v0, Landroid/app/ApplicationPackageManager;->featuresPixel:[Ljava/lang/String;
+
+    const-string v0, "com.google.android.apps.photos.NEXUS_PRELOAD"
+
+    const-string v1, "com.google.android.apps.photos.nexus_preload"
+
+    filled-new-array {v0, v1}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    sput-object v0, Landroid/app/ApplicationPackageManager;->featuresNexus:[Ljava/lang/String;
 
     new-instance v0, Landroid/app/ApplicationPackageManager$3;
 
@@ -3471,23 +3503,12 @@
 
     iget-object v0, p0, Landroid/app/ApplicationPackageManager;->mContext:Landroid/app/ContextImpl;
 
-    const-string v1, "sym_def_app_icon.png"
-
-    invoke-static {v0, v1}, Lmiui/content/res/IconCustomizer;->getCustomizedIcon(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/drawable/BitmapDrawable;
-
-    move-result-object v0
-
-    if-nez v0, :cond_13
-
-    iget-object v0, p0, Landroid/app/ApplicationPackageManager;->mContext:Landroid/app/ContextImpl;
-
     const v1, 0x1080093
 
     invoke-virtual {v0, v1}, Landroid/app/ContextImpl;->getDrawable(I)Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 
-    :cond_13
     return-object v0
 .end method
 
@@ -7947,8 +7968,79 @@
 .end method
 
 .method public hasSystemFeature(Ljava/lang/String;I)Z
-    .registers 5
+    .registers 6
 
+    invoke-static {}, Landroid/app/ActivityThread;->currentPackageName()Ljava/lang/String;
+
+    move-result-object v0
+
+    const/4 v1, 0x1
+
+    if-eqz v0, :cond_33
+
+    const-string v2, "com.google.android.apps.photos"
+
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_33
+
+    const-string/jumbo v0, "persist.sys.pixelprops.gphotos"
+
+    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_33
+
+    sget-object v0, Landroid/app/ApplicationPackageManager;->featuresPixel:[Ljava/lang/String;
+
+    invoke-static {v0}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-interface {v0, p1}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_26
+
+    const/4 p1, 0x0
+
+    return p1
+
+    :cond_26
+    sget-object v0, Landroid/app/ApplicationPackageManager;->featuresNexus:[Ljava/lang/String;
+
+    invoke-static {v0}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-interface {v0, p1}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_33
+
+    return v1
+
+    :cond_33
+    sget-object v0, Landroid/app/ApplicationPackageManager;->featuresPixel:[Ljava/lang/String;
+
+    invoke-static {v0}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-interface {v0, p1}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_40
+
+    return v1
+
+    :cond_40
     sget-object v0, Landroid/app/ApplicationPackageManager;->mHasSystemFeatureCache:Landroid/app/PropertyInvalidatedCache;
 
     new-instance v1, Landroid/app/ApplicationPackageManager$HasSystemFeatureQuery;
@@ -7957,15 +8049,15 @@
 
     invoke-virtual {v0, v1}, Landroid/app/PropertyInvalidatedCache;->query(Ljava/lang/Object;)Ljava/lang/Object;
 
-    move-result-object v0
+    move-result-object p1
 
-    check-cast v0, Ljava/lang/Boolean;
+    check-cast p1, Ljava/lang/Boolean;
 
-    invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
+    invoke-virtual {p1}, Ljava/lang/Boolean;->booleanValue()Z
 
-    move-result v0
+    move-result p1
 
-    return v0
+    return p1
 .end method
 
 .method public installExistingPackage(Ljava/lang/String;)I
