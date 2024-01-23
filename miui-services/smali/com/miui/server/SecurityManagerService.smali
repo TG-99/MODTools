@@ -1,0 +1,9588 @@
+.class public Lcom/miui/server/SecurityManagerService;
+.super Lmiui/security/ISecurityManager$Stub;
+.source "SecurityManagerService.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/miui/server/SecurityManagerService$LocalService;,
+        Lcom/miui/server/SecurityManagerService$PackageSetting;,
+        Lcom/miui/server/SecurityManagerService$SettingsObserver;,
+        Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;,
+        Lcom/miui/server/SecurityManagerService$MyPackageMonitor;,
+        Lcom/miui/server/SecurityManagerService$AppItem;,
+        Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;,
+        Lcom/miui/server/SecurityManagerService$UserState;
+    }
+.end annotation
+
+
+# static fields
+.field private static final APPLOCK_MASK_NOTIFY:Ljava/lang/String; = "applock_mask_notify"
+
+.field private static final CLASS_NAME:Ljava/lang/String; = "classname"
+
+.field private static final CLASS_NAMES:Ljava/lang/String; = "classnames"
+
+.field private static final DEBUG:Z = false
+
+.field private static final DEF_BROWSER_COUNT:Ljava/lang/String; = "miui.sec.defBrowser"
+
+.field public static final INSTALL_FULL_APP:I = 0x4000
+
+.field public static final INSTALL_REASON_USER:I = 0x4
+
+.field private static final LEADCORE:Ljava/lang/String; = "leadcore"
+
+.field public static final LOCK_TIME_OUT:J = 0xea60L
+
+.field private static final MSG_SHOW_DIALOG:I = 0x1
+
+.field private static final MTK:Ljava/lang/String; = "mediatek"
+
+.field private static final NAME:Ljava/lang/String; = "name"
+
+.field private static final PACKAGE_SECURITYCENTER:Ljava/lang/String; = "com.miui.securitycenter"
+
+.field private static final PKG_BROWSER:Ljava/lang/String;
+
+.field private static final PLATFORM_VAID_PERMISSION:Ljava/lang/String; = "com.miui.securitycenter.permission.SYSTEM_PERMISSION_DECLARE"
+
+.field private static final REMVOE_AC_PACKAGE:I = 0x4
+
+.field private static final RTC_POWEROFF_WAKEUP_MTK:I = 0x8
+
+.field private static final SYS_APP_CRACKED:I = 0x1
+
+.field private static final SYS_APP_NOT_CRACKED:I = 0x0
+
+.field private static final SYS_APP_UNINIT:I = -0x1
+
+.field static final TAG:Ljava/lang/String; = "SecurityManagerService"
+
+.field private static final TIME:Ljava/lang/String; = "time"
+
+.field private static final UPDATE_VERSION:Ljava/lang/String; = "1.0"
+
+.field private static final VAID_PLATFORM_CACHE_PATH:Ljava/lang/String; = "/data/system/vaid_persistence_platform"
+
+.field private static final WAKEALARM_PATH_OF_LEADCORE:Ljava/lang/String; = "/sys/comip/rtc_alarm"
+
+.field private static final WAKEALARM_PATH_OF_QCOM:Ljava/lang/String; = "/sys/class/rtc/rtc0/wakealarm"
+
+.field private static final WRITE_BOOTTIME_DELAY:I = 0x3e8
+
+.field private static final WRITE_BOOT_TIME:I = 0x3
+
+.field private static final WRITE_SETTINGS:I = 0x1
+
+.field private static final WRITE_SETTINGS_DELAY:I = 0x3e8
+
+.field private static final WRITE_WAKE_UP_TIME:I = 0x2
+
+.field private static mAppRunningControlService:Lcom/miui/server/AppRunningControlService;
+
+
+# instance fields
+.field private final READ_AND_WIRTE_PERMISSION_MANAGER:Ljava/lang/String;
+
+.field private mAccessController:Lcom/miui/server/AccessController;
+
+.field private mAom:Landroid/app/AppOpsManager;
+
+.field private mAppRunningControlBinder:Landroid/os/IBinder;
+
+.field private mAppsPreInstallRegistrant:Landroid/os/RegistrantList;
+
+.field private mContext:Landroid/content/Context;
+
+.field private mDialogFlag:Z
+
+.field private mFingerprintNotify:Z
+
+.field private mHandler:Landroid/os/Handler;
+
+.field private mHandlerThread:Landroid/os/HandlerThread;
+
+.field private mINotificationManager:Landroid/app/INotificationManager;
+
+.field private mIncompatibleAppList:Ljava/util/ArrayList;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/ArrayList<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field private mIsUpdated:Z
+
+.field private mLedLight:Lcom/android/server/lights/LogicalLight;
+
+.field private final mLightOn:I
+
+.field private mPackageMonitor:Lcom/android/internal/content/PackageMonitor;
+
+.field private mPermissionManagerService:Lcom/android/server/pm/permission/PermissionManagerService;
+
+.field private mPlatformVAID:Ljava/lang/String;
+
+.field private final mPrivacyDisplayNameList:Ljava/util/List;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field private final mPrivacyVirtualDisplay:Ljava/util/List;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field private mRegistrantLock:Ljava/lang/Object;
+
+.field private mSecuritySmsHandler:Lcom/miui/server/SecuritySmsHandler;
+
+.field private mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+.field private mSettingsFile:Landroid/util/AtomicFile;
+
+.field private mSettingsObserver:Lcom/miui/server/SecurityManagerService$SettingsObserver;
+
+.field private mSysAppCracked:I
+
+.field private mUserManager:Lcom/android/server/pm/UserManagerService;
+
+.field private final mUserStateLock:Ljava/lang/Object;
+
+.field final mUserStates:Landroid/util/SparseArray;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Landroid/util/SparseArray<",
+            "Lcom/miui/server/SecurityManagerService$UserState;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field private mWakeTime:J
+
+.field private mWakeUpFile:Landroid/util/AtomicFile;
+
+.field private mWakeUpTime:Ljava/util/HashMap;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/HashMap<",
+            "Ljava/lang/String;",
+            "Ljava/lang/Long;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field private sGoogleBaseService:Lmiui/security/ISecurityCallback;
+
+
+# direct methods
+.method public static synthetic $r8$lambda$u9iMKs3Ze1EY-XlXDwv6DLFIWnY(Lcom/miui/server/SecurityManagerService;)V
+    .registers 1
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$fgetmContext(Lcom/miui/server/SecurityManagerService;)Landroid/content/Context;
+    .registers 1
+
+    iget-object p0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    return-object p0
+.end method
+
+.method static bridge synthetic -$$Nest$fgetmPrivacyDisplayNameList(Lcom/miui/server/SecurityManagerService;)Ljava/util/List;
+    .registers 1
+
+    iget-object p0, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyDisplayNameList:Ljava/util/List;
+
+    return-object p0
+.end method
+
+.method static bridge synthetic -$$Nest$fgetmPrivacyVirtualDisplay(Lcom/miui/server/SecurityManagerService;)Ljava/util/List;
+    .registers 1
+
+    iget-object p0, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyVirtualDisplay:Ljava/util/List;
+
+    return-object p0
+.end method
+
+.method static bridge synthetic -$$Nest$fgetmSecurityWriteHandler(Lcom/miui/server/SecurityManagerService;)Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+    .registers 1
+
+    iget-object p0, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    return-object p0
+.end method
+
+.method static bridge synthetic -$$Nest$fgetmSettingsFile(Lcom/miui/server/SecurityManagerService;)Landroid/util/AtomicFile;
+    .registers 1
+
+    iget-object p0, p0, Lcom/miui/server/SecurityManagerService;->mSettingsFile:Landroid/util/AtomicFile;
+
+    return-object p0
+.end method
+
+.method static bridge synthetic -$$Nest$fgetmUserStateLock(Lcom/miui/server/SecurityManagerService;)Ljava/lang/Object;
+    .registers 1
+
+    iget-object p0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    return-object p0
+.end method
+
+.method static bridge synthetic -$$Nest$fgetmWakeTime(Lcom/miui/server/SecurityManagerService;)J
+    .registers 3
+
+    iget-wide v0, p0, Lcom/miui/server/SecurityManagerService;->mWakeTime:J
+
+    return-wide v0
+.end method
+
+.method static bridge synthetic -$$Nest$fputsGoogleBaseService(Lcom/miui/server/SecurityManagerService;Lmiui/security/ISecurityCallback;)V
+    .registers 2
+
+    iput-object p1, p0, Lcom/miui/server/SecurityManagerService;->sGoogleBaseService:Lmiui/security/ISecurityCallback;
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$mcheckIntentFilterVerifications(Lcom/miui/server/SecurityManagerService;)V
+    .registers 1
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkIntentFilterVerifications()V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$mgetUserStateLocked(Lcom/miui/server/SecurityManagerService;I)Lcom/miui/server/SecurityManagerService$UserState;
+    .registers 2
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method static bridge synthetic -$$Nest$msetDefaultBrowser(Lcom/miui/server/SecurityManagerService;)V
+    .registers 1
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->setDefaultBrowser()V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$mupdateAccessControlEnabledLocked(Lcom/miui/server/SecurityManagerService;Lcom/miui/server/SecurityManagerService$UserState;)V
+    .registers 2
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->updateAccessControlEnabledLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$mupdateAccessControlLockConvenientLocked(Lcom/miui/server/SecurityManagerService;Lcom/miui/server/SecurityManagerService$UserState;)V
+    .registers 2
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->updateAccessControlLockConvenientLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$mupdateAccessControlLockModeLocked(Lcom/miui/server/SecurityManagerService;Lcom/miui/server/SecurityManagerService$UserState;)V
+    .registers 2
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->updateAccessControlLockModeLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$mupdateAccessMiuiOptUri(Lcom/miui/server/SecurityManagerService;)V
+    .registers 1
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateAccessMiuiOptUri()V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$mupdateMaskObserverValues(Lcom/miui/server/SecurityManagerService;)V
+    .registers 1
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$mwriteSettings(Lcom/miui/server/SecurityManagerService;)V
+    .registers 1
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->writeSettings()V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$mwriteWakeUpTime(Lcom/miui/server/SecurityManagerService;)V
+    .registers 1
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->writeWakeUpTime()V
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$sfgetPKG_BROWSER()Ljava/lang/String;
+    .registers 1
+
+    sget-object v0, Lcom/miui/server/SecurityManagerService;->PKG_BROWSER:Ljava/lang/String;
+
+    return-object v0
+.end method
+
+.method static constructor <clinit>()V
+    .registers 1
+
+    sget-boolean v0, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
+
+    if-eqz v0, :cond_7
+
+    const-string v0, "com.mi.globalbrowser"
+
+    goto :goto_9
+
+    :cond_7
+    const-string v0, "com.android.browser"
+
+    :goto_9
+    sput-object v0, Lcom/miui/server/SecurityManagerService;->PKG_BROWSER:Ljava/lang/String;
+
+    const-string v0, "miui_security"
+
+    invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(Landroid/content/Context;Z)V
+    .registers 11
+
+    invoke-direct {p0}, Lmiui/security/ISecurityManager$Stub;-><init>()V
+
+    const-string v0, "miui.permission.READ_AND_WIRTE_PERMISSION_MANAGER"
+
+    iput-object v0, p0, Lcom/miui/server/SecurityManagerService;->READ_AND_WIRTE_PERMISSION_MANAGER:Ljava/lang/String;
+
+    new-instance v0, Ljava/util/HashMap;
+
+    invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
+
+    iput-object v0, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/miui/server/SecurityManagerService;->mDialogFlag:Z
+
+    new-instance v1, Landroid/util/SparseArray;
+
+    const/4 v2, 0x3
+
+    invoke-direct {v1, v2}, Landroid/util/SparseArray;-><init>(I)V
+
+    iput-object v1, p0, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    new-instance v1, Ljava/lang/Object;
+
+    invoke-direct {v1}, Ljava/lang/Object;-><init>()V
+
+    iput-object v1, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    new-instance v2, Ljava/util/ArrayList;
+
+    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+
+    iput-object v2, p0, Lcom/miui/server/SecurityManagerService;->mIncompatibleAppList:Ljava/util/ArrayList;
+
+    new-instance v2, Ljava/lang/Object;
+
+    invoke-direct {v2}, Ljava/lang/Object;-><init>()V
+
+    iput-object v2, p0, Lcom/miui/server/SecurityManagerService;->mRegistrantLock:Ljava/lang/Object;
+
+    new-instance v2, Landroid/os/RegistrantList;
+
+    invoke-direct {v2}, Landroid/os/RegistrantList;-><init>()V
+
+    iput-object v2, p0, Lcom/miui/server/SecurityManagerService;->mAppsPreInstallRegistrant:Landroid/os/RegistrantList;
+
+    const/4 v2, -0x1
+
+    iput v2, p0, Lcom/miui/server/SecurityManagerService;->mSysAppCracked:I
+
+    new-instance v2, Ljava/util/ArrayList;
+
+    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+
+    iput-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyVirtualDisplay:Ljava/util/List;
+
+    new-instance v2, Ljava/util/ArrayList;
+
+    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+
+    iput-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyDisplayNameList:Ljava/util/List;
+
+    iput-object p1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-static {}, Lcom/android/server/pm/UserManagerService;->getInstance()Lcom/android/server/pm/UserManagerService;
+
+    move-result-object v2
+
+    iput-object v2, p0, Lcom/miui/server/SecurityManagerService;->mUserManager:Lcom/android/server/pm/UserManagerService;
+
+    const-string v2, "permissionmgr"
+
+    invoke-static {v2}, Landroid/os/ServiceManager;->getService(Ljava/lang/String;)Landroid/os/IBinder;
+
+    move-result-object v2
+
+    check-cast v2, Lcom/android/server/pm/permission/PermissionManagerService;
+
+    iput-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPermissionManagerService:Lcom/android/server/pm/permission/PermissionManagerService;
+
+    new-instance v2, Ljava/io/File;
+
+    invoke-static {}, Landroid/os/Environment;->getDataDirectory()Ljava/io/File;
+
+    move-result-object v3
+
+    const-string v4, "system"
+
+    invoke-direct {v2, v3, v4}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    new-instance v3, Landroid/util/AtomicFile;
+
+    new-instance v4, Ljava/io/File;
+
+    const-string v5, "miui-packages.xml"
+
+    invoke-direct {v4, v2, v5}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-direct {v3, v4}, Landroid/util/AtomicFile;-><init>(Ljava/io/File;)V
+
+    iput-object v3, p0, Lcom/miui/server/SecurityManagerService;->mSettingsFile:Landroid/util/AtomicFile;
+
+    new-instance v3, Landroid/os/HandlerThread;
+
+    const-string v4, "SecurityWriteHandlerThread"
+
+    invoke-direct {v3, v4}, Landroid/os/HandlerThread;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v3}, Landroid/os/HandlerThread;->start()V
+
+    invoke-virtual {v3}, Landroid/os/HandlerThread;->getLooper()Landroid/os/Looper;
+
+    move-result-object v4
+
+    new-instance v5, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    invoke-direct {v5, p0, v4}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;-><init>(Lcom/miui/server/SecurityManagerService;Landroid/os/Looper;)V
+
+    iput-object v5, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    new-instance v5, Lcom/miui/server/SecurityManagerService$MyPackageMonitor;
+
+    invoke-direct {v5, p0}, Lcom/miui/server/SecurityManagerService$MyPackageMonitor;-><init>(Lcom/miui/server/SecurityManagerService;)V
+
+    iput-object v5, p0, Lcom/miui/server/SecurityManagerService;->mPackageMonitor:Lcom/android/internal/content/PackageMonitor;
+
+    iget-object v6, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    iget-object v7, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    invoke-virtual {v7}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;->getLooper()Landroid/os/Looper;
+
+    move-result-object v7
+
+    invoke-virtual {v5, v6, v7, v0}, Lcom/android/internal/content/PackageMonitor;->register(Landroid/content/Context;Landroid/os/Looper;Z)V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->readSettings()V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateXSpaceSettings()V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->initForKK()V
+
+    const-wide/16 v5, 0x0
+
+    iput-wide v5, p0, Lcom/miui/server/SecurityManagerService;->mWakeTime:J
+
+    new-instance v5, Landroid/util/AtomicFile;
+
+    new-instance v6, Ljava/io/File;
+
+    const-string v7, "miui-wakeuptime.xml"
+
+    invoke-direct {v6, v2, v7}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-direct {v5, v6}, Landroid/util/AtomicFile;-><init>(Ljava/io/File;)V
+
+    iput-object v5, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpFile:Landroid/util/AtomicFile;
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->readWakeUpTime()V
+
+    new-instance v5, Lcom/miui/server/AccessController;
+
+    invoke-direct {v5, p1, v4}, Lcom/miui/server/AccessController;-><init>(Landroid/content/Context;Landroid/os/Looper;)V
+
+    iput-object v5, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    new-instance v5, Lcom/miui/server/SecurityManagerService$SettingsObserver;
+
+    iget-object v6, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    invoke-direct {v5, p0, v6, p1}, Lcom/miui/server/SecurityManagerService$SettingsObserver;-><init>(Lcom/miui/server/SecurityManagerService;Landroid/os/Handler;Landroid/content/Context;)V
+
+    iput-object v5, p0, Lcom/miui/server/SecurityManagerService;->mSettingsObserver:Lcom/miui/server/SecurityManagerService$SettingsObserver;
+
+    monitor-enter v1
+
+    :try_start_c7
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->initAccessControlSettingsLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    monitor-exit v1
+    :try_end_cf
+    .catchall {:try_start_c7 .. :try_end_cf} :catchall_166
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x15
+
+    if-eq v0, v1, :cond_db
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x16
+
+    if-ne v0, v1, :cond_106
+
+    :cond_db
+    const-string v0, "hennessy"
+
+    sget-object v1, Lmiui/os/Build;->DEVICE:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_103
+
+    const-string v0, "kenzo"
+
+    sget-object v1, Lmiui/os/Build;->DEVICE:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_103
+
+    const-string v0, "ido"
+
+    sget-object v1, Lmiui/os/Build;->DEVICE:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_103
+
+    const-string v0, "aqua"
+
+    sget-object v1, Lmiui/os/Build;->DEVICE:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_106
+
+    :cond_103
+    const/4 v0, 0x1
+
+    iput-boolean v0, p0, Lcom/miui/server/SecurityManagerService;->mFingerprintNotify:Z
+
+    :cond_106
+    new-instance v0, Lcom/miui/server/AppRunningControlService;
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-direct {v0, v1}, Lcom/miui/server/AppRunningControlService;-><init>(Landroid/content/Context;)V
+
+    sput-object v0, Lcom/miui/server/SecurityManagerService;->mAppRunningControlService:Lcom/miui/server/AppRunningControlService;
+
+    invoke-virtual {v0}, Lcom/miui/server/AppRunningControlService;->asBinder()Landroid/os/IBinder;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAppRunningControlBinder:Landroid/os/IBinder;
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0, v1}, Lmiui/security/WakePathChecker;->init(Landroid/content/Context;)V
+
+    invoke-static {}, Lmiui/security/StorageRestrictedPathManager;->getInstance()Lmiui/security/StorageRestrictedPathManager;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0, v1}, Lmiui/security/StorageRestrictedPathManager;->init(Landroid/content/Context;)V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->resetDefaultBrowser(Landroid/content/Context;)V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-static {v0}, Lcom/miui/server/RestrictAppNetManager;->init(Landroid/content/Context;)V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-static {}, Landroid/os/UserHandle;->myUserId()I
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, Lcom/miui/server/AccessController;->updatePasswordTypeForPattern(I)V
+
+    const-class v0, Lcom/android/server/lights/LightsManager;
+
+    invoke-static {v0}, Lcom/android/server/LocalServices;->getService(Ljava/lang/Class;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/android/server/lights/LightsManager;
+
+    if-eqz v0, :cond_14b
+
+    const/4 v1, 0x4
+
+    invoke-virtual {v0, v1}, Lcom/android/server/lights/LightsManager;->getLight(I)Lcom/android/server/lights/LogicalLight;
+
+    move-result-object v1
+
+    iput-object v1, p0, Lcom/miui/server/SecurityManagerService;->mLedLight:Lcom/android/server/lights/LogicalLight;
+
+    :cond_14b
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v1
+
+    const v5, 0x1106005e
+
+    invoke-virtual {v1, v5}, Landroid/content/res/Resources;->getInteger(I)I
+
+    move-result v1
+
+    iput v1, p0, Lcom/miui/server/SecurityManagerService;->mLightOn:I
+
+    const-class v1, Lmiui/security/SecurityManagerInternal;
+
+    new-instance v5, Lcom/miui/server/SecurityManagerService$LocalService;
+
+    const/4 v6, 0x0
+
+    invoke-direct {v5, p0, v6}, Lcom/miui/server/SecurityManagerService$LocalService;-><init>(Lcom/miui/server/SecurityManagerService;Lcom/miui/server/SecurityManagerService$LocalService-IA;)V
+
+    invoke-static {v1, v5}, Lcom/android/server/LocalServices;->addService(Ljava/lang/Class;Ljava/lang/Object;)V
+
+    return-void
+
+    :catchall_166
+    move-exception v0
+
+    :try_start_167
+    monitor-exit v1
+    :try_end_168
+    .catchall {:try_start_167 .. :try_end_168} :catchall_166
+
+    throw v0
+.end method
+
+.method public static Libcore_Os_getFileLastStatusChangedTime(Ljava/lang/String;)J
+    .registers 12
+
+    :try_start_0
+    const-string v0, "libcore.io.Libcore"
+
+    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+
+    move-result-object v0
+
+    const-string v1, "os"
+
+    invoke-virtual {v0, v1}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+
+    move-result-object v1
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v1, v2}, Ljava/lang/reflect/Field;->setAccessible(Z)V
+
+    invoke-virtual {v1, v0}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    move-result-object v4
+
+    const-string v5, "lstat"
+
+    new-array v6, v2, [Ljava/lang/Class;
+
+    const-class v7, Ljava/lang/String;
+
+    const/4 v8, 0x0
+
+    aput-object v7, v6, v8
+
+    invoke-virtual {v4, v5, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+
+    move-result-object v4
+
+    invoke-virtual {v4, v2}, Ljava/lang/reflect/Method;->setAccessible(Z)V
+
+    new-array v5, v2, [Ljava/lang/Object;
+
+    aput-object p0, v5, v8
+
+    invoke-virtual {v4, v3, v5}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v5
+
+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    move-result-object v6
+
+    const-string v7, "st_ctime"
+
+    invoke-virtual {v6, v7}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+
+    move-result-object v6
+
+    invoke-virtual {v6, v2}, Ljava/lang/reflect/Field;->setAccessible(Z)V
+
+    invoke-virtual {v6, v5}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v2
+
+    move-object v7, v2
+
+    check-cast v7, Ljava/lang/Long;
+
+    invoke-virtual {v7}, Ljava/lang/Long;->longValue()J
+
+    move-result-wide v7
+    :try_end_48
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_48} :catch_4c
+
+    const-wide/16 v9, 0x3e8
+
+    mul-long/2addr v7, v9
+
+    return-wide v7
+
+    :catch_4c
+    move-exception v0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "getFileChangeTime fail :"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "SecurityManagerService"
+
+    invoke-static {v2, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    const-wide/16 v0, -0x1
+
+    return-wide v0
+.end method
+
+.method private allowSaveIconCache()Z
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->isSystemApp()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1a
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v0
+
+    invoke-static {v0}, Landroid/os/UserHandle;->getAppId(I)I
+
+    move-result v0
+
+    const/16 v1, 0x17d5
+
+    if-eq v0, v1, :cond_18
+
+    invoke-static {}, Lcom/miui/server/SecurityManagerService;->canSaveExternalIconCache()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1a
+
+    :cond_18
+    const/4 v0, 0x1
+
+    goto :goto_1b
+
+    :cond_1a
+    const/4 v0, 0x0
+
+    :goto_1b
+    return v0
+.end method
+
+.method public static varargs callObjectMethod(Ljava/lang/Object;Ljava/lang/String;[Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 7
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/Object;",
+            "Ljava/lang/String;",
+            "[",
+            "Ljava/lang/Class<",
+            "*>;[",
+            "Ljava/lang/Object;",
+            ")",
+            "Ljava/lang/Object;"
+        }
+    .end annotation
+
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/NoSuchMethodException;,
+            Ljava/lang/SecurityException;,
+            Ljava/lang/IllegalAccessException;,
+            Ljava/lang/IllegalArgumentException;,
+            Ljava/lang/reflect/InvocationTargetException;
+        }
+    .end annotation
+
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1, p2}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+
+    move-result-object v1
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v1, v2}, Ljava/lang/reflect/Method;->setAccessible(Z)V
+
+    invoke-virtual {v1, p0, p3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v2
+
+    return-object v2
+.end method
+
+.method private static canSaveExternalIconCache()Z
+    .registers 6
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    sget-object v1, Lmiui/content/res/IconCustomizer;->CUSTOMIZED_ICON_PATH:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v1, "miui_version"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/miui/server/SecurityManagerService;->Libcore_Os_getFileLastStatusChangedTime(Ljava/lang/String;)J
+
+    move-result-wide v0
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v2
+
+    sub-long/2addr v2, v0
+
+    const-wide/32 v4, 0xea60
+
+    cmp-long v2, v2, v4
+
+    if-lez v2, :cond_27
+
+    const/4 v2, 0x1
+
+    goto :goto_28
+
+    :cond_27
+    const/4 v2, 0x0
+
+    :goto_28
+    return v2
+.end method
+
+.method private changeUserState(Lcom/miui/server/SecurityManagerService$UserState;)Lcom/miui/server/SecurityManagerService$UserState;
+    .registers 4
+
+    iget v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    const/16 v1, 0x3e7
+
+    if-ne v0, v1, :cond_8
+
+    const/4 v0, 0x0
+
+    goto :goto_a
+
+    :cond_8
+    iget v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    :goto_a
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    return-object v1
+.end method
+
+.method private checkAccessControlPassLocked(Ljava/lang/String;Landroid/content/Intent;I)Z
+    .registers 8
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p3}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iget-boolean v3, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->accessControl:Z
+
+    if-nez v3, :cond_14
+
+    const/4 v3, 0x1
+
+    monitor-exit v0
+
+    return v3
+
+    :cond_14
+    invoke-direct {p0, v1, p1, p2}, Lcom/miui/server/SecurityManagerService;->checkAccessControlPassLockedCore(Lcom/miui/server/SecurityManagerService$UserState;Ljava/lang/String;Landroid/content/Intent;)Z
+
+    move-result v3
+
+    monitor-exit v0
+
+    return v3
+
+    :catchall_1a
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_1c
+    .catchall {:try_start_3 .. :try_end_1c} :catchall_1a
+
+    throw v1
+.end method
+
+.method private checkAccessControlPassLockedCore(Lcom/miui/server/SecurityManagerService$UserState;Ljava/lang/String;Landroid/content/Intent;)Z
+    .registers 13
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->getAccessControlLockMode(Lcom/miui/server/SecurityManagerService$UserState;)I
+
+    move-result v0
+
+    iget-object v1, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    invoke-virtual {v1, p2}, Ljava/util/HashSet;->contains(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_55
+
+    const/4 v2, 0x2
+
+    if-ne v0, v2, :cond_55
+
+    iget-object v2, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLastCheck:Landroid/util/ArrayMap;
+
+    invoke-virtual {v2, p2}, Landroid/util/ArrayMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, Ljava/lang/Long;
+
+    if-eqz v2, :cond_2b
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide v3
+
+    invoke-virtual {v2}, Ljava/lang/Long;->longValue()J
+
+    move-result-wide v5
+
+    sub-long v5, v3, v5
+
+    const-wide/32 v7, 0xea60
+
+    cmp-long v5, v5, v7
+
+    if-lez v5, :cond_2b
+
+    const/4 v1, 0x0
+
+    :cond_2b
+    if-eqz v1, :cond_55
+
+    sget v3, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v4, 0x18
+
+    if-lt v3, v4, :cond_43
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v3
+
+    invoke-static {v3}, Lcom/android/server/am/ProcessUtils;->getPackageNameByPid(I)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "com.android.systemui"
+
+    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_55
+
+    :cond_43
+    iget-object v3, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLastCheck:Landroid/util/ArrayMap;
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide v4
+
+    invoke-static {v4, v5}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object v4
+
+    invoke-virtual {v3, p2, v4}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    iget v3, p1, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    invoke-direct {p0, p2, v3}, Lcom/miui/server/SecurityManagerService;->scheduleForMaskObserver(Ljava/lang/String;I)V
+
+    :cond_55
+    const/4 v2, 0x1
+
+    if-nez v1, :cond_67
+
+    if-ne v0, v2, :cond_67
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->getAccessControlLockConvenient(Lcom/miui/server/SecurityManagerService$UserState;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_67
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->isPackageAccessControlPass(Lcom/miui/server/SecurityManagerService$UserState;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_67
+
+    const/4 v1, 0x1
+
+    :cond_67
+    if-nez v1, :cond_7a
+
+    iget-object v3, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v4
+
+    invoke-static {v4}, Lcom/android/server/am/ProcessUtils;->getPackageNameByPid(I)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, p3, v4}, Lcom/miui/server/AccessController;->skipActivity(Landroid/content/Intent;Ljava/lang/String;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_7a
+
+    const/4 v1, 0x1
+
+    :cond_7a
+    if-nez v1, :cond_85
+
+    iget-object v3, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-virtual {v3, v2, p2, p3}, Lcom/miui/server/AccessController;->filterIntentLocked(ZLjava/lang/String;Landroid/content/Intent;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_85
+
+    const/4 v1, 0x1
+
+    :cond_85
+    return v1
+.end method
+
+.method private checkAppSignature([Landroid/content/pm/Signature;Ljava/lang/String;Z)Z
+    .registers 12
+
+    const-string v0, "SecurityManagerService"
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v1}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v1
+
+    const/16 v2, 0x40
+
+    const/4 v3, 0x0
+
+    :try_start_b
+    invoke-virtual {v1, p2, v2}, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
+
+    move-result-object v2
+
+    iget-object v4, v2, Landroid/content/pm/PackageInfo;->applicationInfo:Landroid/content/pm/ApplicationInfo;
+
+    if-eqz p3, :cond_34
+
+    iget-boolean v5, v4, Landroid/content/pm/ApplicationInfo;->enabled:Z
+
+    if-nez v5, :cond_34
+
+    new-instance v5, Ljava/lang/StringBuilder;
+
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v6, "System error: "
+
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    invoke-virtual {v5, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    const-string v6, "disabled"
+
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v0, v5}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    return v3
+
+    :cond_34
+    iget-object v5, v2, Landroid/content/pm/PackageInfo;->signatures:[Landroid/content/pm/Signature;
+
+    invoke-static {p1, v5}, Lcom/miui/server/SecurityManagerService;->compareSignatures([Landroid/content/pm/Signature;[Landroid/content/pm/Signature;)I
+
+    move-result v6
+
+    if-nez v6, :cond_3e
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_3e
+    new-instance v6, Ljava/lang/StringBuilder;
+
+    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v6, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    const-string v7, " signature not match!"
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v6
+
+    invoke-static {v0, v6}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_54
+    .catch Ljava/lang/Exception; {:try_start_b .. :try_end_54} :catch_56
+
+    nop
+
+    goto :goto_5e
+
+    :catch_56
+    move-exception v2
+
+    invoke-virtual {v2}, Ljava/lang/Exception;->toString()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v0, v4}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    :goto_5e
+    return v3
+.end method
+
+.method private checkBlurLocationPermission()V
+    .registers 5
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v0
+
+    invoke-static {v0}, Landroid/os/UserHandle;->getAppId(I)I
+
+    move-result v1
+
+    const/16 v2, 0x2710
+
+    if-ge v1, v2, :cond_d
+
+    return-void
+
+    :cond_d
+    new-instance v1, Ljava/lang/SecurityException;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "Uid "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, " can\'t get blur location info"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-direct {v1, v2}, Ljava/lang/SecurityException;-><init>(Ljava/lang/String;)V
+
+    throw v1
+.end method
+
+.method private checkEnabled(Landroid/content/pm/PackageManager;Ljava/lang/String;)V
+    .registers 6
+
+    sget-object v0, Landroid/os/UserHandle;->OWNER:Landroid/os/UserHandle;
+
+    invoke-static {p1, p2, v0}, Lmiui/security/SecurityManagerCompat;->checkAppHidden(Landroid/content/pm/PackageManager;Ljava/lang/String;Landroid/os/UserHandle;)V
+
+    :try_start_5
+    invoke-virtual {p1, p2}, Landroid/content/pm/PackageManager;->getApplicationEnabledSetting(Ljava/lang/String;)I
+
+    move-result v0
+    :try_end_9
+    .catch Ljava/lang/IllegalArgumentException; {:try_start_5 .. :try_end_9} :catch_16
+
+    if-eqz v0, :cond_15
+
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_f
+
+    goto :goto_15
+
+    :cond_f
+    nop
+
+    const/4 v0, 0x0
+
+    invoke-virtual {p1, p2, v0, v0}, Landroid/content/pm/PackageManager;->setApplicationEnabledSetting(Ljava/lang/String;II)V
+
+    return-void
+
+    :cond_15
+    :goto_15
+    return-void
+
+    :catch_16
+    move-exception v0
+
+    invoke-virtual {v0}, Ljava/lang/IllegalArgumentException;->getMessage()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "SecurityManagerService"
+
+    invoke-static {v2, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method private checkGrantPermissionPkg()V
+    .registers 5
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v0
+
+    invoke-static {v0}, Lcom/android/server/am/ProcessUtils;->getPackageNameByPid(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "com.lbe.security.miui"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_11
+
+    return-void
+
+    :cond_11
+    new-instance v1, Ljava/lang/SecurityException;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "Permission Denial: attempt to grant/revoke permission from pid="
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v3
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, ", uid="
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v3
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, ", pkg="
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-direct {v1, v2}, Ljava/lang/SecurityException;-><init>(Ljava/lang/String;)V
+
+    throw v1
+.end method
+
+.method private checkIntentFilterVerifications()V
+    .registers 26
+
+    move-object/from16 v1, p0
+
+    const-string v0, "android.intent.action.VIEW"
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v2}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v2
+
+    const/16 v3, 0x2000
+
+    :try_start_c
+    invoke-virtual {v2, v3}, Landroid/content/pm/PackageManager;->getInstalledPackages(I)Ljava/util/List;
+
+    move-result-object v3
+
+    new-instance v4, Landroid/content/Intent;
+
+    invoke-direct {v4}, Landroid/content/Intent;-><init>()V
+
+    invoke-virtual {v4, v0}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v4
+
+    const-string v5, "android.intent.category.BROWSABLE"
+
+    invoke-virtual {v4, v5}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v4
+
+    const-string v5, "http://"
+
+    invoke-static {v5}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+
+    move-result-object v4
+
+    new-instance v5, Landroid/content/Intent;
+
+    invoke-direct {v5}, Landroid/content/Intent;-><init>()V
+
+    invoke-virtual {v5, v0}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v5
+
+    const-string v6, "http://www.xiaomi.com"
+
+    invoke-static {v6}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v6
+
+    invoke-virtual {v5, v6}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+
+    move-result-object v5
+
+    new-instance v6, Landroid/content/Intent;
+
+    invoke-direct {v6}, Landroid/content/Intent;-><init>()V
+
+    invoke-virtual {v6, v0}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v6
+
+    const-string v7, "https://www.xiaomi.com"
+
+    invoke-static {v7}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v7
+
+    invoke-virtual {v6, v7}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+
+    move-result-object v6
+
+    const/4 v7, 0x0
+
+    const/4 v8, 0x1
+
+    invoke-direct {v1, v2, v4, v8, v7}, Lcom/miui/server/SecurityManagerService;->queryIntentPackages(Landroid/content/pm/PackageManager;Landroid/content/Intent;ZI)Ljava/util/Set;
+
+    move-result-object v9
+
+    const/4 v10, 0x0
+
+    invoke-direct {v1, v2, v5, v10, v7}, Lcom/miui/server/SecurityManagerService;->queryIntentPackages(Landroid/content/pm/PackageManager;Landroid/content/Intent;ZI)Ljava/util/Set;
+
+    move-result-object v11
+
+    invoke-direct {v1, v2, v6, v10, v7}, Lcom/miui/server/SecurityManagerService;->queryIntentPackages(Landroid/content/pm/PackageManager;Landroid/content/Intent;ZI)Ljava/util/Set;
+
+    move-result-object v12
+
+    invoke-interface {v11, v12}, Ljava/util/Set;->addAll(Ljava/util/Collection;)Z
+
+    new-instance v13, Landroid/util/ArraySet;
+
+    invoke-direct {v13}, Landroid/util/ArraySet;-><init>()V
+
+    invoke-interface {v3}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v14
+
+    :goto_6a
+    invoke-interface {v14}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v15
+
+    if-eqz v15, :cond_14e
+
+    invoke-interface {v14}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v15
+
+    check-cast v15, Landroid/content/pm/PackageInfo;
+
+    iget-object v10, v15, Landroid/content/pm/PackageInfo;->applicationInfo:Landroid/content/pm/ApplicationInfo;
+
+    iget v10, v10, Landroid/content/pm/ApplicationInfo;->flags:I
+
+    and-int/2addr v10, v8
+
+    if-eqz v10, :cond_7f
+
+    const/4 v10, 0x0
+
+    goto :goto_6a
+
+    :cond_7f
+    iget-object v10, v15, Landroid/content/pm/PackageInfo;->applicationInfo:Landroid/content/pm/ApplicationInfo;
+
+    iget-object v10, v10, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
+
+    invoke-interface {v9, v10}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+
+    move-result v16
+
+    if-eqz v16, :cond_8b
+
+    const/4 v10, 0x0
+
+    goto :goto_6a
+
+    :cond_8b
+    invoke-interface {v11, v10}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+
+    move-result v16
+
+    if-nez v16, :cond_93
+
+    const/4 v10, 0x0
+
+    goto :goto_6a
+
+    :cond_93
+    invoke-virtual {v2, v10}, Landroid/content/pm/PackageManager;->getAllIntentFilters(Ljava/lang/String;)Ljava/util/List;
+
+    move-result-object v16
+
+    const/16 v17, 0x0
+
+    if-eqz v16, :cond_12c
+
+    invoke-interface/range {v16 .. v16}, Ljava/util/List;->size()I
+
+    move-result v18
+
+    if-lez v18, :cond_12c
+
+    invoke-interface/range {v16 .. v16}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v18
+
+    :goto_a5
+    invoke-interface/range {v18 .. v18}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v19
+
+    if-eqz v19, :cond_127
+
+    invoke-interface/range {v18 .. v18}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v19
+
+    check-cast v19, Landroid/content/IntentFilter;
+
+    move-object/from16 v20, v19
+
+    move-object/from16 v8, v20
+
+    invoke-virtual {v8, v0}, Landroid/content/IntentFilter;->hasAction(Ljava/lang/String;)Z
+
+    move-result v20
+
+    if-nez v20, :cond_bd
+
+    const/4 v8, 0x1
+
+    goto :goto_a5
+
+    :cond_bd
+    move-object/from16 v20, v0
+
+    const-string v0, "http"
+
+    invoke-virtual {v8, v0}, Landroid/content/IntentFilter;->hasDataScheme(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_cf
+
+    const-string v0, "https"
+
+    invoke-virtual {v8, v0}, Landroid/content/IntentFilter;->hasDataScheme(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_e8
+
+    :cond_cf
+    invoke-virtual {v8}, Landroid/content/IntentFilter;->getHostsList()Ljava/util/ArrayList;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
+
+    move-result v21
+
+    if-eqz v21, :cond_eb
+
+    move-object/from16 v21, v0
+
+    invoke-virtual {v8}, Landroid/content/IntentFilter;->getHostsList()Ljava/util/ArrayList;
+
+    move-result-object v0
+
+    const-string v1, "*"
+
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_e8
+
+    goto :goto_ed
+
+    :cond_e8
+    move-object/from16 v24, v3
+
+    goto :goto_11e
+
+    :cond_eb
+    move-object/from16 v21, v0
+
+    :goto_ed
+    invoke-virtual {v8}, Landroid/content/IntentFilter;->countDataPaths()I
+
+    move-result v0
+
+    if-lez v0, :cond_118
+
+    const/4 v1, 0x0
+
+    :goto_f4
+    if-ge v1, v0, :cond_113
+
+    move/from16 v22, v0
+
+    const-string v0, ".*"
+
+    invoke-virtual {v8, v1}, Landroid/content/IntentFilter;->getDataPath(I)Landroid/os/PatternMatcher;
+
+    move-result-object v23
+
+    move-object/from16 v24, v3
+
+    invoke-virtual/range {v23 .. v23}, Landroid/os/PatternMatcher;->getPath()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v0, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_10c
+
+    const/16 v17, 0x1
+
+    :cond_10c
+    add-int/lit8 v1, v1, 0x1
+
+    move/from16 v0, v22
+
+    move-object/from16 v3, v24
+
+    goto :goto_f4
+
+    :cond_113
+    move/from16 v22, v0
+
+    move-object/from16 v24, v3
+
+    goto :goto_11e
+
+    :cond_118
+    move/from16 v22, v0
+
+    move-object/from16 v24, v3
+
+    const/16 v17, 0x1
+
+    :goto_11e
+    const/4 v8, 0x1
+
+    move-object/from16 v1, p0
+
+    move-object/from16 v0, v20
+
+    move-object/from16 v3, v24
+
+    goto/16 :goto_a5
+
+    :cond_127
+    move-object/from16 v20, v0
+
+    move-object/from16 v24, v3
+
+    goto :goto_130
+
+    :cond_12c
+    move-object/from16 v20, v0
+
+    move-object/from16 v24, v3
+
+    :goto_130
+    if-eqz v17, :cond_142
+
+    const/4 v0, 0x0
+
+    invoke-virtual {v2, v10, v0}, Landroid/content/pm/PackageManager;->getIntentVerificationStatusAsUser(Ljava/lang/String;I)I
+
+    move-result v1
+
+    if-eqz v1, :cond_13d
+
+    const/4 v3, 0x1
+
+    if-ne v1, v3, :cond_144
+
+    goto :goto_13e
+
+    :cond_13d
+    const/4 v3, 0x1
+
+    :goto_13e
+    invoke-virtual {v13, v10}, Landroid/util/ArraySet;->add(Ljava/lang/Object;)Z
+
+    goto :goto_144
+
+    :cond_142
+    const/4 v0, 0x0
+
+    const/4 v3, 0x1
+
+    :cond_144
+    :goto_144
+    move-object/from16 v1, p0
+
+    move v10, v0
+
+    move v8, v3
+
+    move-object/from16 v0, v20
+
+    move-object/from16 v3, v24
+
+    goto/16 :goto_6a
+
+    :cond_14e
+    move-object/from16 v24, v3
+
+    invoke-virtual {v13}, Landroid/util/ArraySet;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :goto_154
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_166
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    const/4 v3, 0x3
+
+    invoke-virtual {v2, v1, v3, v7}, Landroid/content/pm/PackageManager;->updateIntentVerificationStatusAsUser(Ljava/lang/String;II)Z
+    :try_end_164
+    .catch Ljava/lang/Exception; {:try_start_c .. :try_end_164} :catch_167
+
+    nop
+
+    goto :goto_154
+
+    :cond_166
+    goto :goto_16b
+
+    :catch_167
+    move-exception v0
+
+    invoke-virtual {v0}, Ljava/lang/Exception;->printStackTrace()V
+
+    :goto_16b
+    return-void
+.end method
+
+.method private checkPermission()V
+    .registers 7
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v0
+
+    invoke-static {v0}, Landroid/os/UserHandle;->getAppId(I)I
+
+    move-result v1
+
+    const/16 v2, 0x7d0
+
+    if-eq v1, v2, :cond_49
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const-string v2, "android.permission.CHANGE_COMPONENT_ENABLED_STATE"
+
+    invoke-virtual {v1, v2}, Landroid/content/Context;->checkCallingOrSelfPermission(Ljava/lang/String;)I
+
+    move-result v1
+
+    if-nez v1, :cond_17
+
+    return-void
+
+    :cond_17
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const-string v3, "miui.permission.READ_AND_WIRTE_PERMISSION_MANAGER"
+
+    invoke-virtual {v2, v3}, Landroid/content/Context;->checkCallingOrSelfPermission(Ljava/lang/String;)I
+
+    move-result v2
+
+    if-nez v2, :cond_22
+
+    return-void
+
+    :cond_22
+    new-instance v3, Ljava/lang/SecurityException;
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v5, "Permission Denial: attempt to change application state from pid="
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v5
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string v5, ", uid="
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-direct {v3, v4}, Ljava/lang/SecurityException;-><init>(Ljava/lang/String;)V
+
+    throw v3
+
+    :cond_49
+    new-instance v1, Ljava/lang/SecurityException;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "no permission for UID:"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-direct {v1, v2}, Ljava/lang/SecurityException;-><init>(Ljava/lang/String;)V
+
+    throw v1
+.end method
+
+.method private checkPermissionByUid(I)V
+    .registers 6
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v0
+
+    invoke-static {v0}, Landroid/os/UserHandle;->getAppId(I)I
+
+    move-result v1
+
+    if-ne v1, p1, :cond_b
+
+    return-void
+
+    :cond_b
+    new-instance v1, Ljava/lang/SecurityException;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "no permission to read file for UID:"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-direct {v1, v2}, Ljava/lang/SecurityException;-><init>(Ljava/lang/String;)V
+
+    throw v1
+.end method
+
+.method private checkSysAppCrack()Z
+    .registers 2
+
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method private checkWakePathPermission()V
+    .registers 6
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v1
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v2
+
+    const-string v3, "android.permission.UPDATE_APP_OPS_STATS"
+
+    const/4 v4, 0x0
+
+    invoke-virtual {v0, v3, v1, v2, v4}, Landroid/content/Context;->enforcePermission(Ljava/lang/String;IILjava/lang/String;)V
+
+    return-void
+.end method
+
+.method private checkWriteSecurePermission()V
+    .registers 4
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "Permission Denial: attempt to change application privacy revoke state from pid="
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, ", uid="
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "android.permission.WRITE_SECURE_SETTINGS"
+
+    invoke-virtual {v0, v2, v1}, Landroid/content/Context;->enforceCallingPermission(Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method private clearPassPackages(I)V
+    .registers 6
+
+    invoke-static {}, Lmiui/securityspace/ConfigUtils;->isSupportXSpace()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_20
+
+    const/16 v0, 0x3e7
+
+    if-eqz p1, :cond_c
+
+    if-ne v0, p1, :cond_20
+
+    :cond_c
+    const/4 v1, 0x0
+
+    invoke-direct {p0, v1}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    iget-object v3, v0, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    invoke-virtual {v2}, Ljava/util/HashSet;->clear()V
+
+    invoke-virtual {v3}, Ljava/util/HashSet;->clear()V
+
+    goto :goto_29
+
+    :cond_20
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    iget-object v0, v0, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    invoke-virtual {v0}, Ljava/util/HashSet;->clear()V
+
+    :goto_29
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    return-void
+.end method
+
+.method private static compareSignatures([Landroid/content/pm/Signature;[Landroid/content/pm/Signature;)I
+    .registers 9
+
+    const/4 v0, -0x3
+
+    if-eqz p0, :cond_31
+
+    if-nez p1, :cond_6
+
+    goto :goto_31
+
+    :cond_6
+    new-instance v1, Ljava/util/HashSet;
+
+    invoke-direct {v1}, Ljava/util/HashSet;-><init>()V
+
+    array-length v2, p0
+
+    const/4 v3, 0x0
+
+    move v4, v3
+
+    :goto_e
+    if-ge v4, v2, :cond_18
+
+    aget-object v5, p0, v4
+
+    invoke-virtual {v1, v5}, Ljava/util/HashSet;->add(Ljava/lang/Object;)Z
+
+    add-int/lit8 v4, v4, 0x1
+
+    goto :goto_e
+
+    :cond_18
+    new-instance v2, Ljava/util/HashSet;
+
+    invoke-direct {v2}, Ljava/util/HashSet;-><init>()V
+
+    array-length v4, p1
+
+    move v5, v3
+
+    :goto_1f
+    if-ge v5, v4, :cond_29
+
+    aget-object v6, p1, v5
+
+    invoke-virtual {v2, v6}, Ljava/util/HashSet;->add(Ljava/lang/Object;)Z
+
+    add-int/lit8 v5, v5, 0x1
+
+    goto :goto_1f
+
+    :cond_29
+    invoke-virtual {v1, v2}, Ljava/util/HashSet;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_30
+
+    return v3
+
+    :cond_30
+    return v0
+
+    :cond_31
+    :goto_31
+    return v0
+.end method
+
+.method private enforceAppSignature([Landroid/content/pm/Signature;Ljava/lang/String;Z)V
+    .registers 7
+
+    invoke-direct {p0, p1, p2, p3}, Lcom/miui/server/SecurityManagerService;->checkAppSignature([Landroid/content/pm/Signature;Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_7
+
+    return-void
+
+    :cond_7
+    new-instance v0, Ljava/lang/RuntimeException;
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "System error: connot find system app : "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
+
+    throw v0
+.end method
+
+.method private enforcePlatformSignature([Landroid/content/pm/Signature;)V
+    .registers 7
+
+    new-instance v0, Landroid/content/pm/Signature;
+
+    const-string v1, "3082046c30820354a003020102020900e552a8ecb9011b7c300d06092a864886f70d0101050500308180310b300906035504061302434e3110300e060355040813074265696a696e673110300e060355040713074265696a696e67310f300d060355040a13065869616f6d69310d300b060355040b13044d495549310d300b060355040313044d495549311e301c06092a864886f70d010901160f6d697569407869616f6d692e636f6d301e170d3131313230363033323632365a170d3339303432333033323632365a308180310b300906035504061302434e3110300e060355040813074265696a696e673110300e060355040713074265696a696e67310f300d060355040a13065869616f6d69310d300b060355040b13044d495549310d300b060355040313044d495549311e301c06092a864886f70d010901160f6d697569407869616f6d692e636f6d30820120300d06092a864886f70d01010105000382010d00308201080282010100c786568a9aff253ad74c5d3e6fbffa12fed44cd3244f18960ec5511bb551e413115197234845112cc3df9bbacd3e0f4b3528cd87ed397d577dc9008e9cbc6a25fc0664d3a3f440243786db8b250d40f6f148c9a3cd6fbc2dd8d24039bd6a8972a1bdee28c308798bfa9bb3b549877b10f98e265f118c05f264537d95e29339157b9d2a31485e0c823521cca6d0b721a8432600076d669e20ac43aa588b52c11c2a51f04c6bb31ad6ae8573991afe8e4957d549591fcb83ec62d1da35b1727dc6b63001a5ef387b5a7186c1e68da1325772b5307b1bc739ef236b9efe06d52dcaf1e32768e3403e55e3ec56028cf5680cfb33971ccf7870572bc47d3e3affa385020103a381e83081e5301d0603551d0e0416041491ae2f8c72e305f92aa9f7452e2a3160b841a15c3081b50603551d230481ad3081aa801491ae2f8c72e305f92aa9f7452e2a3160b841a15ca18186a48183308180310b300906035504061302434e3110300e060355040813074265696a696e673110300e060355040713074265696a696e67310f300d060355040a13065869616f6d69310d300b060355040b13044d495549310d300b060355040313044d495549311e301c06092a864886f70d010901160f6d697569407869616f6d692e636f6d820900e552a8ecb9011b7c300c0603551d13040530030101ff300d06092a864886f70d010105050003820101003b3a699ceb497300f2ab86cbd41c513440bf60aa5c43984eb1da140ef30544d9fbbb3733df24b26f2703d7ffc645bf598a5e6023596a947e91731542f2c269d0816a69c92df9bfe8b1c9bc3c54c46c12355bb4629fe6020ca9d15f8d6155dc5586f5616db806ecea2d06bd83e32b5f13f5a04fe3e5aa514f05df3d555526c63d3d62acf00adee894b923c2698dc571bc52c756ffa7a2221d834d10cb7175c864c30872fe217c31442dff0040a67a2fb1c8ba63eac2d5ba3d8e76b4ff2a49b0db8a33ef4ae0dd0a840dd2a8714cb5531a56b786819ec9eb1051d91b23fde06bd9d0708f150c4f9efe6a416ca4a5e0c23a952af931ad3579fb4a8b19de98f64bd9"
+
+    invoke-direct {v0, v1}, Landroid/content/pm/Signature;-><init>(Ljava/lang/String;)V
+
+    array-length v1, p1
+
+    const/4 v2, 0x0
+
+    :goto_9
+    if-ge v2, v1, :cond_17
+
+    aget-object v3, p1, v2
+
+    invoke-virtual {v0, v3}, Landroid/content/pm/Signature;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_14
+
+    return-void
+
+    :cond_14
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_9
+
+    :cond_17
+    new-instance v1, Ljava/lang/RuntimeException;
+
+    const-string v2, "System error: My heart is broken"
+
+    invoke-direct {v1, v2}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
+
+    throw v1
+.end method
+
+.method private getAccessControlEnabledLocked(Lcom/miui/server/SecurityManagerService$UserState;)Z
+    .registers 4
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->changeUserState(Lcom/miui/server/SecurityManagerService$UserState;)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    iget-boolean v1, v0, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlSettingInit:Z
+
+    if-nez v1, :cond_b
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->initAccessControlSettingsLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    :cond_b
+    iget-boolean v1, v0, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlEnabled:Z
+
+    return v1
+.end method
+
+.method private getAccessControlLockConvenient(Lcom/miui/server/SecurityManagerService$UserState;)Z
+    .registers 4
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->changeUserState(Lcom/miui/server/SecurityManagerService$UserState;)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    iget-boolean v1, v0, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlSettingInit:Z
+
+    if-nez v1, :cond_b
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->initAccessControlSettingsLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    :cond_b
+    iget-boolean v1, v0, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLockConvenient:Z
+
+    return v1
+.end method
+
+.method private getAccessControlLockMode(Lcom/miui/server/SecurityManagerService$UserState;)I
+    .registers 4
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->changeUserState(Lcom/miui/server/SecurityManagerService$UserState;)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    iget-boolean v1, v0, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlSettingInit:Z
+
+    if-nez v1, :cond_b
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->initAccessControlSettingsLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    :cond_b
+    iget v1, v0, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLockMode:I
+
+    return v1
+.end method
+
+.method public static getAppRunningControlService()Lcom/miui/server/AppRunningControlService;
+    .registers 1
+
+    sget-object v0, Lcom/miui/server/SecurityManagerService;->mAppRunningControlService:Lcom/miui/server/AppRunningControlService;
+
+    return-object v0
+.end method
+
+.method private getApplicationAccessControlEnabledLocked(Ljava/lang/String;I)Z
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+    :try_end_7
+    .catchall {:try_start_3 .. :try_end_7} :catchall_15
+
+    :try_start_7
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iget-boolean v3, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->accessControl:Z
+    :try_end_f
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_f} :catch_11
+    .catchall {:try_start_7 .. :try_end_f} :catchall_15
+
+    :try_start_f
+    monitor-exit v0
+
+    return v3
+
+    :catch_11
+    move-exception v2
+
+    const/4 v3, 0x0
+
+    monitor-exit v0
+
+    return v3
+
+    :catchall_15
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_17
+    .catchall {:try_start_f .. :try_end_17} :catchall_15
+
+    throw v1
+.end method
+
+.method private getApplicationMaskNotificationEnabledLocked(Ljava/lang/String;I)Z
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+    :try_end_7
+    .catchall {:try_start_3 .. :try_end_7} :catchall_15
+
+    :try_start_7
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iget-boolean v3, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->maskNotification:Z
+    :try_end_f
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_f} :catch_11
+    .catchall {:try_start_7 .. :try_end_f} :catchall_15
+
+    :try_start_f
+    monitor-exit v0
+
+    return v3
+
+    :catch_11
+    move-exception v2
+
+    const/4 v3, 0x0
+
+    monitor-exit v0
+
+    return v3
+
+    :catchall_15
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_17
+    .catchall {:try_start_f .. :try_end_17} :catchall_15
+
+    throw v1
+.end method
+
+.method private getBootTimeFromMap(Ljava/lang/String;)J
+    .registers 5
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    monitor-enter v0
+
+    :try_start_3
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    invoke-virtual {v1, p1}, Ljava/util/HashMap;->containsKey(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_18
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    invoke-virtual {v1, p1}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/Long;
+
+    invoke-virtual {v1}, Ljava/lang/Long;->longValue()J
+
+    move-result-wide v1
+
+    goto :goto_1a
+
+    :cond_18
+    const-wide/16 v1, 0x0
+
+    :goto_1a
+    monitor-exit v0
+
+    return-wide v1
+
+    :catchall_1c
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_1e
+    .catchall {:try_start_3 .. :try_end_1e} :catchall_1c
+
+    throw v1
+.end method
+
+.method private static getFileName(Ljava/lang/String;)Ljava/lang/String;
+    .registers 3
+
+    if-eqz p0, :cond_1a
+
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-nez v0, :cond_9
+
+    goto :goto_1a
+
+    :cond_9
+    sget-char v0, Ljava/io/File;->separatorChar:C
+
+    invoke-virtual {p0, v0}, Ljava/lang/String;->lastIndexOf(I)I
+
+    move-result v0
+
+    const/4 v1, -0x1
+
+    if-le v0, v1, :cond_19
+
+    add-int/lit8 v1, v0, 0x1
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    return-object v1
+
+    :cond_19
+    return-object p0
+
+    :cond_1a
+    :goto_1a
+    const-string v0, ""
+
+    return-object v0
+.end method
+
+.method private getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+    .registers 5
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/HashMap<",
+            "Ljava/lang/String;",
+            "Lcom/miui/server/SecurityManagerService$PackageSetting;",
+            ">;",
+            "Ljava/lang/String;",
+            ")",
+            "Lcom/miui/server/SecurityManagerService$PackageSetting;"
+        }
+    .end annotation
+
+    invoke-virtual {p1, p2}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    if-nez v0, :cond_11
+
+    new-instance v1, Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    invoke-direct {v1, p0, p2}, Lcom/miui/server/SecurityManagerService$PackageSetting;-><init>(Lcom/miui/server/SecurityManagerService;Ljava/lang/String;)V
+
+    move-object v0, v1
+
+    invoke-virtual {p1, p2, v0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    :cond_11
+    return-object v0
+.end method
+
+.method private getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+    .registers 5
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    invoke-virtual {v0, p1}, Landroid/util/SparseArray;->get(I)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/miui/server/SecurityManagerService$UserState;
+
+    if-nez v0, :cond_18
+
+    new-instance v1, Lcom/miui/server/SecurityManagerService$UserState;
+
+    const/4 v2, 0x0
+
+    invoke-direct {v1, v2}, Lcom/miui/server/SecurityManagerService$UserState;-><init>(Lcom/miui/server/SecurityManagerService$UserState-IA;)V
+
+    move-object v0, v1
+
+    iput p1, v0, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    invoke-virtual {v1, p1, v0}, Landroid/util/SparseArray;->put(ILjava/lang/Object;)V
+
+    :cond_18
+    return-object v0
+.end method
+
+.method private getUserStateOrNullUnLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+    .registers 4
+
+    invoke-static {p1}, Lmiui/security/SecurityManager;->getUserHandle(I)I
+
+    move-result p1
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_7
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    invoke-virtual {v1, p1}, Landroid/util/SparseArray;->get(I)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Lcom/miui/server/SecurityManagerService$UserState;
+
+    monitor-exit v0
+
+    return-object v1
+
+    :catchall_11
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_13
+    .catchall {:try_start_7 .. :try_end_13} :catchall_11
+
+    throw v1
+.end method
+
+.method private initAccessControlSettingsLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+    .registers 3
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->updateAccessControlEnabledLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->updateAccessControlLockModeLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->updateAccessControlLockConvenientLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+
+    const/4 v0, 0x1
+
+    iput-boolean v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlSettingInit:Z
+
+    return-void
+.end method
+
+.method private initForKK()V
+    .registers 4
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x13
+
+    if-lt v0, v1, :cond_34
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const-string v1, "appops"
+
+    invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/app/AppOpsManager;
+
+    iput-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAom:Landroid/app/AppOpsManager;
+
+    new-instance v0, Landroid/os/HandlerThread;
+
+    const-string v1, "SecurityManagerService"
+
+    invoke-direct {v0, v1}, Landroid/os/HandlerThread;-><init>(Ljava/lang/String;)V
+
+    iput-object v0, p0, Lcom/miui/server/SecurityManagerService;->mHandlerThread:Landroid/os/HandlerThread;
+
+    invoke-virtual {v0}, Landroid/os/HandlerThread;->start()V
+
+    new-instance v0, Landroid/os/Handler;
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mHandlerThread:Landroid/os/HandlerThread;
+
+    invoke-virtual {v1}, Landroid/os/HandlerThread;->getLooper()Landroid/os/Looper;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+
+    iput-object v0, p0, Lcom/miui/server/SecurityManagerService;->mHandler:Landroid/os/Handler;
+
+    new-instance v1, Lcom/miui/server/SecuritySmsHandler;
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-direct {v1, v2, v0}, Lcom/miui/server/SecuritySmsHandler;-><init>(Landroid/content/Context;Landroid/os/Handler;)V
+
+    iput-object v1, p0, Lcom/miui/server/SecurityManagerService;->mSecuritySmsHandler:Lcom/miui/server/SecuritySmsHandler;
+
+    :cond_34
+    return-void
+.end method
+
+.method private isOldmanMode()Z
+    .registers 3
+
+    invoke-static {}, Lmiui/os/Build;->getUserMode()I
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_8
+
+    goto :goto_9
+
+    :cond_8
+    const/4 v1, 0x0
+
+    :goto_9
+    return v1
+.end method
+
+.method private isPackageAccessControlPass(Lcom/miui/server/SecurityManagerService$UserState;)Z
+    .registers 8
+
+    invoke-static {}, Lmiui/securityspace/ConfigUtils;->isSupportXSpace()Z
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    const/4 v2, 0x0
+
+    if-eqz v0, :cond_2c
+
+    iget v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    const/16 v3, 0x3e7
+
+    if-eq v0, v3, :cond_12
+
+    iget v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    if-nez v0, :cond_2c
+
+    :cond_12
+    invoke-direct {p0, v2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    invoke-direct {p0, v3}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v3
+
+    iget-object v4, v0, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    invoke-virtual {v4}, Ljava/util/HashSet;->size()I
+
+    move-result v4
+
+    iget-object v5, v3, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    invoke-virtual {v5}, Ljava/util/HashSet;->size()I
+
+    move-result v5
+
+    add-int/2addr v4, v5
+
+    if-lez v4, :cond_2a
+
+    goto :goto_2b
+
+    :cond_2a
+    move v1, v2
+
+    :goto_2b
+    return v1
+
+    :cond_2c
+    iget-object v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    invoke-virtual {v0}, Ljava/util/HashSet;->size()I
+
+    move-result v0
+
+    if-lez v0, :cond_35
+
+    goto :goto_36
+
+    :cond_35
+    move v1, v2
+
+    :goto_36
+    return v1
+.end method
+
+.method private isSystemApp()Z
+    .registers 8
+
+    const/4 v0, 0x0
+
+    :try_start_1
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v1
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v2}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Landroid/content/pm/PackageManager;->getPackagesForUid(I)[Ljava/lang/String;
+
+    move-result-object v3
+
+    aget-object v3, v3, v0
+
+    invoke-virtual {v2, v3, v0}, Landroid/content/pm/PackageManager;->getApplicationInfo(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;
+
+    move-result-object v4
+
+    iget v5, v4, Landroid/content/pm/ApplicationInfo;->flags:I
+    :try_end_17
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_17} :catch_1d
+
+    const/4 v6, 0x1
+
+    and-int/2addr v5, v6
+
+    if-eqz v5, :cond_1c
+
+    return v6
+
+    :cond_1c
+    return v0
+
+    :catch_1d
+    move-exception v1
+
+    return v0
+.end method
+
+.method private minWakeUpTime(J)V
+    .registers 13
+
+    const-wide/16 v0, 0x0
+
+    const-wide/16 v2, 0x12c
+
+    add-long/2addr v2, p1
+
+    iget-object v4, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    invoke-virtual {v4}, Ljava/util/HashMap;->keySet()Ljava/util/Set;
+
+    move-result-object v4
+
+    invoke-interface {v4}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v4
+
+    :goto_f
+    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v5
+
+    if-eqz v5, :cond_36
+
+    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, Ljava/lang/String;
+
+    invoke-direct {p0, v5}, Lcom/miui/server/SecurityManagerService;->getBootTimeFromMap(Ljava/lang/String;)J
+
+    move-result-wide v6
+
+    cmp-long v8, v6, p1
+
+    if-ltz v8, :cond_35
+
+    cmp-long v8, v6, v0
+
+    if-ltz v8, :cond_2d
+
+    const-wide/16 v8, 0x0
+
+    cmp-long v8, v0, v8
+
+    if-nez v8, :cond_35
+
+    :cond_2d
+    cmp-long v8, v6, v2
+
+    if-ltz v8, :cond_33
+
+    move-wide v8, v6
+
+    goto :goto_34
+
+    :cond_33
+    move-wide v8, v2
+
+    :goto_34
+    move-wide v0, v8
+
+    :cond_35
+    goto :goto_f
+
+    :cond_36
+    iput-wide v0, p0, Lcom/miui/server/SecurityManagerService;->mWakeTime:J
+
+    return-void
+.end method
+
+.method private moveIconInner(Ljava/lang/String;)Z
+    .registers 6
+
+    const/4 v0, 0x0
+
+    invoke-static {p1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_30
+
+    invoke-static {p1}, Lcom/miui/server/SecurityManagerService;->getFileName(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    sget-object v3, Lmiui/content/res/IconCustomizer;->CUSTOMIZED_ICON_PATH:Ljava/lang/String;
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {p1, v2}, Lmiui/content/res/ThemeNativeUtils;->copy(Ljava/lang/String;Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_28
+
+    invoke-static {v2}, Lmiui/content/res/ThemeNativeUtils;->updateFilePermissionWithThemeContext(Ljava/lang/String;)Z
+
+    move-result v0
+
+    :cond_28
+    iget-object v3, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-static {v3}, Lmiui/content/res/IconCustomizer;->ensureMiuiVersionFlagExist(Landroid/content/Context;)V
+
+    invoke-static {p1}, Lmiui/content/res/ThemeNativeUtils;->remove(Ljava/lang/String;)Z
+
+    :cond_30
+    return v0
+.end method
+
+.method private native nativeIsReleased()Z
+.end method
+
+.method private native nativeKillPackageProcesses(ILjava/lang/String;)V
+.end method
+
+.method private putBootTimeToMap(Ljava/lang/String;J)V
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    monitor-enter v0
+
+    :try_start_3
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    invoke-static {p2, p3}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object v2
+
+    invoke-virtual {v1, p1, v2}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_e
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_10
+    .catchall {:try_start_3 .. :try_end_10} :catchall_e
+
+    throw v1
+.end method
+
+.method private queryIntentPackages(Landroid/content/pm/PackageManager;Landroid/content/Intent;ZI)Ljava/util/Set;
+    .registers 12
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Landroid/content/pm/PackageManager;",
+            "Landroid/content/Intent;",
+            "ZI)",
+            "Ljava/util/Set<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+
+    const/high16 v0, 0x20000
+
+    invoke-virtual {p1, p2, v0, p4}, Landroid/content/pm/PackageManager;->queryIntentActivitiesAsUser(Landroid/content/Intent;II)Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/List;->size()I
+
+    move-result v1
+
+    new-instance v2, Landroid/util/ArraySet;
+
+    invoke-direct {v2}, Landroid/util/ArraySet;-><init>()V
+
+    const/4 v3, 0x0
+
+    :goto_10
+    if-ge v3, v1, :cond_34
+
+    invoke-interface {v0, v3}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v4
+
+    check-cast v4, Landroid/content/pm/ResolveInfo;
+
+    iget-object v5, v4, Landroid/content/pm/ResolveInfo;->activityInfo:Landroid/content/pm/ActivityInfo;
+
+    if-eqz v5, :cond_31
+
+    if-eqz p3, :cond_23
+
+    iget-boolean v5, v4, Landroid/content/pm/ResolveInfo;->handleAllWebDataURI:Z
+
+    if-nez v5, :cond_23
+
+    goto :goto_31
+
+    :cond_23
+    iget-object v5, v4, Landroid/content/pm/ResolveInfo;->activityInfo:Landroid/content/pm/ActivityInfo;
+
+    iget-object v5, v5, Landroid/content/pm/ActivityInfo;->packageName:Ljava/lang/String;
+
+    invoke-interface {v2, v5}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_2e
+
+    goto :goto_31
+
+    :cond_2e
+    invoke-interface {v2, v5}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+
+    :cond_31
+    :goto_31
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_10
+
+    :cond_34
+    return-object v2
+.end method
+
+.method private readPackagesSettings(Ljava/io/FileInputStream;)V
+    .registers 16
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
+
+    invoke-static {}, Landroid/util/Xml;->newPullParser()Lorg/xmlpull/v1/XmlPullParser;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    invoke-interface {v0, p1, v1}, Lorg/xmlpull/v1/XmlPullParser;->setInput(Ljava/io/InputStream;Ljava/lang/String;)V
+
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getEventType()I
+
+    move-result v2
+
+    :goto_c
+    const/4 v3, 0x1
+
+    const/4 v4, 0x2
+
+    if-eq v2, v4, :cond_17
+
+    if-eq v2, v3, :cond_17
+
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->next()I
+
+    move-result v2
+
+    goto :goto_c
+
+    :cond_17
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
+
+    move-result-object v5
+
+    const-string v6, "packages"
+
+    invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_100
+
+    const-string v6, "updateVersion"
+
+    invoke-interface {v0, v1, v6}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v6
+
+    invoke-static {v6}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v7
+
+    if-nez v7, :cond_39
+
+    const-string v7, "1.0"
+
+    invoke-virtual {v7, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_39
+
+    iput-boolean v3, p0, Lcom/miui/server/SecurityManagerService;->mIsUpdated:Z
+
+    :cond_39
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->next()I
+
+    move-result v2
+
+    :cond_3d
+    if-ne v2, v4, :cond_fa
+
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getDepth()I
+
+    move-result v7
+
+    if-ne v7, v4, :cond_fa
+
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
+
+    move-result-object v5
+
+    const-string v7, "package"
+
+    invoke-virtual {v7, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_fa
+
+    const-string v7, "name"
+
+    invoke-interface {v0, v1, v7}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-static {v7}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v8
+
+    if-eqz v8, :cond_66
+
+    const-string v8, "SecurityManagerService"
+
+    const-string v9, "read current package name is empty, skip"
+
+    invoke-static {v8, v9}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    goto/16 :goto_fe
+
+    :cond_66
+    new-instance v8, Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    invoke-direct {v8, p0, v7}, Lcom/miui/server/SecurityManagerService$PackageSetting;-><init>(Lcom/miui/server/SecurityManagerService;Ljava/lang/String;)V
+
+    const/4 v9, 0x0
+
+    const-string v10, "u"
+
+    invoke-interface {v0, v1, v10}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v10
+
+    invoke-static {v10}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v11
+
+    if-nez v11, :cond_7c
+
+    invoke-static {v10}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+
+    move-result v9
+
+    :cond_7c
+    const-string v11, "accessControl"
+
+    invoke-interface {v0, v1, v11}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-static {v11}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+
+    move-result v11
+
+    iput-boolean v11, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->accessControl:Z
+
+    const-string v11, "childrenControl"
+
+    invoke-interface {v0, v1, v11}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-static {v11}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+
+    move-result v11
+
+    iput-boolean v11, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->childrenControl:Z
+
+    const-string v11, "maskNotification"
+
+    invoke-interface {v0, v1, v11}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-static {v11}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+
+    move-result v11
+
+    iput-boolean v11, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->maskNotification:Z
+
+    const-string v11, "isPrivacyApp"
+
+    invoke-interface {v0, v1, v11}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-static {v11}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+
+    move-result v11
+
+    iput-boolean v11, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->isPrivacyApp:Z
+
+    const-string v11, "isDarkModeChecked"
+
+    invoke-interface {v0, v1, v11}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-static {v11}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+
+    move-result v11
+
+    iput-boolean v11, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->isDarkModeChecked:Z
+
+    const-string v11, "isGameStorageApp"
+
+    invoke-interface {v0, v1, v11}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-static {v11}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+
+    move-result v11
+
+    iput-boolean v11, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->isGameStorageApp:Z
+
+    const-string v11, "isRemindForRelaunch"
+
+    invoke-interface {v0, v1, v11}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-static {v11}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+
+    move-result v11
+
+    iput-boolean v11, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->isRemindForRelaunch:Z
+
+    const-string v11, "isRelaunchWhenFolded"
+
+    invoke-interface {v0, v1, v11}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-static {v11}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+
+    move-result v11
+
+    iput-boolean v11, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->isRelaunchWhenFolded:Z
+
+    const-string v11, "isScRelaunchConfirm"
+
+    invoke-interface {v0, v1, v11}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-static {v11}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+
+    move-result v11
+
+    iput-boolean v11, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->isScRelaunchConfirm:Z
+
+    iget-object v11, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v11
+
+    :try_start_eb
+    invoke-direct {p0, v9}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v12
+
+    iget-object v13, v12, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-virtual {v13, v7, v8}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    nop
+
+    monitor-exit v11
+
+    goto :goto_fa
+
+    :catchall_f7
+    move-exception v1
+
+    monitor-exit v11
+    :try_end_f9
+    .catchall {:try_start_eb .. :try_end_f9} :catchall_f7
+
+    throw v1
+
+    :cond_fa
+    :goto_fa
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->next()I
+
+    move-result v2
+
+    :goto_fe
+    if-ne v2, v3, :cond_3d
+
+    :cond_100
+    return-void
+.end method
+
+.method private readSettings()V
+    .registers 5
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSettingsFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v0}, Landroid/util/AtomicFile;->getBaseFile()Ljava/io/File;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-nez v0, :cond_d
+
+    return-void
+
+    :cond_d
+    const/4 v0, 0x0
+
+    :try_start_e
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mSettingsFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v1}, Landroid/util/AtomicFile;->openRead()Ljava/io/FileInputStream;
+
+    move-result-object v1
+
+    move-object v0, v1
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->readPackagesSettings(Ljava/io/FileInputStream;)V
+    :try_end_18
+    .catch Ljava/lang/Exception; {:try_start_e .. :try_end_18} :catch_22
+    .catchall {:try_start_e .. :try_end_18} :catchall_20
+
+    if-eqz v0, :cond_31
+
+    :try_start_1a
+    invoke-virtual {v0}, Ljava/io/FileInputStream;->close()V
+    :try_end_1d
+    .catch Ljava/io/IOException; {:try_start_1a .. :try_end_1d} :catch_1e
+
+    :goto_1d
+    goto :goto_31
+
+    :catch_1e
+    move-exception v1
+
+    goto :goto_1d
+
+    :catchall_20
+    move-exception v1
+
+    goto :goto_32
+
+    :catch_22
+    move-exception v1
+
+    :try_start_23
+    const-string v2, "SecurityManagerService"
+
+    const-string v3, "Error reading package settings"
+
+    invoke-static {v2, v3, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+    :try_end_2a
+    .catchall {:try_start_23 .. :try_end_2a} :catchall_20
+
+    nop
+
+    if-eqz v0, :cond_31
+
+    :try_start_2d
+    invoke-virtual {v0}, Ljava/io/FileInputStream;->close()V
+    :try_end_30
+    .catch Ljava/io/IOException; {:try_start_2d .. :try_end_30} :catch_1e
+
+    goto :goto_1d
+
+    :cond_31
+    :goto_31
+    return-void
+
+    :goto_32
+    if-eqz v0, :cond_39
+
+    :try_start_34
+    invoke-virtual {v0}, Ljava/io/FileInputStream;->close()V
+    :try_end_37
+    .catch Ljava/io/IOException; {:try_start_34 .. :try_end_37} :catch_38
+
+    goto :goto_39
+
+    :catch_38
+    move-exception v2
+
+    :cond_39
+    :goto_39
+    throw v1
+.end method
+
+.method private readWakeUpTime()V
+    .registers 4
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    monitor-enter v0
+
+    :try_start_3
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    invoke-virtual {v1}, Ljava/util/HashMap;->clear()V
+
+    monitor-exit v0
+    :try_end_9
+    .catchall {:try_start_3 .. :try_end_9} :catchall_45
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v0}, Landroid/util/AtomicFile;->getBaseFile()Ljava/io/File;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-nez v0, :cond_16
+
+    return-void
+
+    :cond_16
+    const/4 v0, 0x0
+
+    :try_start_17
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v1}, Landroid/util/AtomicFile;->openRead()Ljava/io/FileInputStream;
+
+    move-result-object v1
+
+    move-object v0, v1
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->readWakeUpTime(Ljava/io/FileInputStream;)V
+    :try_end_21
+    .catch Ljava/lang/Exception; {:try_start_17 .. :try_end_21} :catch_2b
+    .catchall {:try_start_17 .. :try_end_21} :catchall_29
+
+    if-eqz v0, :cond_3c
+
+    :try_start_23
+    invoke-virtual {v0}, Ljava/io/FileInputStream;->close()V
+    :try_end_26
+    .catch Ljava/io/IOException; {:try_start_23 .. :try_end_26} :catch_27
+
+    :goto_26
+    goto :goto_3c
+
+    :catch_27
+    move-exception v1
+
+    goto :goto_26
+
+    :catchall_29
+    move-exception v1
+
+    goto :goto_3d
+
+    :catch_2b
+    move-exception v1
+
+    :try_start_2c
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v2}, Landroid/util/AtomicFile;->getBaseFile()Ljava/io/File;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/io/File;->delete()Z
+    :try_end_35
+    .catchall {:try_start_2c .. :try_end_35} :catchall_29
+
+    nop
+
+    if-eqz v0, :cond_3c
+
+    :try_start_38
+    invoke-virtual {v0}, Ljava/io/FileInputStream;->close()V
+    :try_end_3b
+    .catch Ljava/io/IOException; {:try_start_38 .. :try_end_3b} :catch_27
+
+    goto :goto_26
+
+    :cond_3c
+    :goto_3c
+    return-void
+
+    :goto_3d
+    if-eqz v0, :cond_44
+
+    :try_start_3f
+    invoke-virtual {v0}, Ljava/io/FileInputStream;->close()V
+    :try_end_42
+    .catch Ljava/io/IOException; {:try_start_3f .. :try_end_42} :catch_43
+
+    goto :goto_44
+
+    :catch_43
+    move-exception v2
+
+    :cond_44
+    :goto_44
+    throw v1
+
+    :catchall_45
+    move-exception v1
+
+    :try_start_46
+    monitor-exit v0
+    :try_end_47
+    .catchall {:try_start_46 .. :try_end_47} :catchall_45
+
+    throw v1
+.end method
+
+.method private readWakeUpTime(Ljava/io/FileInputStream;)V
+    .registers 11
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
+
+    invoke-static {}, Landroid/util/Xml;->newPullParser()Lorg/xmlpull/v1/XmlPullParser;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    invoke-interface {v0, p1, v1}, Lorg/xmlpull/v1/XmlPullParser;->setInput(Ljava/io/InputStream;Ljava/lang/String;)V
+
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getEventType()I
+
+    move-result v2
+
+    :goto_c
+    const/4 v3, 0x1
+
+    const/4 v4, 0x2
+
+    if-eq v2, v4, :cond_17
+
+    if-eq v2, v3, :cond_17
+
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->next()I
+
+    move-result v2
+
+    goto :goto_c
+
+    :cond_17
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
+
+    move-result-object v5
+
+    const-string v6, "classnames"
+
+    invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_59
+
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->next()I
+
+    move-result v2
+
+    :cond_27
+    if-ne v2, v4, :cond_53
+
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getDepth()I
+
+    move-result v6
+
+    if-ne v6, v4, :cond_53
+
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
+
+    move-result-object v5
+
+    const-string v6, "classname"
+
+    invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_53
+
+    const-string v6, "name"
+
+    invoke-interface {v0, v1, v6}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v6
+
+    new-instance v7, Ljava/lang/Long;
+
+    const-string v8, "time"
+
+    invoke-interface {v0, v1, v8}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-direct {v7, v8}, Ljava/lang/Long;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v7}, Ljava/lang/Long;->longValue()J
+
+    move-result-wide v7
+
+    invoke-direct {p0, v6, v7, v8}, Lcom/miui/server/SecurityManagerService;->putBootTimeToMap(Ljava/lang/String;J)V
+
+    :cond_53
+    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->next()I
+
+    move-result v2
+
+    if-ne v2, v3, :cond_27
+
+    :cond_59
+    return-void
+.end method
+
+.method private removeAccessControlPassLocked(Lcom/miui/server/SecurityManagerService$UserState;Ljava/lang/String;)V
+    .registers 4
+
+    const-string v0, "*"
+
+    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_13
+
+    iget-object v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    invoke-virtual {v0}, Ljava/util/HashSet;->clear()V
+
+    iget-object v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLastCheck:Landroid/util/ArrayMap;
+
+    invoke-virtual {v0}, Landroid/util/ArrayMap;->clear()V
+
+    goto :goto_18
+
+    :cond_13
+    iget-object v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    invoke-virtual {v0, p2}, Ljava/util/HashSet;->remove(Ljava/lang/Object;)Z
+
+    :goto_18
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    return-void
+.end method
+
+.method private removePackage(Ljava/lang/String;I)V
+    .registers 6
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-static {p2}, Landroid/os/UserHandle;->getUserId(I)I
+
+    move-result v1
+
+    invoke-direct {p0, v1}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-virtual {v2, p1}, Ljava/util/HashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_18
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_1a
+    .catchall {:try_start_3 .. :try_end_1a} :catchall_18
+
+    throw v1
+.end method
+
+.method private resetDefaultBrowser(Landroid/content/Context;)V
+    .registers 6
+
+    sget-boolean v0, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
+
+    if-nez v0, :cond_1f
+
+    invoke-static {}, Landroid/miui/AppOpsUtils;->isXOptMode()Z
+
+    move-result v0
+
+    if-nez v0, :cond_1f
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x18
+
+    if-ge v0, v1, :cond_11
+
+    goto :goto_1f
+
+    :cond_11
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mHandler:Landroid/os/Handler;
+
+    new-instance v1, Lcom/miui/server/SecurityManagerService$1;
+
+    invoke-direct {v1, p0, p1}, Lcom/miui/server/SecurityManagerService$1;-><init>(Lcom/miui/server/SecurityManagerService;Landroid/content/Context;)V
+
+    const-wide/32 v2, 0xea60
+
+    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+
+    :cond_1f
+    :goto_1f
+    return-void
+.end method
+
+.method private saveIconInner(Ljava/lang/String;Landroid/graphics/Bitmap;)Z
+    .registers 6
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->allowSaveIconCache()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_11
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-static {v1, p1, p2}, Lmiui/content/res/ThemeRuntimeManager;->createTempIconFile(Landroid/content/Context;Ljava/lang/String;Landroid/graphics/Bitmap;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-direct {p0, v1}, Lcom/miui/server/SecurityManagerService;->moveIconInner(Ljava/lang/String;)Z
+
+    move-result v2
+
+    return v2
+
+    :cond_11
+    const/4 v1, 0x0
+
+    return v1
+.end method
+
+.method private scheduleForMaskObserver(Ljava/lang/String;I)V
+    .registers 8
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v1, "_"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mHandler:Landroid/os/Handler;
+
+    invoke-virtual {v1, v0}, Landroid/os/Handler;->removeCallbacksAndEqualMessages(Ljava/lang/Object;)V
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mHandler:Landroid/os/Handler;
+
+    new-instance v2, Lcom/miui/server/SecurityManagerService$$ExternalSyntheticLambda0;
+
+    invoke-direct {v2, p0}, Lcom/miui/server/SecurityManagerService$$ExternalSyntheticLambda0;-><init>(Lcom/miui/server/SecurityManagerService;)V
+
+    const-wide/32 v3, 0xea60
+
+    invoke-virtual {v1, v2, v0, v3, v4}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;Ljava/lang/Object;J)Z
+
+    return-void
+.end method
+
+.method private scheduleWriteSettings()V
+    .registers 5
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    const/4 v1, 0x1
+
+    invoke-virtual {v0, v1}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;->hasMessages(I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_a
+
+    return-void
+
+    :cond_a
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    const-wide/16 v2, 0x3e8
+
+    invoke-virtual {v0, v1, v2, v3}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;->sendEmptyMessageDelayed(IJ)Z
+
+    return-void
+.end method
+
+.method private setDefaultBrowser()V
+    .registers 5
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    :try_start_7
+    invoke-static {v0, v1}, Landroid/content/pm/PackageManagerCompat;->getDefaultBrowserPackageNameAsUser(Landroid/content/pm/PackageManager;I)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_16
+
+    sget-object v3, Lcom/miui/server/SecurityManagerService;->PKG_BROWSER:Ljava/lang/String;
+
+    invoke-static {v0, v3, v1}, Landroid/content/pm/PackageManagerCompat;->setDefaultBrowserPackageNameAsUser(Landroid/content/pm/PackageManager;Ljava/lang/String;I)V
+    :try_end_16
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_16} :catch_17
+
+    :cond_16
+    goto :goto_1f
+
+    :catch_17
+    move-exception v1
+
+    const-string v2, "SecurityManagerService"
+
+    const-string v3, "setDefaultBrowser"
+
+    invoke-static {v2, v3, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    :goto_1f
+    return-void
+.end method
+
+.method private setTimeBoot()V
+    .registers 5
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v0
+
+    const-wide/16 v2, 0x3e8
+
+    div-long/2addr v0, v2
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    monitor-enter v2
+
+    :try_start_a
+    invoke-direct {p0, v0, v1}, Lcom/miui/server/SecurityManagerService;->minWakeUpTime(J)V
+
+    monitor-exit v2
+    :try_end_e
+    .catchall {:try_start_a .. :try_end_e} :catchall_12
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->sucheduleWriteBootTime()V
+
+    return-void
+
+    :catchall_12
+    move-exception v3
+
+    :try_start_13
+    monitor-exit v2
+    :try_end_14
+    .catchall {:try_start_13 .. :try_end_14} :catchall_12
+
+    throw v3
+.end method
+
+.method private sucheduleWriteBootTime()V
+    .registers 3
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    const/4 v1, 0x3
+
+    invoke-virtual {v0, v1}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;->hasMessages(I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_a
+
+    return-void
+
+    :cond_a
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    invoke-virtual {v0, v1}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;->sendEmptyMessage(I)Z
+
+    return-void
+.end method
+
+.method private sucheduleWriteWakeUpTime()V
+    .registers 3
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    const/4 v1, 0x2
+
+    invoke-virtual {v0, v1}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;->hasMessages(I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_a
+
+    return-void
+
+    :cond_a
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    invoke-virtual {v0, v1}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;->sendEmptyMessage(I)Z
+
+    return-void
+.end method
+
+.method private updateAccessControlEnabledLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+    .registers 6
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v0
+
+    iget v1, p1, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    const-string v2, "access_control_lock_enabled"
+
+    const/4 v3, 0x0
+
+    invoke-static {v0, v2, v3, v1}, Landroid/provider/Settings$Secure;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_13
+
+    move v3, v1
+
+    :cond_13
+    iput-boolean v3, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlEnabled:Z
+
+    return-void
+.end method
+
+.method private updateAccessControlLockConvenientLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+    .registers 6
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v0
+
+    iget v1, p1, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    const-string v2, "access_control_lock_convenient"
+
+    const/4 v3, 0x0
+
+    invoke-static {v0, v2, v3, v1}, Landroid/provider/Settings$Secure;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_13
+
+    move v3, v1
+
+    :cond_13
+    iput-boolean v3, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLockConvenient:Z
+
+    return-void
+.end method
+
+.method private updateAccessControlLockModeLocked(Lcom/miui/server/SecurityManagerService$UserState;)V
+    .registers 6
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v0
+
+    iget v1, p1, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    const-string v2, "access_control_lock_mode"
+
+    const/4 v3, 0x1
+
+    invoke-static {v0, v2, v3, v1}, Landroid/provider/Settings$Secure;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
+
+    move-result v0
+
+    iput v0, p1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLockMode:I
+
+    return-void
+.end method
+
+.method private updateAccessMiuiOptUri()V
+    .registers 4
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x16
+
+    if-le v0, v1, :cond_23
+
+    invoke-static {}, Landroid/miui/AppOpsUtils;->isXOptMode()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_23
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x1d
+
+    if-lt v0, v1, :cond_23
+
+    :try_start_12
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v0
+
+    const-string v1, ""
+
+    const/4 v2, 0x0
+
+    invoke-static {v0, v1, v2}, Landroid/content/pm/PackageManagerCompat;->setDefaultBrowserPackageNameAsUser(Landroid/content/pm/PackageManager;Ljava/lang/String;I)V
+    :try_end_1e
+    .catch Ljava/lang/Exception; {:try_start_12 .. :try_end_1e} :catch_1f
+
+    goto :goto_23
+
+    :catch_1f
+    move-exception v0
+
+    invoke-virtual {v0}, Ljava/lang/Exception;->printStackTrace()V
+
+    :cond_23
+    :goto_23
+    invoke-static {}, Lcom/android/server/pm/PackageManagerServiceImpl;->get()Lcom/android/server/pm/PackageManagerServiceImpl;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Lcom/android/server/pm/PackageManagerServiceImpl;->switchPackageInstaller()V
+
+    invoke-static {}, Lcom/android/server/pm/MiuiDefaultPermissionGrantPolicy;->revokeAllPermssions()V
+
+    invoke-static {}, Landroid/miui/AppOpsUtils;->isXOptMode()Z
+
+    move-result v0
+
+    if-nez v0, :cond_39
+
+    invoke-static {}, Lcom/android/server/pm/MiuiDefaultPermissionGrantPolicy;->grantMiuiPackageInstallerPermssions()V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->setDefaultBrowser()V
+
+    :cond_39
+    return-void
+.end method
+
+.method private updateMaskObserverValues()V
+    .registers 7
+
+    const-string v0, "applock_mask_notify"
+
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v1
+
+    :try_start_6
+    iget-object v3, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v3}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v3
+
+    const/4 v4, 0x0
+
+    invoke-static {v3, v0, v4}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+
+    move-result v3
+
+    iget-object v4, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v4}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v4
+
+    xor-int/lit8 v5, v3, 0x1
+
+    invoke-static {v4, v0, v5}, Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+    :try_end_1c
+    .catch Ljava/lang/Exception; {:try_start_6 .. :try_end_1c} :catch_1e
+
+    nop
+
+    goto :goto_26
+
+    :catch_1e
+    move-exception v0
+
+    const-string v3, "SecurityManagerService"
+
+    const-string v4, "write setting secure failed."
+
+    invoke-static {v3, v4, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    :goto_26
+    invoke-static {v1, v2}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    return-void
+.end method
+
+.method private updateXSpaceSettings()V
+    .registers 11
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-static {}, Lmiui/securityspace/ConfigUtils;->isSupportXSpace()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_61
+
+    iget-boolean v1, p0, Lcom/miui/server/SecurityManagerService;->mIsUpdated:Z
+
+    if-nez v1, :cond_61
+
+    const/4 v1, 0x0
+
+    invoke-direct {p0, v1}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    const/16 v2, 0x3e7
+
+    invoke-direct {p0, v2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v2
+
+    iget-object v3, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-virtual {v3}, Ljava/util/HashMap;->entrySet()Ljava/util/Set;
+
+    move-result-object v3
+
+    invoke-interface {v3}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v4
+
+    :goto_22
+    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v5
+
+    if-eqz v5, :cond_5b
+
+    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, Ljava/util/Map$Entry;
+
+    invoke-interface {v5}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
+
+    move-result-object v6
+
+    check-cast v6, Ljava/lang/String;
+
+    invoke-static {v6}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v7
+
+    if-nez v7, :cond_5a
+
+    iget-object v7, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-static {v7, v6}, Lmiui/securityspace/XSpaceUserHandle;->isAppInXSpace(Landroid/content/Context;Ljava/lang/String;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_5a
+
+    invoke-interface {v5}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+
+    move-result-object v7
+
+    check-cast v7, Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    new-instance v8, Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    invoke-direct {v8, p0, v6}, Lcom/miui/server/SecurityManagerService$PackageSetting;-><init>(Lcom/miui/server/SecurityManagerService;Ljava/lang/String;)V
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->accessControl:Z
+
+    iput-boolean v9, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->accessControl:Z
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->childrenControl:Z
+
+    iput-boolean v9, v8, Lcom/miui/server/SecurityManagerService$PackageSetting;->childrenControl:Z
+
+    iget-object v9, v2, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-virtual {v9, v6, v8}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    :cond_5a
+    goto :goto_22
+
+    :cond_5b
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    :cond_61
+    monitor-exit v0
+
+    return-void
+
+    :catchall_63
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_65
+    .catchall {:try_start_3 .. :try_end_65} :catchall_63
+
+    throw v1
+.end method
+
+.method private writeSettings()V
+    .registers 11
+
+    const/4 v0, 0x0
+
+    :try_start_1
+    new-instance v1, Ljava/util/ArrayList;
+
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v2
+    :try_end_9
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_9} :catch_12e
+
+    :try_start_9
+    iget-object v3, p0, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    invoke-virtual {v3}, Landroid/util/SparseArray;->size()I
+
+    move-result v3
+
+    const/4 v4, 0x0
+
+    :goto_10
+    const/4 v5, 0x0
+
+    if-ge v4, v3, :cond_38
+
+    iget-object v6, p0, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    invoke-virtual {v6, v4}, Landroid/util/SparseArray;->valueAt(I)Ljava/lang/Object;
+
+    move-result-object v6
+
+    check-cast v6, Lcom/miui/server/SecurityManagerService$UserState;
+
+    new-instance v7, Lcom/miui/server/SecurityManagerService$UserState;
+
+    invoke-direct {v7, v5}, Lcom/miui/server/SecurityManagerService$UserState;-><init>(Lcom/miui/server/SecurityManagerService$UserState-IA;)V
+
+    move-object v5, v7
+
+    iget v7, v6, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    iput v7, v5, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    iget-object v7, v5, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    new-instance v8, Ljava/util/HashMap;
+
+    iget-object v9, v6, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {v8, v9}, Ljava/util/HashMap;-><init>(Ljava/util/Map;)V
+
+    invoke-virtual {v7, v8}, Ljava/util/HashMap;->putAll(Ljava/util/Map;)V
+
+    invoke-virtual {v1, v5}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    nop
+
+    add-int/lit8 v4, v4, 0x1
+
+    goto :goto_10
+
+    :cond_38
+    monitor-exit v2
+    :try_end_39
+    .catchall {:try_start_9 .. :try_end_39} :catchall_12b
+
+    :try_start_39
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mSettingsFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v2}, Landroid/util/AtomicFile;->startWrite()Ljava/io/FileOutputStream;
+
+    move-result-object v2
+
+    move-object v0, v2
+
+    new-instance v2, Lcom/android/internal/util/FastXmlSerializer;
+
+    invoke-direct {v2}, Lcom/android/internal/util/FastXmlSerializer;-><init>()V
+
+    const-string v3, "utf-8"
+
+    invoke-interface {v2, v0, v3}, Lorg/xmlpull/v1/XmlSerializer;->setOutput(Ljava/io/OutputStream;Ljava/lang/String;)V
+
+    const/4 v3, 0x1
+
+    invoke-static {v3}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+
+    move-result-object v4
+
+    invoke-interface {v2, v5, v4}, Lorg/xmlpull/v1/XmlSerializer;->startDocument(Ljava/lang/String;Ljava/lang/Boolean;)V
+
+    const-string v4, "http://xmlpull.org/v1/doc/features.html#indent-output"
+
+    invoke-interface {v2, v4, v3}, Lorg/xmlpull/v1/XmlSerializer;->setFeature(Ljava/lang/String;Z)V
+
+    const-string v3, "packages"
+
+    invoke-interface {v2, v5, v3}, Lorg/xmlpull/v1/XmlSerializer;->startTag(Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v3, "updateVersion"
+
+    const-string v4, "1.0"
+
+    invoke-interface {v2, v5, v3, v4}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    invoke-virtual {v1}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
+
+    move-result-object v3
+
+    :goto_67
+    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v4
+
+    if-eqz v4, :cond_11d
+
+    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v4
+
+    check-cast v4, Lcom/miui/server/SecurityManagerService$UserState;
+
+    iget-object v6, v4, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-virtual {v6}, Ljava/util/HashMap;->values()Ljava/util/Collection;
+
+    move-result-object v6
+
+    invoke-interface {v6}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
+
+    move-result-object v6
+
+    :goto_7d
+    invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v7
+
+    if-eqz v7, :cond_11b
+
+    invoke-interface {v6}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v7
+
+    check-cast v7, Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    iget-object v8, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->name:Ljava/lang/String;
+
+    invoke-static {v8}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v8
+
+    if-eqz v8, :cond_99
+
+    const-string v8, "SecurityManagerService"
+
+    const-string v9, "write current package name is empty, skip"
+
+    invoke-static {v8, v9}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    goto :goto_7d
+
+    :cond_99
+    const-string v8, "package"
+
+    invoke-interface {v2, v5, v8}, Lorg/xmlpull/v1/XmlSerializer;->startTag(Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "name"
+
+    iget-object v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->name:Ljava/lang/String;
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "accessControl"
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->accessControl:Z
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "childrenControl"
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->childrenControl:Z
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "maskNotification"
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->maskNotification:Z
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "isPrivacyApp"
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->isPrivacyApp:Z
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "isDarkModeChecked"
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->isDarkModeChecked:Z
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "isGameStorageApp"
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->isGameStorageApp:Z
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "isRemindForRelaunch"
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->isRemindForRelaunch:Z
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "isRelaunchWhenFolded"
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->isRelaunchWhenFolded:Z
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "isScRelaunchConfirm"
+
+    iget-boolean v9, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->isScRelaunchConfirm:Z
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "u"
+
+    iget v9, v4, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    invoke-static {v9}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v5, v8, v9}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v8, "package"
+
+    invoke-interface {v2, v5, v8}, Lorg/xmlpull/v1/XmlSerializer;->endTag(Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    nop
+
+    goto/16 :goto_7d
+
+    :cond_11b
+    goto/16 :goto_67
+
+    :cond_11d
+    const-string v3, "packages"
+
+    invoke-interface {v2, v5, v3}, Lorg/xmlpull/v1/XmlSerializer;->endTag(Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    invoke-interface {v2}, Lorg/xmlpull/v1/XmlSerializer;->endDocument()V
+
+    iget-object v3, p0, Lcom/miui/server/SecurityManagerService;->mSettingsFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v3, v0}, Landroid/util/AtomicFile;->finishWrite(Ljava/io/FileOutputStream;)V
+    :try_end_12a
+    .catch Ljava/lang/Exception; {:try_start_39 .. :try_end_12a} :catch_12e
+
+    goto :goto_13d
+
+    :catchall_12b
+    move-exception v3
+
+    :try_start_12c
+    monitor-exit v2
+    :try_end_12d
+    .catchall {:try_start_12c .. :try_end_12d} :catchall_12b
+
+    :try_start_12d
+    throw v3
+    :try_end_12e
+    .catch Ljava/lang/Exception; {:try_start_12d .. :try_end_12e} :catch_12e
+
+    :catch_12e
+    move-exception v1
+
+    const-string v2, "SecurityManagerService"
+
+    const-string v3, "Error writing package settings file"
+
+    invoke-static {v2, v3, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    if-eqz v0, :cond_13d
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mSettingsFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v2, v0}, Landroid/util/AtomicFile;->failWrite(Ljava/io/FileOutputStream;)V
+
+    :cond_13d
+    :goto_13d
+    return-void
+.end method
+
+.method private writeWakeUpTime()V
+    .registers 11
+
+    const/4 v0, 0x0
+
+    :try_start_1
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v1}, Landroid/util/AtomicFile;->startWrite()Ljava/io/FileOutputStream;
+
+    move-result-object v1
+
+    move-object v0, v1
+
+    new-instance v1, Lcom/android/internal/util/FastXmlSerializer;
+
+    invoke-direct {v1}, Lcom/android/internal/util/FastXmlSerializer;-><init>()V
+
+    const-string v2, "utf-8"
+
+    invoke-interface {v1, v0, v2}, Lorg/xmlpull/v1/XmlSerializer;->setOutput(Ljava/io/OutputStream;Ljava/lang/String;)V
+
+    const/4 v2, 0x1
+
+    invoke-static {v2}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+
+    move-result-object v3
+
+    const/4 v4, 0x0
+
+    invoke-interface {v1, v4, v3}, Lorg/xmlpull/v1/XmlSerializer;->startDocument(Ljava/lang/String;Ljava/lang/Boolean;)V
+
+    const-string v3, "http://xmlpull.org/v1/doc/features.html#indent-output"
+
+    invoke-interface {v1, v3, v2}, Lorg/xmlpull/v1/XmlSerializer;->setFeature(Ljava/lang/String;Z)V
+
+    const-string v2, "classnames"
+
+    invoke-interface {v1, v4, v2}, Lorg/xmlpull/v1/XmlSerializer;->startTag(Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    monitor-enter v2
+    :try_end_28
+    .catch Ljava/io/IOException; {:try_start_1 .. :try_end_28} :catch_77
+
+    :try_start_28
+    iget-object v3, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpTime:Ljava/util/HashMap;
+
+    invoke-virtual {v3}, Ljava/util/HashMap;->keySet()Ljava/util/Set;
+
+    move-result-object v3
+
+    invoke-interface {v3}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v3
+
+    :goto_32
+    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v5
+
+    if-eqz v5, :cond_65
+
+    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, Ljava/lang/String;
+
+    invoke-direct {p0, v5}, Lcom/miui/server/SecurityManagerService;->getBootTimeFromMap(Ljava/lang/String;)J
+
+    move-result-wide v6
+
+    const-wide/16 v8, 0x0
+
+    cmp-long v6, v6, v8
+
+    if-eqz v6, :cond_64
+
+    const-string v6, "classname"
+
+    invoke-interface {v1, v4, v6}, Lorg/xmlpull/v1/XmlSerializer;->startTag(Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v6, "name"
+
+    invoke-interface {v1, v4, v6, v5}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v6, "time"
+
+    invoke-direct {p0, v5}, Lcom/miui/server/SecurityManagerService;->getBootTimeFromMap(Ljava/lang/String;)J
+
+    move-result-wide v7
+
+    invoke-static {v7, v8}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-interface {v1, v4, v6, v7}, Lorg/xmlpull/v1/XmlSerializer;->attribute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    const-string v6, "classname"
+
+    invoke-interface {v1, v4, v6}, Lorg/xmlpull/v1/XmlSerializer;->endTag(Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    :cond_64
+    goto :goto_32
+
+    :cond_65
+    monitor-exit v2
+    :try_end_66
+    .catchall {:try_start_28 .. :try_end_66} :catchall_74
+
+    :try_start_66
+    const-string v2, "classnames"
+
+    invoke-interface {v1, v4, v2}, Lorg/xmlpull/v1/XmlSerializer;->endTag(Ljava/lang/String;Ljava/lang/String;)Lorg/xmlpull/v1/XmlSerializer;
+
+    invoke-interface {v1}, Lorg/xmlpull/v1/XmlSerializer;->endDocument()V
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v2, v0}, Landroid/util/AtomicFile;->finishWrite(Ljava/io/FileOutputStream;)V
+    :try_end_73
+    .catch Ljava/io/IOException; {:try_start_66 .. :try_end_73} :catch_77
+
+    goto :goto_7f
+
+    :catchall_74
+    move-exception v3
+
+    :try_start_75
+    monitor-exit v2
+    :try_end_76
+    .catchall {:try_start_75 .. :try_end_76} :catchall_74
+
+    :try_start_76
+    throw v3
+    :try_end_77
+    .catch Ljava/io/IOException; {:try_start_76 .. :try_end_77} :catch_77
+
+    :catch_77
+    move-exception v1
+
+    if-eqz v0, :cond_7f
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mWakeUpFile:Landroid/util/AtomicFile;
+
+    invoke-virtual {v2, v0}, Landroid/util/AtomicFile;->failWrite(Ljava/io/FileOutputStream;)V
+
+    :cond_7f
+    :goto_7f
+    return-void
+.end method
+
+
+# virtual methods
+.method public activityResume(Landroid/content/Intent;)I
+    .registers 24
+
+    move-object/from16 v1, p0
+
+    move-object/from16 v2, p1
+
+    const/4 v0, 0x0
+
+    if-nez v2, :cond_8
+
+    return v0
+
+    :cond_8
+    invoke-virtual/range {p1 .. p1}, Landroid/content/Intent;->getComponent()Landroid/content/ComponentName;
+
+    move-result-object v3
+
+    if-nez v3, :cond_f
+
+    return v0
+
+    :cond_f
+    invoke-virtual {v3}, Landroid/content/ComponentName;->getPackageName()Ljava/lang/String;
+
+    move-result-object v4
+
+    if-nez v4, :cond_16
+
+    return v0
+
+    :cond_16
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v5
+
+    invoke-static {v5}, Landroid/os/UserHandle;->getUserId(I)I
+
+    move-result v6
+
+    iget-object v7, v1, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v7
+
+    :try_start_21
+    invoke-direct {v1, v6}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v8
+
+    invoke-direct {v1, v8}, Lcom/miui/server/SecurityManagerService;->getAccessControlEnabledLocked(Lcom/miui/server/SecurityManagerService$UserState;)Z
+
+    move-result v9
+
+    if-nez v9, :cond_2d
+
+    monitor-exit v7
+
+    return v0
+
+    :cond_2d
+    invoke-static {}, Lcom/android/server/pm/PackageManagerServiceStub;->get()Lcom/android/server/pm/PackageManagerServiceStub;
+
+    move-result-object v10
+
+    invoke-virtual {v10, v4, v6}, Lcom/android/server/pm/PackageManagerServiceStub;->getPackageUid(Ljava/lang/String;I)I
+
+    move-result v10
+
+    if-eq v5, v10, :cond_39
+
+    monitor-exit v7
+
+    return v0
+
+    :cond_39
+    const/4 v0, 0x1
+
+    invoke-direct {v1, v8}, Lcom/miui/server/SecurityManagerService;->getAccessControlLockMode(Lcom/miui/server/SecurityManagerService$UserState;)I
+
+    move-result v11
+
+    iget-object v12, v8, Lcom/miui/server/SecurityManagerService$UserState;->mLastResumePackage:Ljava/lang/String;
+
+    iput-object v4, v8, Lcom/miui/server/SecurityManagerService$UserState;->mLastResumePackage:Ljava/lang/String;
+
+    iget-object v13, v8, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    const/4 v14, 0x2
+
+    if-ne v11, v14, :cond_5f
+
+    if-eqz v12, :cond_5f
+
+    invoke-virtual {v13, v12}, Ljava/util/HashSet;->contains(Ljava/lang/Object;)Z
+
+    move-result v15
+
+    if-eqz v15, :cond_5f
+
+    iget-object v15, v8, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLastCheck:Landroid/util/ArrayMap;
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide v16
+
+    invoke-static/range {v16 .. v17}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object v14
+
+    invoke-virtual {v15, v12, v14}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    invoke-direct {v1, v4, v6}, Lcom/miui/server/SecurityManagerService;->scheduleForMaskObserver(Ljava/lang/String;I)V
+
+    :cond_5f
+    iget-object v14, v8, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {v1, v14, v4}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v14
+
+    iget-boolean v15, v14, Lcom/miui/server/SecurityManagerService$PackageSetting;->accessControl:Z
+
+    if-nez v15, :cond_70
+
+    if-nez v11, :cond_6e
+
+    invoke-direct {v1, v6}, Lcom/miui/server/SecurityManagerService;->clearPassPackages(I)V
+
+    :cond_6e
+    monitor-exit v7
+
+    return v0
+
+    :cond_70
+    const/4 v15, 0x2
+
+    or-int/2addr v0, v15
+
+    invoke-virtual {v13, v4}, Ljava/util/HashSet;->contains(Ljava/lang/Object;)Z
+
+    move-result v16
+
+    if-eqz v16, :cond_af
+
+    if-ne v11, v15, :cond_a0
+
+    iget-object v15, v8, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLastCheck:Landroid/util/ArrayMap;
+
+    invoke-virtual {v15, v4}, Landroid/util/ArrayMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v15
+
+    check-cast v15, Ljava/lang/Long;
+
+    if-eqz v15, :cond_99
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide v16
+
+    invoke-virtual {v15}, Ljava/lang/Long;->longValue()J
+
+    move-result-wide v18
+
+    sub-long v18, v16, v18
+
+    const-wide/32 v20, 0xea60
+
+    cmp-long v18, v18, v20
+
+    if-gez v18, :cond_99
+
+    or-int/lit8 v0, v0, 0x4
+
+    monitor-exit v7
+
+    return v0
+
+    :cond_99
+    invoke-virtual {v13, v4}, Ljava/util/HashSet;->remove(Ljava/lang/Object;)Z
+
+    invoke-direct/range {p0 .. p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    goto :goto_af
+
+    :cond_a0
+    or-int/lit8 v0, v0, 0x4
+
+    if-nez v11, :cond_ad
+
+    invoke-direct {v1, v6}, Lcom/miui/server/SecurityManagerService;->clearPassPackages(I)V
+
+    invoke-virtual {v13, v4}, Ljava/util/HashSet;->add(Ljava/lang/Object;)Z
+
+    invoke-direct/range {p0 .. p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    :cond_ad
+    monitor-exit v7
+
+    return v0
+
+    :cond_af
+    :goto_af
+    if-nez v11, :cond_b4
+
+    invoke-direct {v1, v6}, Lcom/miui/server/SecurityManagerService;->clearPassPackages(I)V
+
+    :cond_b4
+    iget-object v15, v8, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlCanceled:Landroid/util/ArraySet;
+
+    invoke-virtual {v15, v4}, Landroid/util/ArraySet;->contains(Ljava/lang/Object;)Z
+
+    move-result v15
+
+    if-eqz v15, :cond_c0
+
+    or-int/lit8 v0, v0, 0x8
+
+    monitor-exit v7
+
+    return v0
+
+    :cond_c0
+    const/4 v15, 0x1
+
+    if-ne v11, v15, :cond_cf
+
+    invoke-direct {v1, v8}, Lcom/miui/server/SecurityManagerService;->getAccessControlLockConvenient(Lcom/miui/server/SecurityManagerService$UserState;)Z
+
+    move-result v16
+
+    if-eqz v16, :cond_cf
+
+    invoke-direct {v1, v8}, Lcom/miui/server/SecurityManagerService;->isPackageAccessControlPass(Lcom/miui/server/SecurityManagerService$UserState;)Z
+
+    move-result v16
+
+    if-nez v16, :cond_e0
+
+    :cond_cf
+    iget-object v15, v1, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-virtual {v15, v2, v4}, Lcom/miui/server/AccessController;->skipActivity(Landroid/content/Intent;Ljava/lang/String;)Z
+
+    move-result v15
+
+    if-nez v15, :cond_e0
+
+    iget-object v15, v1, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    const/4 v1, 0x1
+
+    invoke-virtual {v15, v1, v4, v2}, Lcom/miui/server/AccessController;->filterIntentLocked(ZLjava/lang/String;Landroid/content/Intent;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_e2
+
+    :cond_e0
+    or-int/lit8 v0, v0, 0x4
+
+    :cond_e2
+    monitor-exit v7
+
+    return v0
+
+    :catchall_e4
+    move-exception v0
+
+    monitor-exit v7
+    :try_end_e6
+    .catchall {:try_start_21 .. :try_end_e6} :catchall_e4
+
+    throw v0
+.end method
+
+.method public addAccessControlPass(Ljava/lang/String;)V
+    .registers 3
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-virtual {p0, p1, v0}, Lcom/miui/server/SecurityManagerService;->addAccessControlPassForUser(Ljava/lang/String;I)V
+
+    return-void
+.end method
+
+.method public addAccessControlPassForUser(Ljava/lang/String;I)V
+    .registers 9
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_6
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    invoke-direct {p0, v1}, Lcom/miui/server/SecurityManagerService;->getAccessControlLockMode(Lcom/miui/server/SecurityManagerService$UserState;)I
+
+    move-result v2
+
+    const/4 v3, 0x2
+
+    if-ne v2, v3, :cond_22
+
+    iget-object v3, v1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlLastCheck:Landroid/util/ArrayMap;
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide v4
+
+    invoke-static {v4, v5}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object v4
+
+    invoke-virtual {v3, p1, v4}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    invoke-direct {p0, p1, p2}, Lcom/miui/server/SecurityManagerService;->scheduleForMaskObserver(Ljava/lang/String;I)V
+
+    goto :goto_25
+
+    :cond_22
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    :goto_25
+    iget-object v3, v1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlPassPackages:Ljava/util/HashSet;
+
+    invoke-virtual {v3, p1}, Ljava/util/HashSet;->add(Ljava/lang/Object;)Z
+
+    nop
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_2d
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_2f
+    .catchall {:try_start_6 .. :try_end_2f} :catchall_2d
+
+    throw v1
+.end method
+
+.method public addMiuiFirewallSharedUid(I)Z
+    .registers 3
+
+    const/16 v0, 0x3e8
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->checkPermissionByUid(I)V
+
+    invoke-static {}, Lcom/android/server/MiuiNetworkManagementService;->getInstance()Lcom/android/server/MiuiNetworkManagementService;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Lcom/android/server/MiuiNetworkManagementService;->addMiuiFirewallSharedUid(I)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public areNotificationsEnabledForPackage(Ljava/lang/String;I)Z
+    .registers 6
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Landroid/os/RemoteException;
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mINotificationManager:Landroid/app/INotificationManager;
+
+    if-nez v0, :cond_13
+
+    const-string v0, "notification"
+
+    invoke-static {v0}, Landroid/os/ServiceManager;->getService(Ljava/lang/String;)Landroid/os/IBinder;
+
+    move-result-object v0
+
+    invoke-static {v0}, Landroid/app/INotificationManager$Stub;->asInterface(Landroid/os/IBinder;)Landroid/app/INotificationManager;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lcom/miui/server/SecurityManagerService;->mINotificationManager:Landroid/app/INotificationManager;
+
+    :cond_13
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_17
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mINotificationManager:Landroid/app/INotificationManager;
+
+    invoke-interface {v2, p1, p2}, Landroid/app/INotificationManager;->areNotificationsEnabledForPackage(Ljava/lang/String;I)Z
+
+    move-result v2
+    :try_end_1d
+    .catchall {:try_start_17 .. :try_end_1d} :catchall_21
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    return v2
+
+    :catchall_21
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+.end method
+
+.method public checkAccessControlPass(Ljava/lang/String;Landroid/content/Intent;)Z
+    .registers 5
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-direct {p0, p1, p2, v0}, Lcom/miui/server/SecurityManagerService;->checkAccessControlPassLocked(Ljava/lang/String;Landroid/content/Intent;I)Z
+
+    move-result v1
+
+    return v1
+.end method
+
+.method public checkAccessControlPassAsUser(Ljava/lang/String;Landroid/content/Intent;I)Z
+    .registers 5
+
+    invoke-direct {p0, p1, p2, p3}, Lcom/miui/server/SecurityManagerService;->checkAccessControlPassLocked(Ljava/lang/String;Landroid/content/Intent;I)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public checkAccessControlPassword(Ljava/lang/String;Ljava/lang/String;I)Z
+    .registers 5
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    invoke-static {p3}, Lmiui/security/SecurityManager;->getUserHandle(I)I
+
+    move-result p3
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-virtual {v0, p1, p2, p3}, Lcom/miui/server/AccessController;->checkAccessControlPassword(Ljava/lang/String;Ljava/lang/String;I)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public checkAllowStartActivity(Ljava/lang/String;Ljava/lang/String;Landroid/content/Intent;II)Z
+    .registers 10
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserManager:Lcom/android/server/pm/UserManagerService;
+
+    invoke-virtual {v0, p5}, Lcom/android/server/pm/UserManagerService;->exists(I)Z
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-nez v0, :cond_a
+
+    return v1
+
+    :cond_a
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-virtual {v0, v1, p2, p3}, Lcom/miui/server/AccessController;->filterIntentLocked(ZLjava/lang/String;Landroid/content/Intent;)Z
+
+    move-result v0
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const/4 v3, 0x0
+
+    invoke-static {v2, p1, v3}, Lmiui/content/pm/PreloadedAppPolicy;->isProtectedDataApp(Landroid/content/Context;Ljava/lang/String;I)Z
+
+    move-result v2
+
+    if-nez v2, :cond_2d
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-static {v2, p2, v3}, Lmiui/content/pm/PreloadedAppPolicy;->isProtectedDataApp(Landroid/content/Context;Ljava/lang/String;I)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_22
+
+    goto :goto_2d
+
+    :cond_22
+    if-nez v0, :cond_2c
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p1, p2, p4, p5}, Lmiui/security/WakePathChecker;->checkAllowStartActivity(Ljava/lang/String;Ljava/lang/String;II)Z
+
+    move-result v0
+
+    :cond_2c
+    return v0
+
+    :cond_2d
+    :goto_2d
+    return v1
+.end method
+
+.method public checkGameBoosterAntimsgPassAsUser(Ljava/lang/String;Landroid/content/Intent;I)Z
+    .registers 6
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, v1, p1, p2}, Lcom/miui/server/AccessController;->filterIntentLocked(ZLjava/lang/String;Landroid/content/Intent;)Z
+
+    move-result v0
+
+    xor-int/lit8 v0, v0, 0x1
+
+    return v0
+.end method
+
+.method public checkSmsBlocked(Landroid/content/Intent;)Z
+    .registers 3
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSecuritySmsHandler:Lcom/miui/server/SecuritySmsHandler;
+
+    invoke-virtual {v0, p1}, Lcom/miui/server/SecuritySmsHandler;->checkSmsBlocked(Landroid/content/Intent;)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method protected dump(Ljava/io/FileDescriptor;Ljava/io/PrintWriter;[Ljava/lang/String;)V
+    .registers 8
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const-string v1, "android.permission.DUMP"
+
+    invoke-virtual {v0, v1}, Landroid/content/Context;->checkCallingOrSelfPermission(Ljava/lang/String;)I
+
+    move-result v0
+
+    if-eqz v0, :cond_33
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "Permission Denial: can\'t dump SecurityManager from from pid="
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v1, ", uid="
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {p2, v0}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_33
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p2}, Lmiui/security/WakePathChecker;->dump(Ljava/io/PrintWriter;)V
+
+    invoke-static {}, Lcom/android/server/MiuiNetworkManagementService;->getInstance()Lcom/android/server/MiuiNetworkManagementService;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p2}, Lcom/android/server/MiuiNetworkManagementService;->dump(Ljava/io/PrintWriter;)V
+
+    const-string v0, "===================================SCREEN SHARE PROTECTION DUMP BEGIN========================================"
+
+    invoke-virtual {p2, v0}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyVirtualDisplay:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->size()I
+
+    move-result v0
+
+    if-nez v0, :cond_54
+
+    const-string v0, "Don\'t have any privacy virtual display package!"
+
+    invoke-virtual {p2, v0}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+
+    goto :goto_7d
+
+    :cond_54
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyVirtualDisplay:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :goto_5a
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_7d
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "packageName: "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {p2, v2}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+
+    goto :goto_5a
+
+    :cond_7d
+    :goto_7d
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyDisplayNameList:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->size()I
+
+    move-result v0
+
+    if-nez v0, :cond_8b
+
+    const-string v0, "Don\'t have any privacy virtual display name!"
+
+    invoke-virtual {p2, v0}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+
+    goto :goto_b4
+
+    :cond_8b
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyDisplayNameList:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :goto_91
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_b4
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "virtual display: "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {p2, v2}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+
+    goto :goto_91
+
+    :cond_b4
+    :goto_b4
+    const-string v0, "====================================SCREEN SHARE PROTECTION DUMP END========================================"
+
+    invoke-virtual {p2, v0}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public exemptTemporarily(Ljava/lang/String;)V
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    const/4 v0, 0x0
+
+    invoke-static {p1, v0}, Lcom/android/server/am/PendingIntentRecordImpl;->exemptTemporarily(Ljava/lang/String;Z)V
+
+    return-void
+.end method
+
+.method public finishAccessControl(Ljava/lang/String;I)V
+    .registers 9
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Landroid/os/RemoteException;
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    if-nez p1, :cond_6
+
+    return-void
+
+    :cond_6
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_9
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlCanceled:Landroid/util/ArraySet;
+
+    invoke-virtual {v2, p1}, Landroid/util/ArraySet;->add(Ljava/lang/Object;)Z
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    const/4 v3, 0x4
+
+    invoke-virtual {v2, v3}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;->obtainMessage(I)Landroid/os/Message;
+
+    move-result-object v2
+
+    iput p2, v2, Landroid/os/Message;->arg1:I
+
+    iput-object p1, v2, Landroid/os/Message;->obj:Ljava/lang/Object;
+
+    iget-object v3, p0, Lcom/miui/server/SecurityManagerService;->mSecurityWriteHandler:Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;
+
+    const-wide/16 v4, 0x1f4
+
+    invoke-virtual {v3, v2, v4, v5}, Lcom/miui/server/SecurityManagerService$SecurityWriteHandler;->sendMessageDelayed(Landroid/os/Message;J)Z
+
+    nop
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_27
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_29
+    .catchall {:try_start_9 .. :try_end_29} :catchall_27
+
+    throw v1
+.end method
+
+.method public getAccessControlPasswordType(I)Ljava/lang/String;
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    invoke-static {p1}, Lmiui/security/SecurityManager;->getUserHandle(I)I
+
+    move-result p1
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-virtual {v0, p1}, Lcom/miui/server/AccessController;->getAccessControlPasswordType(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public getAllGameStorageApps(I)Ljava/util/List;
+    .registers 11
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(I)",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    monitor-enter p0
+
+    :try_start_4
+    new-instance v0, Ljava/util/ArrayList;
+
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-virtual {v2}, Ljava/util/HashMap;->keySet()Ljava/util/Set;
+
+    move-result-object v3
+
+    invoke-interface {v3}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v4
+
+    :goto_17
+    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v5
+
+    if-eqz v5, :cond_3a
+
+    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, Ljava/lang/String;
+    :try_end_23
+    .catchall {:try_start_4 .. :try_end_23} :catchall_3c
+
+    :try_start_23
+    iget-object v6, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v6, v5}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v6
+
+    iget-boolean v7, v6, Lcom/miui/server/SecurityManagerService$PackageSetting;->isGameStorageApp:Z
+
+    if-eqz v7, :cond_30
+
+    invoke-interface {v0, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    :try_end_30
+    .catch Ljava/lang/Exception; {:try_start_23 .. :try_end_30} :catch_31
+    .catchall {:try_start_23 .. :try_end_30} :catchall_3c
+
+    :cond_30
+    goto :goto_39
+
+    :catch_31
+    move-exception v6
+
+    :try_start_32
+    const-string v7, "SecurityManagerService"
+
+    const-string v8, "get game storage all apps failed"
+
+    invoke-static {v7, v8, v6}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    :goto_39
+    goto :goto_17
+
+    :cond_3a
+    monitor-exit p0
+
+    return-object v0
+
+    :catchall_3c
+    move-exception v0
+
+    monitor-exit p0
+    :try_end_3e
+    .catchall {:try_start_32 .. :try_end_3e} :catchall_3c
+
+    throw v0
+.end method
+
+.method public getAllPrivacyApps(I)Ljava/util/List;
+    .registers 12
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(I)",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_6
+    new-instance v1, Ljava/util/ArrayList;
+
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v2
+
+    iget-object v3, v2, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-virtual {v3}, Ljava/util/HashMap;->keySet()Ljava/util/Set;
+
+    move-result-object v4
+
+    invoke-interface {v4}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v5
+
+    :goto_19
+    invoke-interface {v5}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_3c
+
+    invoke-interface {v5}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v6
+
+    check-cast v6, Ljava/lang/String;
+    :try_end_25
+    .catchall {:try_start_6 .. :try_end_25} :catchall_3e
+
+    :try_start_25
+    iget-object v7, v2, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v7, v6}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v7
+
+    iget-boolean v8, v7, Lcom/miui/server/SecurityManagerService$PackageSetting;->isPrivacyApp:Z
+
+    if-eqz v8, :cond_32
+
+    invoke-interface {v1, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    :try_end_32
+    .catch Ljava/lang/Exception; {:try_start_25 .. :try_end_32} :catch_33
+    .catchall {:try_start_25 .. :try_end_32} :catchall_3e
+
+    :cond_32
+    goto :goto_3b
+
+    :catch_33
+    move-exception v7
+
+    :try_start_34
+    const-string v8, "SecurityManagerService"
+
+    const-string v9, "getAllPrivacyApps error"
+
+    invoke-static {v8, v9, v7}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    :goto_3b
+    goto :goto_19
+
+    :cond_3c
+    monitor-exit v0
+
+    return-object v1
+
+    :catchall_3e
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_40
+    .catchall {:try_start_34 .. :try_end_40} :catchall_3e
+
+    throw v1
+.end method
+
+.method public getAppDarkMode(Ljava/lang/String;)Z
+    .registers 4
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-virtual {p0, p1, v0}, Lcom/miui/server/SecurityManagerService;->getAppDarkModeForUser(Ljava/lang/String;I)Z
+
+    move-result v1
+
+    return v1
+.end method
+
+.method public getAppDarkModeForUser(Ljava/lang/String;I)Z
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+    :try_end_7
+    .catchall {:try_start_3 .. :try_end_7} :catchall_15
+
+    :try_start_7
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iget-boolean v3, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isDarkModeChecked:Z
+    :try_end_f
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_f} :catch_11
+    .catchall {:try_start_7 .. :try_end_f} :catchall_15
+
+    :try_start_f
+    monitor-exit v0
+
+    return v3
+
+    :catch_11
+    move-exception v2
+
+    const/4 v3, 0x0
+
+    monitor-exit v0
+
+    return v3
+
+    :catchall_15
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_17
+    .catchall {:try_start_f .. :try_end_17} :catchall_15
+
+    throw v1
+.end method
+
+.method public getAppPermissionControlOpen(I)I
+    .registers 4
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserManager:Lcom/android/server/pm/UserManagerService;
+
+    invoke-virtual {v0, p1}, Lcom/android/server/pm/UserManagerService;->exists(I)Z
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-nez v0, :cond_a
+
+    return v1
+
+    :cond_a
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->getUserStateOrNullUnLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_15
+
+    invoke-static {v0}, Lcom/miui/server/SecurityManagerService$UserState;->-$$Nest$fgetmAppPermissionControlStatus(Lcom/miui/server/SecurityManagerService$UserState;)I
+
+    move-result v1
+
+    return v1
+
+    :cond_15
+    return v1
+.end method
+
+.method public getAppRelaunchModeAfterFolded(Ljava/lang/String;)Z
+    .registers 4
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-virtual {p0, p1, v0}, Lcom/miui/server/SecurityManagerService;->getAppRelaunchModeAfterFoldedForUser(Ljava/lang/String;I)Z
+
+    move-result v1
+
+    return v1
+.end method
+
+.method public getAppRelaunchModeAfterFoldedForUser(Ljava/lang/String;I)Z
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+    :try_end_7
+    .catchall {:try_start_3 .. :try_end_7} :catchall_15
+
+    :try_start_7
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iget-boolean v3, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isRelaunchWhenFolded:Z
+    :try_end_f
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_f} :catch_11
+    .catchall {:try_start_7 .. :try_end_f} :catchall_15
+
+    :try_start_f
+    monitor-exit v0
+
+    return v3
+
+    :catch_11
+    move-exception v2
+
+    const/4 v3, 0x0
+
+    monitor-exit v0
+
+    return v3
+
+    :catchall_15
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_17
+    .catchall {:try_start_f .. :try_end_17} :catchall_15
+
+    throw v1
+.end method
+
+.method public getAppRemindForRelaunch(Ljava/lang/String;)Z
+    .registers 4
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-virtual {p0, p1, v0}, Lcom/miui/server/SecurityManagerService;->getAppRemindForRelaunchForUser(Ljava/lang/String;I)Z
+
+    move-result v1
+
+    return v1
+.end method
+
+.method public getAppRemindForRelaunchForUser(Ljava/lang/String;I)Z
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+    :try_end_7
+    .catchall {:try_start_3 .. :try_end_7} :catchall_15
+
+    :try_start_7
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iget-boolean v3, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isRemindForRelaunch:Z
+    :try_end_f
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_f} :catch_11
+    .catchall {:try_start_7 .. :try_end_f} :catchall_15
+
+    :try_start_f
+    monitor-exit v0
+
+    return v3
+
+    :catch_11
+    move-exception v2
+
+    const/4 v3, 0x0
+
+    monitor-exit v0
+
+    return v3
+
+    :catchall_15
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_17
+    .catchall {:try_start_f .. :try_end_17} :catchall_15
+
+    throw v1
+.end method
+
+.method public getAppRunningControlIBinder()Landroid/os/IBinder;
+    .registers 2
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAppRunningControlBinder:Landroid/os/IBinder;
+
+    return-object v0
+.end method
+
+.method public getApplicationAccessControlEnabled(Ljava/lang/String;)Z
+    .registers 4
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-direct {p0, p1, v0}, Lcom/miui/server/SecurityManagerService;->getApplicationAccessControlEnabledLocked(Ljava/lang/String;I)Z
+
+    move-result v1
+
+    return v1
+.end method
+
+.method public getApplicationAccessControlEnabledAsUser(Ljava/lang/String;I)Z
+    .registers 4
+
+    invoke-direct {p0, p1, p2}, Lcom/miui/server/SecurityManagerService;->getApplicationAccessControlEnabledLocked(Ljava/lang/String;I)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public getApplicationChildrenControlEnabled(Ljava/lang/String;)Z
+    .registers 7
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v1
+
+    :try_start_7
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v2
+
+    iget-object v3, v2, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v3, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v3
+
+    iget-boolean v4, v3, Lcom/miui/server/SecurityManagerService$PackageSetting;->childrenControl:Z
+    :try_end_13
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_13} :catch_17
+    .catchall {:try_start_7 .. :try_end_13} :catchall_15
+
+    :try_start_13
+    monitor-exit v1
+
+    return v4
+
+    :catchall_15
+    move-exception v2
+
+    goto :goto_1b
+
+    :catch_17
+    move-exception v2
+
+    const/4 v3, 0x0
+
+    monitor-exit v1
+
+    return v3
+
+    :goto_1b
+    monitor-exit v1
+    :try_end_1c
+    .catchall {:try_start_13 .. :try_end_1c} :catchall_15
+
+    throw v2
+.end method
+
+.method public getApplicationMaskNotificationEnabledAsUser(Ljava/lang/String;I)Z
+    .registers 4
+
+    invoke-direct {p0, p1, p2}, Lcom/miui/server/SecurityManagerService;->getApplicationMaskNotificationEnabledLocked(Ljava/lang/String;I)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public getBlurryCellInfos(Ljava/util/List;)Ljava/util/List;
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Landroid/telephony/CellInfo;",
+            ">;)",
+            "Ljava/util/List<",
+            "Landroid/telephony/CellInfo;",
+            ">;"
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkBlurLocationPermission()V
+
+    invoke-static {}, Lcom/android/server/location/MiuiBlurLocationManagerStub;->get()Lcom/android/server/location/MiuiBlurLocationManagerStub;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Lcom/android/server/location/MiuiBlurLocationManagerStub;->getBlurryCellInfos(Ljava/util/List;)Ljava/util/List;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public getBlurryCellLocation(Landroid/telephony/CellIdentity;)Landroid/telephony/CellIdentity;
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkBlurLocationPermission()V
+
+    invoke-static {}, Lcom/android/server/location/MiuiBlurLocationManagerStub;->get()Lcom/android/server/location/MiuiBlurLocationManagerStub;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Lcom/android/server/location/MiuiBlurLocationManagerStub;->getBlurryCellLocation(Landroid/telephony/CellIdentity;)Landroid/telephony/CellIdentity;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public getCurrentUserId()I
+    .registers 2
+
+    invoke-static {}, Lcom/android/server/am/ProcessUtils;->getCurrentUserId()I
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public getGameMode(I)Z
+    .registers 5
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-static {p1}, Lmiui/security/SecurityManager;->getUserHandle(I)I
+
+    move-result v1
+
+    move p1, v1
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-boolean v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mIsGameMode:Z
+
+    monitor-exit v0
+
+    return v2
+
+    :catchall_10
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_12
+    .catchall {:try_start_3 .. :try_end_12} :catchall_10
+
+    throw v1
+.end method
+
+.method public getGoogleBaseService()Lmiui/security/ISecurityCallback;
+    .registers 2
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->sGoogleBaseService:Lmiui/security/ISecurityCallback;
+
+    return-object v0
+.end method
+
+.method public getIncompatibleAppList()Ljava/util/List;
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mIncompatibleAppList:Ljava/util/ArrayList;
+
+    monitor-enter v0
+
+    :try_start_3
+    new-instance v1, Ljava/util/ArrayList;
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mIncompatibleAppList:Ljava/util/ArrayList;
+
+    invoke-direct {v1, v2}, Ljava/util/ArrayList;-><init>(Ljava/util/Collection;)V
+
+    monitor-exit v0
+
+    return-object v1
+
+    :catchall_c
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_e
+    .catchall {:try_start_3 .. :try_end_e} :catchall_c
+
+    throw v1
+.end method
+
+.method public getPackageNameByPid(I)Ljava/lang/String;
+    .registers 8
+
+    const-string v0, ""
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v1
+
+    if-eqz v1, :cond_32
+
+    invoke-static {v1}, Landroid/os/UserHandle;->getAppId(I)I
+
+    move-result v2
+
+    const/16 v3, 0x3e8
+
+    if-eq v2, v3, :cond_32
+
+    :try_start_10
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v2}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Landroid/content/pm/PackageManager;->getPackagesForUid(I)[Ljava/lang/String;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_2f
+
+    array-length v4, v3
+
+    if-nez v4, :cond_20
+
+    goto :goto_2f
+
+    :cond_20
+    const/4 v4, 0x0
+
+    aget-object v5, v3, v4
+
+    invoke-virtual {v2, v5, v4}, Landroid/content/pm/PackageManager;->getApplicationInfo(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;
+
+    move-result-object v4
+
+    iget v5, v4, Landroid/content/pm/ApplicationInfo;->flags:I
+    :try_end_29
+    .catch Ljava/lang/Exception; {:try_start_10 .. :try_end_29} :catch_30
+
+    and-int/lit8 v5, v5, 0x1
+
+    if-nez v5, :cond_2e
+
+    return-object v0
+
+    :cond_2e
+    goto :goto_32
+
+    :cond_2f
+    :goto_2f
+    return-object v0
+
+    :catch_30
+    move-exception v2
+
+    return-object v0
+
+    :cond_32
+    :goto_32
+    invoke-static {p1}, Lcom/android/server/am/ProcessUtils;->getPackageNameByPid(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public getPermissionFlagsAsUser(Ljava/lang/String;Ljava/lang/String;I)I
+    .registers 7
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkGrantPermissionPkg()V
+
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_7
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPermissionManagerService:Lcom/android/server/pm/permission/PermissionManagerService;
+
+    invoke-virtual {v2, p2, p1, p3}, Lcom/android/server/pm/permission/PermissionManagerService;->getPermissionFlags(Ljava/lang/String;Ljava/lang/String;I)I
+
+    move-result v2
+    :try_end_d
+    .catchall {:try_start_7 .. :try_end_d} :catchall_11
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    return v2
+
+    :catchall_11
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+.end method
+
+.method public getPlatformVAID()Ljava/lang/String;
+    .registers 4
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v0
+
+    invoke-static {v0}, Landroid/os/UserHandle;->getAppId(I)I
+
+    move-result v0
+
+    const/16 v1, 0x2710
+
+    if-le v0, v1, :cond_15
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const-string v1, "com.miui.securitycenter.permission.SYSTEM_PERMISSION_DECLARE"
+
+    const-string v2, "Not allowed get platform vaid from other!"
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->enforceCallingOrSelfPermission(Ljava/lang/String;Ljava/lang/String;)V
+
+    :cond_15
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_19
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPlatformVAID:Ljava/lang/String;
+
+    invoke-static {v2}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_29
+
+    const-string v2, "/data/system/vaid_persistence_platform"
+
+    invoke-virtual {p0, v2}, Lcom/miui/server/SecurityManagerService;->readSystemDataStringFile(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    iput-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPlatformVAID:Ljava/lang/String;
+    :try_end_29
+    .catchall {:try_start_19 .. :try_end_29} :catchall_30
+
+    :cond_29
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    nop
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPlatformVAID:Ljava/lang/String;
+
+    return-object v2
+
+    :catchall_30
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+.end method
+
+.method public getSecondSpaceId()I
+    .registers 7
+
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_4
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v2
+
+    const-string v3, "second_user_id"
+
+    const/16 v4, -0x2710
+
+    const/4 v5, 0x0
+
+    invoke-static {v2, v3, v4, v5}, Landroid/provider/Settings$Secure;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
+
+    move-result v2
+    :try_end_13
+    .catchall {:try_start_4 .. :try_end_13} :catchall_17
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    return v2
+
+    :catchall_17
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+.end method
+
+.method public getShouldMaskApps()Ljava/lang/String;
+    .registers 12
+
+    const/16 v0, 0x3e8
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->checkPermissionByUid(I)V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    const/4 v1, 0x0
+
+    :try_start_9
+    new-instance v2, Lorg/json/JSONArray;
+
+    invoke-direct {v2}, Lorg/json/JSONArray;-><init>()V
+
+    const/4 v3, 0x0
+
+    :goto_f
+    iget-object v4, p0, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    invoke-virtual {v4}, Landroid/util/SparseArray;->size()I
+
+    move-result v4
+
+    if-ge v3, v4, :cond_84
+
+    iget-object v4, p0, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    invoke-virtual {v4, v3}, Landroid/util/SparseArray;->valueAt(I)Ljava/lang/Object;
+
+    move-result-object v4
+
+    check-cast v4, Lcom/miui/server/SecurityManagerService$UserState;
+
+    new-instance v5, Lorg/json/JSONObject;
+
+    invoke-direct {v5}, Lorg/json/JSONObject;-><init>()V
+
+    const-string v6, "userId"
+
+    iget v7, v4, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    invoke-virtual {v5, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
+
+    new-instance v6, Lorg/json/JSONArray;
+
+    invoke-direct {v6}, Lorg/json/JSONArray;-><init>()V
+
+    iget-boolean v7, v4, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlEnabled:Z
+
+    iget v8, v4, Lcom/miui/server/SecurityManagerService$UserState;->userHandle:I
+
+    const/16 v9, 0x3e7
+
+    if-ne v8, v9, :cond_40
+
+    const/4 v8, 0x0
+
+    invoke-direct {p0, v8}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v8
+
+    iget-boolean v8, v8, Lcom/miui/server/SecurityManagerService$UserState;->mAccessControlEnabled:Z
+
+    move v7, v8
+
+    :cond_40
+    if-eqz v7, :cond_78
+
+    iget-object v8, v4, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-virtual {v8}, Ljava/util/HashMap;->values()Ljava/util/Collection;
+
+    move-result-object v8
+
+    invoke-interface {v8}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
+
+    move-result-object v8
+
+    :cond_4c
+    :goto_4c
+    invoke-interface {v8}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v9
+
+    if-eqz v9, :cond_78
+
+    invoke-interface {v8}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v9
+
+    check-cast v9, Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    iget-object v10, v9, Lcom/miui/server/SecurityManagerService$PackageSetting;->name:Ljava/lang/String;
+
+    invoke-static {v10}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v10
+
+    if-nez v10, :cond_4c
+
+    iget-boolean v10, v9, Lcom/miui/server/SecurityManagerService$PackageSetting;->accessControl:Z
+
+    if-eqz v10, :cond_4c
+
+    iget-boolean v10, v9, Lcom/miui/server/SecurityManagerService$PackageSetting;->maskNotification:Z
+
+    if-eqz v10, :cond_4c
+
+    iget-object v10, v9, Lcom/miui/server/SecurityManagerService$PackageSetting;->name:Ljava/lang/String;
+
+    invoke-direct {p0, v4, v10, v1}, Lcom/miui/server/SecurityManagerService;->checkAccessControlPassLockedCore(Lcom/miui/server/SecurityManagerService$UserState;Ljava/lang/String;Landroid/content/Intent;)Z
+
+    move-result v10
+
+    if-eqz v10, :cond_71
+
+    goto :goto_4c
+
+    :cond_71
+    iget-object v10, v9, Lcom/miui/server/SecurityManagerService$PackageSetting;->name:Ljava/lang/String;
+
+    invoke-virtual {v6, v10}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    nop
+
+    goto :goto_4c
+
+    :cond_78
+    const-string v8, "shouldMaskApps"
+
+    invoke-virtual {v5, v8, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    invoke-virtual {v2, v5}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    nop
+
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_f
+
+    :cond_84
+    invoke-virtual {v2}, Lorg/json/JSONArray;->toString()Ljava/lang/String;
+
+    move-result-object v1
+    :try_end_88
+    .catch Ljava/lang/Exception; {:try_start_9 .. :try_end_88} :catch_8c
+    .catchall {:try_start_9 .. :try_end_88} :catchall_8a
+
+    :try_start_88
+    monitor-exit v0
+
+    return-object v1
+
+    :catchall_8a
+    move-exception v1
+
+    goto :goto_97
+
+    :catch_8c
+    move-exception v2
+
+    const-string v3, "SecurityManagerService"
+
+    const-string v4, "getShouldMaskApps failed. "
+
+    invoke-static {v3, v4, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    nop
+
+    monitor-exit v0
+
+    return-object v1
+
+    :goto_97
+    monitor-exit v0
+    :try_end_98
+    .catchall {:try_start_88 .. :try_end_98} :catchall_8a
+
+    throw v1
+.end method
+
+.method public getStickWindowName(Ljava/lang/String;)Z
+    .registers 3
+
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public getSysAppCracked()I
+    .registers 2
+
+    iget v0, p0, Lcom/miui/server/SecurityManagerService;->mSysAppCracked:I
+
+    return v0
+.end method
+
+.method public getTopActivity()Landroid/os/IBinder;
+    .registers 7
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    invoke-static {}, Lcom/android/server/wm/WindowProcessUtils;->getTopRunningActivityInfo()Ljava/util/HashMap;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_48
+
+    const-string v1, "intent"
+
+    invoke-virtual {v0, v1}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/content/Intent;
+
+    invoke-virtual {v1}, Landroid/content/Intent;->getComponent()Landroid/content/ComponentName;
+
+    move-result-object v2
+
+    if-eqz v2, :cond_48
+
+    invoke-virtual {v2}, Landroid/content/ComponentName;->getClassName()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v2}, Landroid/content/ComponentName;->getPackageName()Ljava/lang/String;
+
+    move-result-object v4
+
+    const-string v5, "com.google.android.packageinstaller"
+
+    invoke-virtual {v5, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_48
+
+    const-string v5, "com.android.packageinstaller.InstallAppProgress"
+
+    invoke-virtual {v5, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_3f
+
+    const-string v5, "com.android.packageinstaller.InstallSuccess"
+
+    invoke-virtual {v5, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_3f
+
+    const-string v5, "com.android.packageinstaller.PackageInstallerActivity"
+
+    invoke-virtual {v5, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_48
+
+    :cond_3f
+    const-string v5, "token"
+
+    invoke-virtual {v0, v5}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, Landroid/os/IBinder;
+
+    return-object v5
+
+    :cond_48
+    const/4 v1, 0x0
+
+    return-object v1
+.end method
+
+.method public getWakePathCallListLog()Landroid/content/pm/ParceledListSlice;
+    .registers 2
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Lmiui/security/WakePathChecker;->getWakePathCallListLog()Landroid/content/pm/ParceledListSlice;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public getWakePathComponents(Ljava/lang/String;)Landroid/content/pm/ParceledListSlice;
+    .registers 4
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {p1}, Lcom/android/server/pm/PackageManagerServiceCompat;->getWakePathComponents(Ljava/lang/String;)Ljava/util/List;
+
+    move-result-object v0
+
+    if-nez v0, :cond_b
+
+    const/4 v1, 0x0
+
+    return-object v1
+
+    :cond_b
+    new-instance v1, Landroid/content/pm/ParceledListSlice;
+
+    invoke-direct {v1, v0}, Landroid/content/pm/ParceledListSlice;-><init>(Ljava/util/List;)V
+
+    return-object v1
+.end method
+
+.method public getWakeUpTime(Ljava/lang/String;)J
+    .registers 5
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const-string v1, "com.miui.permission.MANAGE_BOOT_TIME"
+
+    const-string v2, "SecurityManagerService"
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->enforceCallingOrSelfPermission(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-direct {p0, p1}, Lcom/miui/server/SecurityManagerService;->getBootTimeFromMap(Ljava/lang/String;)J
+
+    move-result-wide v0
+
+    return-wide v0
+.end method
+
+.method public grantInstallPermission(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 6
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    const-string v0, "android.permission.CAPTURE_AUDIO_OUTPUT"
+
+    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_13
+
+    const-string v0, "SecurityManagerService"
+
+    const-string v1, "Unimplement grantInstallPermission in Android S."
+
+    invoke-static {v0, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+
+    :cond_13
+    new-instance v0, Ljava/lang/IllegalArgumentException;
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "not support permssion : "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
+
+    throw v0
+.end method
+
+.method public grantRuntimePermission(Ljava/lang/String;)V
+    .registers 13
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v6
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v7
+
+    invoke-static {}, Lcom/android/server/pm/PackageManagerServiceStub;->get()Lcom/android/server/pm/PackageManagerServiceStub;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1, v6}, Lcom/android/server/pm/PackageManagerServiceStub;->getPackageUid(Ljava/lang/String;I)I
+
+    move-result v8
+
+    const/16 v9, 0x3e8
+
+    if-eq v7, v9, :cond_17
+
+    if-eq v8, v7, :cond_17
+
+    return-void
+
+    :cond_17
+    const-class v0, Landroid/content/pm/PackageManagerInternal;
+
+    invoke-static {v0}, Lcom/android/server/LocalServices;->getService(Ljava/lang/Class;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    move-object v10, v0
+
+    check-cast v10, Landroid/content/pm/PackageManagerInternal;
+
+    const-wide/16 v2, 0x0
+
+    const/16 v4, 0x3e8
+
+    move-object v0, v10
+
+    move-object v1, p1
+
+    move v5, v6
+
+    invoke-virtual/range {v0 .. v5}, Landroid/content/pm/PackageManagerInternal;->getApplicationInfo(Ljava/lang/String;JII)Landroid/content/pm/ApplicationInfo;
+
+    move-result-object v0
+
+    if-nez v0, :cond_2e
+
+    return-void
+
+    :cond_2e
+    if-eq v7, v9, :cond_3f
+
+    iget v1, v0, Landroid/content/pm/ApplicationInfo;->flags:I
+
+    and-int/lit8 v1, v1, 0x1
+
+    if-eqz v1, :cond_37
+
+    goto :goto_3f
+
+    :cond_37
+    new-instance v1, Ljava/lang/SecurityException;
+
+    const-string v2, "grantRuntimePermission Permission DENIED"
+
+    invoke-direct {v1, v2}, Ljava/lang/SecurityException;-><init>(Ljava/lang/String;)V
+
+    throw v1
+
+    :cond_3f
+    :goto_3f
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v1
+
+    :try_start_43
+    invoke-static {p1, v6}, Lcom/android/server/pm/MiuiDefaultPermissionGrantPolicy;->grantRuntimePermission(Ljava/lang/String;I)V
+    :try_end_46
+    .catchall {:try_start_43 .. :try_end_46} :catchall_4b
+
+    invoke-static {v1, v2}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    nop
+
+    return-void
+
+    :catchall_4b
+    move-exception v3
+
+    invoke-static {v1, v2}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v3
+.end method
+
+.method public grantRuntimePermissionAsUser(Ljava/lang/String;Ljava/lang/String;I)V
+    .registers 7
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkGrantPermissionPkg()V
+
+    invoke-static {p2, p1, p3}, Landroid/permission/PermissionManager;->checkPackageNamePermission(Ljava/lang/String;Ljava/lang/String;I)I
+
+    move-result v0
+
+    if-nez v0, :cond_a
+
+    return-void
+
+    :cond_a
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_e
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPermissionManagerService:Lcom/android/server/pm/permission/PermissionManagerService;
+
+    invoke-virtual {v2, p1, p2, p3}, Lcom/android/server/pm/permission/PermissionManagerService;->grantRuntimePermission(Ljava/lang/String;Ljava/lang/String;I)V
+    :try_end_13
+    .catchall {:try_start_e .. :try_end_13} :catchall_18
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    nop
+
+    return-void
+
+    :catchall_18
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+.end method
+
+.method public haveAccessControlPassword(I)Z
+    .registers 3
+
+    invoke-static {p1}, Lmiui/security/SecurityManager;->getUserHandle(I)I
+
+    move-result p1
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-virtual {v0, p1}, Lcom/miui/server/AccessController;->haveAccessControlPassword(I)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public isAllowStartService(Landroid/content/Intent;I)Z
+    .registers 5
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    invoke-static {}, Lcom/android/server/am/AutoStartManagerService;->getInstance()Lcom/android/server/am/AutoStartManagerService;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0, v1, p1, p2}, Lcom/android/server/am/AutoStartManagerService;->isAllowStartService(Landroid/content/Context;Landroid/content/Intent;I)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public isAppHide()Z
+    .registers 2
+
+    const/4 v0, 0x0
+
+    invoke-static {v0}, Landroid/content/pm/PackageHideManager;->getInstance(Z)Landroid/content/pm/PackageHideManager;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/pm/PackageHideManager;->isAppHide()Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public isAppPrivacyEnabled(Ljava/lang/String;)Z
+    .registers 7
+
+    invoke-static {p1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_35
+
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_a
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v2
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "privacy_status_"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    const/4 v4, 0x1
+
+    invoke-static {v2, v3, v4}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+
+    move-result v2
+    :try_end_28
+    .catchall {:try_start_a .. :try_end_28} :catchall_30
+
+    if-eqz v2, :cond_2b
+
+    goto :goto_2c
+
+    :cond_2b
+    const/4 v4, 0x0
+
+    :goto_2c
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    return v4
+
+    :catchall_30
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+
+    :cond_35
+    new-instance v0, Ljava/lang/RuntimeException;
+
+    const-string v1, "packageName can not be null or empty"
+
+    invoke-direct {v0, v1}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
+
+    throw v0
+.end method
+
+.method public isFunctionOpen()Z
+    .registers 2
+
+    const/4 v0, 0x0
+
+    invoke-static {v0}, Landroid/content/pm/PackageHideManager;->getInstance(Z)Landroid/content/pm/PackageHideManager;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/pm/PackageHideManager;->isFunctionOpen()Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public isGameStorageApp(Ljava/lang/String;I)Z
+    .registers 7
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    monitor-enter p0
+
+    :try_start_4
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+    :try_end_8
+    .catchall {:try_start_4 .. :try_end_8} :catchall_1d
+
+    :try_start_8
+    iget-object v1, v0, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v1, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v1
+
+    iget-boolean v2, v1, Lcom/miui/server/SecurityManagerService$PackageSetting;->isGameStorageApp:Z
+    :try_end_10
+    .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_10} :catch_12
+    .catchall {:try_start_8 .. :try_end_10} :catchall_1d
+
+    :try_start_10
+    monitor-exit p0
+
+    return v2
+
+    :catch_12
+    move-exception v1
+
+    const-string v2, "SecurityManagerService"
+
+    const-string v3, "get app is game stroage failed"
+
+    invoke-static {v2, v3, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    const/4 v2, 0x0
+
+    monitor-exit p0
+
+    return v2
+
+    :catchall_1d
+    move-exception v0
+
+    monitor-exit p0
+    :try_end_1f
+    .catchall {:try_start_10 .. :try_end_1f} :catchall_1d
+
+    throw v0
+.end method
+
+.method public isPrivacyApp(Ljava/lang/String;I)Z
+    .registers 8
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_6
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+    :try_end_a
+    .catchall {:try_start_6 .. :try_end_a} :catchall_1f
+
+    :try_start_a
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iget-boolean v3, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isPrivacyApp:Z
+    :try_end_12
+    .catch Ljava/lang/Exception; {:try_start_a .. :try_end_12} :catch_14
+    .catchall {:try_start_a .. :try_end_12} :catchall_1f
+
+    :try_start_12
+    monitor-exit v0
+
+    return v3
+
+    :catch_14
+    move-exception v2
+
+    const-string v3, "SecurityManagerService"
+
+    const-string v4, "isPrivacyApp error"
+
+    invoke-static {v3, v4, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    const/4 v3, 0x0
+
+    monitor-exit v0
+
+    return v3
+
+    :catchall_1f
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_21
+    .catchall {:try_start_12 .. :try_end_21} :catchall_1f
+
+    throw v1
+.end method
+
+.method public isRestrictedAppNet(Ljava/lang/String;)Z
+    .registers 3
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-static {v0, p1}, Lcom/miui/server/RestrictAppNetManager;->isRestrictedAppNet(Landroid/content/Context;Ljava/lang/String;)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public isScRelaunchNeedConfirm(Ljava/lang/String;)Z
+    .registers 4
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-virtual {p0, p1, v0}, Lcom/miui/server/SecurityManagerService;->isScRelaunchNeedConfirmForUser(Ljava/lang/String;I)Z
+
+    move-result v1
+
+    return v1
+.end method
+
+.method public isScRelaunchNeedConfirmForUser(Ljava/lang/String;I)Z
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+    :try_end_7
+    .catchall {:try_start_3 .. :try_end_7} :catchall_15
+
+    :try_start_7
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iget-boolean v3, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isScRelaunchConfirm:Z
+    :try_end_f
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_f} :catch_11
+    .catchall {:try_start_7 .. :try_end_f} :catchall_15
+
+    :try_start_f
+    monitor-exit v0
+
+    return v3
+
+    :catch_11
+    move-exception v2
+
+    const/4 v3, 0x0
+
+    monitor-exit v0
+
+    return v3
+
+    :catchall_15
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_17
+    .catchall {:try_start_f .. :try_end_17} :catchall_15
+
+    throw v1
+.end method
+
+.method public isValidDevice()Z
+    .registers 2
+
+    invoke-static {}, Landroid/content/pm/PackageHideManager;->isValidDevice()Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public killNativePackageProcesses(ILjava/lang/String;)V
+    .registers 4
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    const/16 v0, 0x2710
+
+    if-lt p1, v0, :cond_a
+
+    invoke-direct {p0, p1, p2}, Lcom/miui/server/SecurityManagerService;->nativeKillPackageProcesses(ILjava/lang/String;)V
+
+    :cond_a
+    return-void
+.end method
+
+.method public moveTaskToStack(IIZ)I
+    .registers 10
+
+    if-eqz p3, :cond_1c
+
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_6
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v2
+
+    const-string v3, "quick_reply"
+
+    const/4 v4, 0x0
+
+    const/4 v5, -0x2
+
+    invoke-static {v2, v3, v4, v5}, Landroid/provider/Settings$Secure;->putIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)Z
+    :try_end_13
+    .catchall {:try_start_6 .. :try_end_13} :catchall_17
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    goto :goto_1c
+
+    :catchall_17
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+
+    :cond_1c
+    :goto_1c
+    const/4 v0, -0x1
+
+    return v0
+.end method
+
+.method public needFinishAccessControl(Landroid/os/IBinder;)Z
+    .registers 8
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Landroid/os/RemoteException;
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    invoke-static {p1}, Lcom/android/server/wm/WindowProcessUtils;->getTaskIntentForToken(Landroid/os/IBinder;)Ljava/util/ArrayList;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_27
+
+    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
+
+    move-result v1
+
+    const/4 v2, 0x1
+
+    if-le v1, v2, :cond_27
+
+    invoke-virtual {v0, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/content/Intent;
+
+    invoke-virtual {v1}, Landroid/content/Intent;->getComponent()Landroid/content/ComponentName;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_27
+
+    iget-object v4, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-virtual {v3}, Landroid/content/ComponentName;->getPackageName()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v2, v5, v1}, Lcom/miui/server/AccessController;->filterIntentLocked(ZLjava/lang/String;Landroid/content/Intent;)Z
+
+    move-result v2
+
+    return v2
+
+    :cond_27
+    const/4 v1, 0x0
+
+    return v1
+.end method
+
+.method public notifyAppsPreInstalled()V
+    .registers 4
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mRegistrantLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_6
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mAppsPreInstallRegistrant:Landroid/os/RegistrantList;
+
+    invoke-virtual {v1}, Landroid/os/RegistrantList;->notifyRegistrants()V
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mAppsPreInstallRegistrant:Landroid/os/RegistrantList;
+
+    invoke-virtual {v1}, Landroid/os/RegistrantList;->size()I
+
+    move-result v1
+
+    add-int/lit8 v1, v1, -0x1
+
+    :goto_13
+    if-ltz v1, :cond_23
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mAppsPreInstallRegistrant:Landroid/os/RegistrantList;
+
+    invoke-virtual {v2, v1}, Landroid/os/RegistrantList;->get(I)Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, Landroid/os/Registrant;
+
+    invoke-virtual {v2}, Landroid/os/Registrant;->clear()V
+
+    add-int/lit8 v1, v1, -0x1
+
+    goto :goto_13
+
+    :cond_23
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mAppsPreInstallRegistrant:Landroid/os/RegistrantList;
+
+    invoke-virtual {v1}, Landroid/os/RegistrantList;->removeCleared()V
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_2a
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_2c
+    .catchall {:try_start_6 .. :try_end_2c} :catchall_2a
+
+    throw v1
+.end method
+
+.method public offerGoogleBaseCallBack(Lmiui/security/ISecurityCallback;)V
+    .registers 5
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iput-object p1, p0, Lcom/miui/server/SecurityManagerService;->sGoogleBaseService:Lmiui/security/ISecurityCallback;
+
+    :try_start_5
+    invoke-interface {p1}, Lmiui/security/ISecurityCallback;->asBinder()Landroid/os/IBinder;
+
+    move-result-object v0
+
+    new-instance v1, Lcom/miui/server/SecurityManagerService$2;
+
+    invoke-direct {v1, p0, p1}, Lcom/miui/server/SecurityManagerService$2;-><init>(Lcom/miui/server/SecurityManagerService;Lmiui/security/ISecurityCallback;)V
+
+    const/4 v2, 0x0
+
+    invoke-interface {v0, v1, v2}, Landroid/os/IBinder;->linkToDeath(Landroid/os/IBinder$DeathRecipient;I)V
+    :try_end_12
+    .catch Ljava/lang/Exception; {:try_start_5 .. :try_end_12} :catch_13
+
+    goto :goto_1b
+
+    :catch_13
+    move-exception v0
+
+    const-string v1, "SecurityManagerService"
+
+    const-string v2, "offerGoogleBaseCallBack"
+
+    invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    :goto_1b
+    return-void
+.end method
+
+.method public pushPrivacyVirtualDisplayList(Ljava/util/List;)V
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;)V"
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyVirtualDisplay:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->clear()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyVirtualDisplay:Ljava/util/List;
+
+    invoke-interface {v0, p1}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "privacy virtual display updated! size="
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mPrivacyVirtualDisplay:Ljava/util/List;
+
+    invoke-interface {v1}, Ljava/util/List;->size()I
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "SecurityManagerService"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method public pushUpdatePkgsData(Ljava/util/List;Z)V
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;Z)V"
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1, p2}, Lmiui/security/WakePathChecker;->pushUpdatePkgsData(Ljava/util/List;Z)V
+
+    return-void
+.end method
+
+.method public pushWakePathConfirmDialogWhiteList(ILjava/util/List;)V
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(I",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;)V"
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1, p2}, Lmiui/security/WakePathChecker;->pushWakePathConfirmDialogWhiteList(ILjava/util/List;)V
+
+    return-void
+.end method
+
+.method public pushWakePathData(ILandroid/content/pm/ParceledListSlice;I)V
+    .registers 6
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    invoke-virtual {p2}, Landroid/content/pm/ParceledListSlice;->getList()Ljava/util/List;
+
+    move-result-object v1
+
+    invoke-virtual {v0, p1, v1, p3}, Lmiui/security/WakePathChecker;->pushWakePathRuleInfos(ILjava/util/List;I)V
+
+    return-void
+.end method
+
+.method public pushWakePathWhiteList(Ljava/util/List;I)V
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;I)V"
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1, p2}, Lmiui/security/WakePathChecker;->pushWakePathWhiteList(Ljava/util/List;I)V
+
+    return-void
+.end method
+
+.method public putSystemDataStringFile(Ljava/lang/String;Ljava/lang/String;)Z
+    .registers 7
+
+    const/16 v0, 0x3e8
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->checkPermissionByUid(I)V
+
+    new-instance v0, Ljava/io/File;
+
+    invoke-direct {v0, p1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v2
+
+    if-nez v2, :cond_19
+
+    :try_start_11
+    invoke-virtual {v0}, Ljava/io/File;->createNewFile()Z
+    :try_end_14
+    .catch Ljava/io/IOException; {:try_start_11 .. :try_end_14} :catch_15
+
+    goto :goto_19
+
+    :catch_15
+    move-exception v2
+
+    invoke-virtual {v2}, Ljava/io/IOException;->printStackTrace()V
+
+    :cond_19
+    :goto_19
+    :try_start_19
+    new-instance v2, Ljava/io/RandomAccessFile;
+
+    const-string v3, "rw"
+
+    invoke-direct {v2, v0, v3}, Ljava/io/RandomAccessFile;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    move-object v1, v2
+
+    const-wide/16 v2, 0x0
+
+    invoke-virtual {v1, v2, v3}, Ljava/io/RandomAccessFile;->setLength(J)V
+
+    invoke-virtual {v1, p2}, Ljava/io/RandomAccessFile;->writeUTF(Ljava/lang/String;)V
+    :try_end_29
+    .catch Ljava/io/IOException; {:try_start_19 .. :try_end_29} :catch_36
+    .catchall {:try_start_19 .. :try_end_29} :catchall_34
+
+    const/4 v2, 0x1
+
+    nop
+
+    :try_start_2b
+    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
+    :try_end_2e
+    .catch Ljava/io/IOException; {:try_start_2b .. :try_end_2e} :catch_2f
+
+    goto :goto_33
+
+    :catch_2f
+    move-exception v3
+
+    invoke-virtual {v3}, Ljava/io/IOException;->printStackTrace()V
+
+    :goto_33
+    return v2
+
+    :catchall_34
+    move-exception v2
+
+    goto :goto_47
+
+    :catch_36
+    move-exception v2
+
+    :try_start_37
+    invoke-virtual {v2}, Ljava/io/IOException;->printStackTrace()V
+    :try_end_3a
+    .catchall {:try_start_37 .. :try_end_3a} :catchall_34
+
+    if-eqz v1, :cond_45
+
+    :try_start_3c
+    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
+    :try_end_3f
+    .catch Ljava/io/IOException; {:try_start_3c .. :try_end_3f} :catch_40
+
+    :goto_3f
+    goto :goto_45
+
+    :catch_40
+    move-exception v2
+
+    invoke-virtual {v2}, Ljava/io/IOException;->printStackTrace()V
+
+    goto :goto_3f
+
+    :cond_45
+    :goto_45
+    const/4 v2, 0x0
+
+    return v2
+
+    :goto_47
+    if-eqz v1, :cond_51
+
+    :try_start_49
+    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
+    :try_end_4c
+    .catch Ljava/io/IOException; {:try_start_49 .. :try_end_4c} :catch_4d
+
+    goto :goto_51
+
+    :catch_4d
+    move-exception v3
+
+    invoke-virtual {v3}, Ljava/io/IOException;->printStackTrace()V
+
+    :cond_51
+    :goto_51
+    throw v2
+.end method
+
+.method public readSystemDataStringFile(Ljava/lang/String;)Ljava/lang/String;
+    .registers 7
+
+    const/16 v0, 0x3e8
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->checkPermissionByUid(I)V
+
+    new-instance v0, Ljava/io/File;
+
+    invoke-direct {v0, p1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_40
+
+    :try_start_12
+    new-instance v3, Ljava/io/RandomAccessFile;
+
+    const-string v4, "r"
+
+    invoke-direct {v3, v0, v4}, Ljava/io/RandomAccessFile;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    move-object v1, v3
+
+    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->readUTF()Ljava/lang/String;
+
+    move-result-object v3
+    :try_end_1e
+    .catch Ljava/io/IOException; {:try_start_12 .. :try_end_1e} :catch_2b
+    .catchall {:try_start_12 .. :try_end_1e} :catchall_29
+
+    move-object v2, v3
+
+    nop
+
+    :try_start_20
+    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
+    :try_end_23
+    .catch Ljava/io/IOException; {:try_start_20 .. :try_end_23} :catch_24
+
+    :goto_23
+    goto :goto_40
+
+    :catch_24
+    move-exception v3
+
+    invoke-virtual {v3}, Ljava/io/IOException;->printStackTrace()V
+
+    goto :goto_23
+
+    :catchall_29
+    move-exception v3
+
+    goto :goto_35
+
+    :catch_2b
+    move-exception v3
+
+    :try_start_2c
+    invoke-virtual {v3}, Ljava/io/IOException;->printStackTrace()V
+    :try_end_2f
+    .catchall {:try_start_2c .. :try_end_2f} :catchall_29
+
+    if-eqz v1, :cond_40
+
+    :try_start_31
+    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
+    :try_end_34
+    .catch Ljava/io/IOException; {:try_start_31 .. :try_end_34} :catch_24
+
+    goto :goto_23
+
+    :goto_35
+    if-eqz v1, :cond_3f
+
+    :try_start_37
+    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
+    :try_end_3a
+    .catch Ljava/io/IOException; {:try_start_37 .. :try_end_3a} :catch_3b
+
+    goto :goto_3f
+
+    :catch_3b
+    move-exception v4
+
+    invoke-virtual {v4}, Ljava/io/IOException;->printStackTrace()V
+
+    :cond_3f
+    :goto_3f
+    throw v3
+
+    :cond_40
+    :goto_40
+    return-object v2
+.end method
+
+.method public registerForAppsPreInstalled(Landroid/os/Handler;ILjava/lang/Object;)V
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mRegistrantLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mAppsPreInstallRegistrant:Landroid/os/RegistrantList;
+
+    invoke-virtual {v1}, Landroid/os/RegistrantList;->size()I
+
+    move-result v1
+
+    if-nez v1, :cond_15
+
+    new-instance v1, Landroid/os/Registrant;
+
+    invoke-direct {v1, p1, p2, p3}, Landroid/os/Registrant;-><init>(Landroid/os/Handler;ILjava/lang/Object;)V
+
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mAppsPreInstallRegistrant:Landroid/os/RegistrantList;
+
+    invoke-virtual {v2, v1}, Landroid/os/RegistrantList;->add(Landroid/os/Registrant;)V
+
+    :cond_15
+    monitor-exit v0
+
+    return-void
+
+    :catchall_17
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_19
+    .catchall {:try_start_3 .. :try_end_19} :catchall_17
+
+    throw v1
+.end method
+
+.method public registerLocationBlurryManager(Lcom/android/internal/app/ILocationBlurry;)V
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {}, Lcom/android/server/location/MiuiBlurLocationManagerStub;->get()Lcom/android/server/location/MiuiBlurLocationManagerStub;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Lcom/android/server/location/MiuiBlurLocationManagerStub;->registerLocationBlurryManager(Lcom/android/internal/app/ILocationBlurry;)V
+
+    return-void
+.end method
+
+.method public registerWakePathCallback(Lcom/android/internal/app/IWakePathCallback;)V
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Lmiui/security/WakePathChecker;->registerWakePathCallback(Lcom/android/internal/app/IWakePathCallback;)V
+
+    return-void
+.end method
+
+.method public removeAccessControlPass(Ljava/lang/String;)V
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-virtual {p0, p1, v0}, Lcom/miui/server/SecurityManagerService;->removeAccessControlPassAsUser(Ljava/lang/String;I)V
+
+    return-void
+.end method
+
+.method public removeAccessControlPassAsUser(Ljava/lang/String;I)V
+    .registers 21
+
+    move-object/from16 v1, p0
+
+    move-object/from16 v2, p1
+
+    move/from16 v3, p2
+
+    invoke-direct/range {p0 .. p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    const/4 v4, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v0, 0x0
+
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v6
+
+    const/4 v7, 0x0
+
+    const/4 v0, 0x0
+
+    const/4 v8, -0x1
+
+    if-ne v3, v8, :cond_1b
+
+    invoke-static {}, Lcom/android/server/wm/WindowProcessUtils;->getTopRunningActivityInfo()Ljava/util/HashMap;
+
+    move-result-object v0
+
+    move-object v9, v0
+
+    goto :goto_1c
+
+    :cond_1b
+    move-object v9, v0
+
+    :goto_1c
+    iget-object v10, v1, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v10
+
+    if-ne v3, v8, :cond_70
+
+    :try_start_21
+    iget-object v0, v1, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    invoke-virtual {v0}, Landroid/util/SparseArray;->size()I
+
+    move-result v0
+
+    const/4 v11, 0x0
+
+    :goto_28
+    if-ge v11, v0, :cond_38
+
+    iget-object v12, v1, Lcom/miui/server/SecurityManagerService;->mUserStates:Landroid/util/SparseArray;
+
+    invoke-virtual {v12, v11}, Landroid/util/SparseArray;->valueAt(I)Ljava/lang/Object;
+
+    move-result-object v12
+
+    check-cast v12, Lcom/miui/server/SecurityManagerService$UserState;
+
+    invoke-direct {v1, v12, v2}, Lcom/miui/server/SecurityManagerService;->removeAccessControlPassLocked(Lcom/miui/server/SecurityManagerService$UserState;Ljava/lang/String;)V
+
+    add-int/lit8 v11, v11, 0x1
+
+    goto :goto_28
+
+    :cond_38
+    invoke-virtual/range {p0 .. p0}, Lcom/miui/server/SecurityManagerService;->getCurrentUserId()I
+
+    move-result v11
+
+    invoke-direct {v1, v11}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v12
+
+    invoke-direct {v1, v12}, Lcom/miui/server/SecurityManagerService;->getAccessControlEnabledLocked(Lcom/miui/server/SecurityManagerService$UserState;)Z
+
+    move-result v13
+
+    if-nez v13, :cond_48
+
+    monitor-exit v10
+
+    return-void
+
+    :cond_48
+    if-eqz v9, :cond_6f
+
+    const-string v14, "packageName"
+
+    invoke-virtual {v9, v14}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v14
+
+    check-cast v14, Ljava/lang/String;
+
+    move-object v4, v14
+
+    const-string v14, "token"
+
+    invoke-virtual {v9, v14}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v14
+
+    check-cast v14, Landroid/os/IBinder;
+
+    move-object v5, v14
+
+    const-string v14, "userId"
+
+    invoke-virtual {v9, v14}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v14
+
+    check-cast v14, Ljava/lang/Integer;
+
+    move-object v6, v14
+
+    const/4 v14, 0x0
+
+    invoke-virtual {v6}, Ljava/lang/Integer;->intValue()I
+
+    move-result v15
+
+    invoke-direct {v1, v4, v14, v15}, Lcom/miui/server/SecurityManagerService;->checkAccessControlPassLocked(Ljava/lang/String;Landroid/content/Intent;I)Z
+
+    move-result v14
+
+    move v7, v14
+
+    :cond_6f
+    goto :goto_77
+
+    :cond_70
+    invoke-direct {v1, v3}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    invoke-direct {v1, v0, v2}, Lcom/miui/server/SecurityManagerService;->removeAccessControlPassLocked(Lcom/miui/server/SecurityManagerService$UserState;Ljava/lang/String;)V
+
+    :goto_77
+    monitor-exit v10
+    :try_end_78
+    .catchall {:try_start_21 .. :try_end_78} :catchall_c8
+
+    if-ne v3, v8, :cond_c7
+
+    if-eqz v9, :cond_c7
+
+    if-nez v7, :cond_aa
+
+    const/4 v11, 0x1
+
+    const/4 v13, 0x0
+
+    const/4 v14, -0x1
+
+    const/4 v15, 0x1
+
+    :try_start_82
+    invoke-virtual {v6}, Ljava/lang/Integer;->intValue()I
+
+    move-result v16
+
+    const/16 v17, 0x0
+
+    move-object v12, v4
+
+    invoke-static/range {v11 .. v17}, Lmiui/security/SecurityManager;->getCheckAccessIntent(ZLjava/lang/String;Landroid/content/Intent;IZILandroid/os/Bundle;)Landroid/content/Intent;
+
+    move-result-object v0
+
+    const-string v8, "miui.KEYGUARD_LOCKED"
+
+    const/4 v10, 0x1
+
+    invoke-virtual {v0, v8, v10}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+
+    iget-object v11, v1, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const/4 v12, 0x0
+
+    const/4 v14, 0x0
+
+    invoke-virtual {v6}, Ljava/lang/Integer;->intValue()I
+
+    move-result v16
+
+    move-object v13, v5
+
+    move-object v15, v0
+
+    invoke-static/range {v11 .. v16}, Lmiui/security/SecurityManagerCompat;->startActvityAsUser(Landroid/content/Context;Landroid/app/IApplicationThread;Landroid/os/IBinder;Ljava/lang/String;Landroid/content/Intent;I)V
+    :try_end_a0
+    .catch Ljava/lang/Exception; {:try_start_82 .. :try_end_a0} :catch_a1
+
+    goto :goto_a9
+
+    :catch_a1
+    move-exception v0
+
+    const-string v8, "SecurityManagerService"
+
+    const-string v10, "removeAccessControlPassAsUser startActvityAsUser error "
+
+    invoke-static {v8, v10, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    :goto_a9
+    goto :goto_c7
+
+    :cond_aa
+    iget-boolean v0, v1, Lcom/miui/server/SecurityManagerService;->mFingerprintNotify:Z
+
+    if-eqz v0, :cond_c7
+
+    const-string v0, "com.miui.securitycenter"
+
+    invoke-virtual {v0, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_c7
+
+    new-instance v0, Landroid/content/Intent;
+
+    const-string v8, "miui.intent.action.APP_LOCK_CLEAR_STATE"
+
+    invoke-direct {v0, v8}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+
+    const-string v8, "com.miui.securitycenter"
+
+    invoke-virtual {v0, v8}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
+
+    iget-object v8, v1, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v8, v0}, Landroid/content/Context;->sendBroadcast(Landroid/content/Intent;)V
+
+    :cond_c7
+    :goto_c7
+    return-void
+
+    :catchall_c8
+    move-exception v0
+
+    :try_start_c9
+    monitor-exit v10
+    :try_end_ca
+    .catchall {:try_start_c9 .. :try_end_ca} :catchall_c8
+
+    throw v0
+.end method
+
+.method public removeWakePathData(I)V
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Lmiui/security/WakePathChecker;->removeWakePathData(I)V
+
+    return-void
+.end method
+
+.method public resizeTask(ILandroid/graphics/Rect;I)I
+    .registers 5
+
+    const/4 v0, -0x1
+
+    return v0
+.end method
+
+.method public revokeRuntimePermissionAsUser(Ljava/lang/String;Ljava/lang/String;I)V
+    .registers 8
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkGrantPermissionPkg()V
+
+    invoke-static {p2, p1, p3}, Landroid/permission/PermissionManager;->checkPackageNamePermission(Ljava/lang/String;Ljava/lang/String;I)I
+
+    move-result v0
+
+    if-eqz v0, :cond_a
+
+    return-void
+
+    :cond_a
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_e
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPermissionManagerService:Lcom/android/server/pm/permission/PermissionManagerService;
+
+    const-string v3, ""
+
+    invoke-virtual {v2, p1, p2, p3, v3}, Lcom/android/server/pm/permission/PermissionManagerService;->revokeRuntimePermission(Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)V
+    :try_end_15
+    .catchall {:try_start_e .. :try_end_15} :catchall_1a
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    nop
+
+    return-void
+
+    :catchall_1a
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+.end method
+
+.method public revokeRuntimePermissionAsUserNotKill(Ljava/lang/String;Ljava/lang/String;I)V
+    .registers 7
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkGrantPermissionPkg()V
+
+    invoke-static {p2, p1, p3}, Landroid/permission/PermissionManager;->checkPackageNamePermission(Ljava/lang/String;Ljava/lang/String;I)I
+
+    move-result v0
+
+    if-eqz v0, :cond_a
+
+    return-void
+
+    :cond_a
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_e
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPermissionManagerService:Lcom/android/server/pm/permission/PermissionManagerService;
+
+    invoke-virtual {v2, p1, p2, p3}, Lcom/android/server/pm/permission/PermissionManagerService;->revokeRuntimePermissionNotKill(Ljava/lang/String;Ljava/lang/String;I)V
+    :try_end_13
+    .catchall {:try_start_e .. :try_end_13} :catchall_18
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    nop
+
+    return-void
+
+    :catchall_18
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+.end method
+
+.method public saveIcon(Ljava/lang/String;Landroid/graphics/Bitmap;)V
+    .registers 3
+
+    invoke-direct {p0, p1, p2}, Lcom/miui/server/SecurityManagerService;->saveIconInner(Ljava/lang/String;Landroid/graphics/Bitmap;)Z
+
+    return-void
+.end method
+
+.method public setAccessControlPassword(Ljava/lang/String;Ljava/lang/String;I)V
+    .registers 5
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    invoke-static {p3}, Lmiui/security/SecurityManager;->getUserHandle(I)I
+
+    move-result p3
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mAccessController:Lcom/miui/server/AccessController;
+
+    invoke-virtual {v0, p1, p2, p3}, Lcom/miui/server/AccessController;->setAccessControlPassword(Ljava/lang/String;Ljava/lang/String;I)V
+
+    return-void
+.end method
+
+.method public setAppDarkModeForUser(Ljava/lang/String;ZI)V
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p3}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iput-boolean p2, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isDarkModeChecked:Z
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_14
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_16
+    .catchall {:try_start_3 .. :try_end_16} :catchall_14
+
+    throw v1
+.end method
+
+.method public setAppHide(Z)Z
+    .registers 4
+
+    const/4 v0, 0x0
+
+    invoke-static {v0}, Landroid/content/pm/PackageHideManager;->getInstance(Z)Landroid/content/pm/PackageHideManager;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0, v1, p1}, Landroid/content/pm/PackageHideManager;->setHideApp(Landroid/content/Context;Z)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public setAppPermissionControlOpen(I)V
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const-string v1, "android.permission.UPDATE_APP_OPS_STATS"
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v2
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v3
+
+    const/4 v4, 0x0
+
+    invoke-virtual {v0, v1, v2, v3, v4}, Landroid/content/Context;->enforcePermission(Ljava/lang/String;IILjava/lang/String;)V
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v1
+
+    :try_start_17
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v2
+
+    invoke-static {v2, p1}, Lcom/miui/server/SecurityManagerService$UserState;->-$$Nest$fputmAppPermissionControlStatus(Lcom/miui/server/SecurityManagerService$UserState;I)V
+
+    monitor-exit v1
+
+    return-void
+
+    :catchall_20
+    move-exception v2
+
+    monitor-exit v1
+    :try_end_22
+    .catchall {:try_start_17 .. :try_end_22} :catchall_20
+
+    throw v2
+.end method
+
+.method public setAppPrivacyStatus(Ljava/lang/String;Z)V
+    .registers 10
+
+    invoke-static {p1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_4e
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v0
+
+    invoke-static {v0}, Lcom/android/server/am/ProcessUtils;->getPackageNameByPid(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "com.android.settings"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_1f
+
+    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_1f
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWriteSecurePermission()V
+
+    :cond_1f
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v2
+
+    :try_start_23
+    iget-object v4, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v4}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v4
+
+    new-instance v5, Ljava/lang/StringBuilder;
+
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v6, "privacy_status_"
+
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    invoke-virtual {v5, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v5
+
+    if-eqz p2, :cond_40
+
+    const/4 v6, 0x1
+
+    goto :goto_41
+
+    :cond_40
+    const/4 v6, 0x0
+
+    :goto_41
+    invoke-static {v4, v5, v6}, Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+    :try_end_44
+    .catchall {:try_start_23 .. :try_end_44} :catchall_49
+
+    invoke-static {v2, v3}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    nop
+
+    return-void
+
+    :catchall_49
+    move-exception v4
+
+    invoke-static {v2, v3}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v4
+
+    :cond_4e
+    new-instance v0, Ljava/lang/RuntimeException;
+
+    const-string v1, "packageName can not be null or empty"
+
+    invoke-direct {v0, v1}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
+
+    throw v0
+.end method
+
+.method public setAppRelaunchModeAfterFoldedForUser(Ljava/lang/String;ZI)V
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p3}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iput-boolean p2, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isRelaunchWhenFolded:Z
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_14
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_16
+    .catchall {:try_start_3 .. :try_end_16} :catchall_14
+
+    throw v1
+.end method
+
+.method public setAppRemindForRelaunchForUser(Ljava/lang/String;ZI)V
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p3}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iput-boolean p2, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isRemindForRelaunch:Z
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_14
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_16
+    .catchall {:try_start_3 .. :try_end_16} :catchall_14
+
+    throw v1
+.end method
+
+.method public setApplicationAccessControlEnabled(Ljava/lang/String;Z)V
+    .registers 4
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-virtual {p0, p1, p2, v0}, Lcom/miui/server/SecurityManagerService;->setApplicationAccessControlEnabledForUser(Ljava/lang/String;ZI)V
+
+    return-void
+.end method
+
+.method public setApplicationAccessControlEnabledForUser(Ljava/lang/String;ZI)V
+    .registers 7
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_6
+    invoke-direct {p0, p3}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iput-boolean p2, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->accessControl:Z
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_1a
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_1c
+    .catchall {:try_start_6 .. :try_end_1c} :catchall_1a
+
+    throw v1
+.end method
+
+.method public setApplicationChildrenControlEnabled(Ljava/lang/String;Z)V
+    .registers 7
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v1
+
+    :try_start_a
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v2
+
+    iget-object v3, v2, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v3, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v3
+
+    iput-boolean p2, v3, Lcom/miui/server/SecurityManagerService$PackageSetting;->childrenControl:Z
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    monitor-exit v1
+
+    return-void
+
+    :catchall_1b
+    move-exception v2
+
+    monitor-exit v1
+    :try_end_1d
+    .catchall {:try_start_a .. :try_end_1d} :catchall_1b
+
+    throw v2
+.end method
+
+.method public setApplicationMaskNotificationEnabledForUser(Ljava/lang/String;ZI)V
+    .registers 7
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_6
+    invoke-direct {p0, p3}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iput-boolean p2, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->maskNotification:Z
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->updateMaskObserverValues()V
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_1a
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_1c
+    .catchall {:try_start_6 .. :try_end_1c} :catchall_1a
+
+    throw v1
+.end method
+
+.method public setCoreRuntimePermissionEnabled(ZI)V
+    .registers 5
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Landroid/os/RemoteException;
+        }
+    .end annotation
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v0
+
+    const/16 v1, 0x3e8
+
+    if-ne v0, v1, :cond_10
+
+    invoke-static {}, Landroid/os/UserHandle;->getCallingUserId()I
+
+    move-result v0
+
+    invoke-static {p1, p2, v0}, Lcom/android/server/pm/MiuiDefaultPermissionGrantPolicy;->setCoreRuntimePermissionEnabled(ZII)V
+
+    return-void
+
+    :cond_10
+    new-instance v0, Ljava/lang/SecurityException;
+
+    const-string v1, "setCoreRuntimePermissionEnabled Permission DENIED"
+
+    invoke-direct {v0, v1}, Ljava/lang/SecurityException;-><init>(Ljava/lang/String;)V
+
+    throw v0
+.end method
+
+.method public setCurrentNetworkState(I)Z
+    .registers 3
+
+    const/16 v0, 0x3e8
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->checkPermissionByUid(I)V
+
+    invoke-static {}, Lcom/android/server/MiuiNetworkManagementService;->getInstance()Lcom/android/server/MiuiNetworkManagementService;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Lcom/android/server/MiuiNetworkManagementService;->setCurrentNetworkState(I)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public setGameBoosterIBinder(Landroid/os/IBinder;IZ)V
+    .registers 9
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_6
+    invoke-static {p2}, Lmiui/security/SecurityManager;->getUserHandle(I)I
+
+    move-result v1
+
+    move p2, v1
+
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+    :try_end_f
+    .catchall {:try_start_6 .. :try_end_f} :catchall_4e
+
+    :try_start_f
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->gameBoosterServiceDeath:Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    const/4 v3, 0x0
+
+    if-nez v2, :cond_21
+
+    new-instance v2, Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    invoke-direct {v2, p0, v1, p1}, Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;-><init>(Lcom/miui/server/SecurityManagerService;Lcom/miui/server/SecurityManagerService$UserState;Landroid/os/IBinder;)V
+
+    iput-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->gameBoosterServiceDeath:Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->gameBoosterServiceDeath:Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    invoke-interface {p1, v2, v3}, Landroid/os/IBinder;->linkToDeath(Landroid/os/IBinder$DeathRecipient;I)V
+
+    goto :goto_43
+
+    :cond_21
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->gameBoosterServiceDeath:Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    invoke-static {v2}, Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;->-$$Nest$fgetmGameBoosterService(Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;)Landroid/os/IBinder;
+
+    move-result-object v2
+
+    if-eq p1, v2, :cond_41
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->gameBoosterServiceDeath:Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    invoke-static {v2}, Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;->-$$Nest$fgetmGameBoosterService(Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;)Landroid/os/IBinder;
+
+    move-result-object v2
+
+    iget-object v4, v1, Lcom/miui/server/SecurityManagerService$UserState;->gameBoosterServiceDeath:Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    invoke-interface {v2, v4, v3}, Landroid/os/IBinder;->unlinkToDeath(Landroid/os/IBinder$DeathRecipient;I)Z
+
+    new-instance v2, Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    invoke-direct {v2, p0, v1, p1}, Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;-><init>(Lcom/miui/server/SecurityManagerService;Lcom/miui/server/SecurityManagerService$UserState;Landroid/os/IBinder;)V
+
+    iput-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->gameBoosterServiceDeath:Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->gameBoosterServiceDeath:Lcom/miui/server/SecurityManagerService$GameBoosterServiceDeath;
+
+    invoke-interface {p1, v2, v3}, Landroid/os/IBinder;->linkToDeath(Landroid/os/IBinder$DeathRecipient;I)V
+
+    goto :goto_43
+
+    :cond_41
+    iput-boolean p3, v1, Lcom/miui/server/SecurityManagerService$UserState;->mIsGameMode:Z
+    :try_end_43
+    .catch Ljava/lang/Exception; {:try_start_f .. :try_end_43} :catch_44
+    .catchall {:try_start_f .. :try_end_43} :catchall_4e
+
+    :goto_43
+    goto :goto_4c
+
+    :catch_44
+    move-exception v2
+
+    :try_start_45
+    const-string v3, "SecurityManagerService"
+
+    const-string v4, "setGameBoosterIBinder"
+
+    invoke-static {v3, v4, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    :goto_4c
+    monitor-exit v0
+
+    return-void
+
+    :catchall_4e
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_50
+    .catchall {:try_start_45 .. :try_end_50} :catchall_4e
+
+    throw v1
+.end method
+
+.method public setGameStorageApp(Ljava/lang/String;IZ)V
+    .registers 6
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    monitor-enter p0
+
+    :try_start_4
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v0
+
+    iget-object v1, v0, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v1, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v1
+
+    iput-boolean p3, v1, Lcom/miui/server/SecurityManagerService$PackageSetting;->isGameStorageApp:Z
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    monitor-exit p0
+
+    return-void
+
+    :catchall_15
+    move-exception v0
+
+    monitor-exit p0
+    :try_end_17
+    .catchall {:try_start_4 .. :try_end_17} :catchall_15
+
+    throw v0
+.end method
+
+.method public setIncompatibleAppList(Ljava/util/List;)V
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;)V"
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    if-eqz p1, :cond_17
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mIncompatibleAppList:Ljava/util/ArrayList;
+
+    monitor-enter v0
+
+    :try_start_8
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mIncompatibleAppList:Ljava/util/ArrayList;
+
+    invoke-virtual {v1}, Ljava/util/ArrayList;->clear()V
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mIncompatibleAppList:Ljava/util/ArrayList;
+
+    invoke-virtual {v1, p1}, Ljava/util/ArrayList;->addAll(Ljava/util/Collection;)Z
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_14
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_16
+    .catchall {:try_start_8 .. :try_end_16} :catchall_14
+
+    throw v1
+
+    :cond_17
+    new-instance v0, Ljava/lang/NullPointerException;
+
+    const-string v1, "List is null"
+
+    invoke-direct {v0, v1}, Ljava/lang/NullPointerException;-><init>(Ljava/lang/String;)V
+
+    throw v0
+.end method
+
+.method public setMiuiFirewallRule(Ljava/lang/String;III)Z
+    .registers 6
+
+    const/16 v0, 0x3e8
+
+    invoke-direct {p0, v0}, Lcom/miui/server/SecurityManagerService;->checkPermissionByUid(I)V
+
+    invoke-static {}, Lcom/android/server/MiuiNetworkManagementService;->getInstance()Lcom/android/server/MiuiNetworkManagementService;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1, p2, p3, p4}, Lcom/android/server/MiuiNetworkManagementService;->setMiuiFirewallRule(Ljava/lang/String;III)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public setNotificationsEnabledForPackage(Ljava/lang/String;IZ)V
+    .registers 7
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Landroid/os/RemoteException;
+        }
+    .end annotation
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mINotificationManager:Landroid/app/INotificationManager;
+
+    if-nez v0, :cond_13
+
+    const-string v0, "notification"
+
+    invoke-static {v0}, Landroid/os/ServiceManager;->getService(Ljava/lang/String;)Landroid/os/IBinder;
+
+    move-result-object v0
+
+    invoke-static {v0}, Landroid/app/INotificationManager$Stub;->asInterface(Landroid/os/IBinder;)Landroid/app/INotificationManager;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lcom/miui/server/SecurityManagerService;->mINotificationManager:Landroid/app/INotificationManager;
+
+    :cond_13
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_17
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mINotificationManager:Landroid/app/INotificationManager;
+
+    invoke-interface {v2, p1, p2, p3}, Landroid/app/INotificationManager;->setNotificationsEnabledForPackage(Ljava/lang/String;IZ)V
+    :try_end_1c
+    .catchall {:try_start_17 .. :try_end_1c} :catchall_21
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    nop
+
+    return-void
+
+    :catchall_21
+    move-exception v2
+
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+.end method
+
+.method public setPrivacyApp(Ljava/lang/String;IZ)V
+    .registers 7
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_6
+    invoke-direct {p0, p2}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iput-boolean p3, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isPrivacyApp:Z
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_17
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_19
+    .catchall {:try_start_6 .. :try_end_19} :catchall_17
+
+    throw v1
+.end method
+
+.method public setScRelaunchNeedConfirmForUser(Ljava/lang/String;ZI)V
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mUserStateLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    :try_start_3
+    invoke-direct {p0, p3}, Lcom/miui/server/SecurityManagerService;->getUserStateLocked(I)Lcom/miui/server/SecurityManagerService$UserState;
+
+    move-result-object v1
+
+    iget-object v2, v1, Lcom/miui/server/SecurityManagerService$UserState;->mPackages:Ljava/util/HashMap;
+
+    invoke-direct {p0, v2, p1}, Lcom/miui/server/SecurityManagerService;->getPackageSetting(Ljava/util/HashMap;Ljava/lang/String;)Lcom/miui/server/SecurityManagerService$PackageSetting;
+
+    move-result-object v2
+
+    iput-boolean p2, v2, Lcom/miui/server/SecurityManagerService$PackageSetting;->isScRelaunchConfirm:Z
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->scheduleWriteSettings()V
+
+    monitor-exit v0
+
+    return-void
+
+    :catchall_14
+    move-exception v1
+
+    monitor-exit v0
+    :try_end_16
+    .catchall {:try_start_3 .. :try_end_16} :catchall_14
+
+    throw v1
+.end method
+
+.method public setStickWindowName(Ljava/lang/String;)V
+    .registers 2
+
+    return-void
+.end method
+
+.method public setTrackWakePathCallListLogEnabled(Z)V
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkWakePathPermission()V
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Lmiui/security/WakePathChecker;->setTrackWakePathCallListLogEnabled(Z)V
+
+    return-void
+.end method
+
+.method public setWakeUpTime(Ljava/lang/String;J)V
+    .registers 7
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    const-string v1, "com.miui.permission.MANAGE_BOOT_TIME"
+
+    const-string v2, "SecurityManagerService"
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->enforceCallingOrSelfPermission(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-direct {p0, p1, p2, p3}, Lcom/miui/server/SecurityManagerService;->putBootTimeToMap(Ljava/lang/String;J)V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->sucheduleWriteWakeUpTime()V
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->setTimeBoot()V
+
+    return-void
+.end method
+
+.method public startInterceptSmsBySender(Ljava/lang/String;Ljava/lang/String;I)Z
+    .registers 5
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSecuritySmsHandler:Lcom/miui/server/SecuritySmsHandler;
+
+    invoke-virtual {v0, p1, p2, p3}, Lcom/miui/server/SecuritySmsHandler;->startInterceptSmsBySender(Ljava/lang/String;Ljava/lang/String;I)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public stopInterceptSmsBySender()Z
+    .registers 2
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mSecuritySmsHandler:Lcom/miui/server/SecuritySmsHandler;
+
+    invoke-virtual {v0}, Lcom/miui/server/SecuritySmsHandler;->stopInterceptSmsBySender()Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public updateLauncherPackageNames()V
+    .registers 3
+
+    invoke-static {}, Lmiui/security/WakePathChecker;->getInstance()Lmiui/security/WakePathChecker;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0, v1}, Lmiui/security/WakePathChecker;->init(Landroid/content/Context;)V
+
+    return-void
+.end method
+
+.method public updateLedStatus(Z)V
+    .registers 5
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mLedLight:Lcom/android/server/lights/LogicalLight;
+
+    const-string v1, "SecurityManagerService"
+
+    if-nez v0, :cond_f
+
+    const-string v0, "updateLightsLocked mLedLight cannot assess"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+
+    :cond_f
+    if-eqz p1, :cond_17
+
+    iget v2, p0, Lcom/miui/server/SecurityManagerService;->mLightOn:I
+
+    invoke-virtual {v0, v2}, Lcom/android/server/lights/LogicalLight;->setColor(I)V
+
+    goto :goto_1a
+
+    :cond_17
+    invoke-virtual {v0}, Lcom/android/server/lights/LogicalLight;->turnOff()V
+
+    :goto_1a
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "updateLightsLocked "
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v2, " , calling pid= "
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-static {}, Landroid/os/Binder;->getCallingPid()I
+
+    move-result v2
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v2, ", uid="
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+
+    move-result v2
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method public updatePermissionFlagsAsUser(Ljava/lang/String;Ljava/lang/String;III)V
+    .registers 15
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkGrantPermissionPkg()V
+
+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+
+    move-result-wide v0
+
+    :try_start_7
+    iget-object v2, p0, Lcom/miui/server/SecurityManagerService;->mPermissionManagerService:Lcom/android/server/pm/permission/PermissionManagerService;
+
+    const/4 v7, 0x1
+
+    move-object v3, p2
+
+    move-object v4, p1
+
+    move v5, p3
+
+    move v6, p4
+
+    move v8, p5
+
+    invoke-virtual/range {v2 .. v8}, Lcom/android/server/pm/permission/PermissionManagerService;->updatePermissionFlags(Ljava/lang/String;Ljava/lang/String;IIZI)V
+    :try_end_12
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_12} :catch_19
+    .catchall {:try_start_7 .. :try_end_12} :catchall_17
+
+    nop
+
+    :goto_13
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    goto :goto_52
+
+    :catchall_17
+    move-exception v2
+
+    goto :goto_53
+
+    :catch_19
+    move-exception v2
+
+    :try_start_1a
+    const-string v3, "SecurityManagerService"
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v5, "updatePermissionFlagsAsUser failed: perm="
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string v5, ", pkg="
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string v5, ", mask="
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4, p3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string v5, ", value="
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4, p4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v3, v4, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+    :try_end_50
+    .catchall {:try_start_1a .. :try_end_50} :catchall_17
+
+    nop
+
+    goto :goto_13
+
+    :goto_52
+    return-void
+
+    :goto_53
+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+
+    throw v2
+.end method
+
+.method public watchGreenGuardProcess()V
+    .registers 2
+
+    iget-object v0, p0, Lcom/miui/server/SecurityManagerService;->mContext:Landroid/content/Context;
+
+    invoke-static {v0}, Lcom/miui/server/GreenGuardManagerService;->startWatchGreenguardProcess(Landroid/content/Context;)V
+
+    return-void
+.end method
+
+.method public writeAppHideConfig(Z)Z
+    .registers 3
+
+    invoke-direct {p0}, Lcom/miui/server/SecurityManagerService;->checkPermission()V
+
+    const/4 v0, 0x0
+
+    return v0
+.end method
