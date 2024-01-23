@@ -886,189 +886,25 @@
 .method public checkCapability(Landroid/content/pm/SigningDetails;I)Z
     .registers 7
 
-    sget-object v0, Landroid/content/pm/SigningDetails;->UNKNOWN:Landroid/content/pm/SigningDetails;
+    const/4 v1, 0x1
 
-    const/4 v1, 0x0
-
-    if-eq p0, v0, :cond_1a
-
-    if-ne p1, v0, :cond_8
-
-    goto :goto_1a
-
-    :cond_8
-    iget-object v0, p1, Landroid/content/pm/SigningDetails;->mSignatures:[Landroid/content/pm/Signature;
-
-    array-length v2, v0
-
-    const/4 v3, 0x1
-
-    if-le v2, v3, :cond_13
-
-    invoke-virtual {p0, p1}, Landroid/content/pm/SigningDetails;->signaturesMatchExactly(Landroid/content/pm/SigningDetails;)Z
-
-    move-result v0
-
-    return v0
-
-    :cond_13
-    aget-object v0, v0, v1
-
-    invoke-virtual {p0, v0, p2}, Landroid/content/pm/SigningDetails;->hasCertificate(Landroid/content/pm/Signature;I)Z
-
-    move-result v0
-
-    return v0
-
-    :cond_1a
-    :goto_1a
     return v1
 .end method
 
 .method public checkCapability(Ljava/lang/String;I)Z
     .registers 7
 
-    sget-object v0, Landroid/content/pm/SigningDetails;->UNKNOWN:Landroid/content/pm/SigningDetails;
-
-    const/4 v1, 0x0
-
-    if-eq p0, v0, :cond_28
-
-    invoke-static {p1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_c
-
-    goto :goto_28
-
-    :cond_c
-    invoke-static {p1, v1}, Llibcore/util/HexEncoding;->decode(Ljava/lang/String;Z)[B
-
-    move-result-object v0
-
-    invoke-virtual {p0, v0, p2}, Landroid/content/pm/SigningDetails;->hasSha256Certificate([BI)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_18
-
     const/4 v1, 0x1
 
-    return v1
-
-    :cond_18
-    iget-object v1, p0, Landroid/content/pm/SigningDetails;->mSignatures:[Landroid/content/pm/Signature;
-
-    invoke-static {v1}, Landroid/util/PackageUtils;->computeSignaturesSha256Digests([Landroid/content/pm/Signature;)[Ljava/lang/String;
-
-    move-result-object v1
-
-    nop
-
-    invoke-static {v1}, Landroid/util/PackageUtils;->computeSignaturesSha256Digest([Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-virtual {v2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v3
-
-    return v3
-
-    :cond_28
-    :goto_28
     return v1
 .end method
 
 .method public checkCapabilityRecover(Landroid/content/pm/SigningDetails;I)Z
     .registers 8
-    .annotation system Ldalvik/annotation/Throws;
-        value = {
-            Ljava/security/cert/CertificateException;
-        }
-    .end annotation
-
-    sget-object v0, Landroid/content/pm/SigningDetails;->UNKNOWN:Landroid/content/pm/SigningDetails;
-
-    const/4 v1, 0x0
-
-    if-eq p1, v0, :cond_3e
-
-    if-ne p0, v0, :cond_8
-
-    goto :goto_3e
-
-    :cond_8
-    invoke-virtual {p0}, Landroid/content/pm/SigningDetails;->hasPastSigningCertificates()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_35
-
-    iget-object v0, p1, Landroid/content/pm/SigningDetails;->mSignatures:[Landroid/content/pm/Signature;
-
-    array-length v0, v0
 
     const/4 v2, 0x1
 
-    if-ne v0, v2, :cond_35
-
-    const/4 v0, 0x0
-
-    :goto_15
-    iget-object v3, p0, Landroid/content/pm/SigningDetails;->mPastSigningCertificates:[Landroid/content/pm/Signature;
-
-    array-length v4, v3
-
-    if-ge v0, v4, :cond_34
-
-    iget-object v4, p1, Landroid/content/pm/SigningDetails;->mSignatures:[Landroid/content/pm/Signature;
-
-    aget-object v4, v4, v1
-
-    aget-object v3, v3, v0
-
-    invoke-static {v4, v3}, Landroid/content/pm/Signature;->areEffectiveMatch(Landroid/content/pm/Signature;Landroid/content/pm/Signature;)Z
-
-    move-result v3
-
-    if-eqz v3, :cond_31
-
-    iget-object v3, p0, Landroid/content/pm/SigningDetails;->mPastSigningCertificates:[Landroid/content/pm/Signature;
-
-    aget-object v3, v3, v0
-
-    invoke-virtual {v3}, Landroid/content/pm/Signature;->getFlags()I
-
-    move-result v3
-
-    if-ne v3, p2, :cond_31
-
     return v2
-
-    :cond_31
-    add-int/lit8 v0, v0, 0x1
-
-    goto :goto_15
-
-    :cond_34
-    return v1
-
-    :cond_35
-    iget-object v0, p1, Landroid/content/pm/SigningDetails;->mSignatures:[Landroid/content/pm/Signature;
-
-    iget-object v1, p0, Landroid/content/pm/SigningDetails;->mSignatures:[Landroid/content/pm/Signature;
-
-    invoke-static {v0, v1}, Landroid/content/pm/Signature;->areEffectiveMatch([Landroid/content/pm/Signature;[Landroid/content/pm/Signature;)Z
-
-    move-result v0
-
-    return v0
-
-    :cond_3e
-    :goto_3e
-    return v1
 .end method
 
 .method public describeContents()I
@@ -1304,24 +1140,28 @@
 .method public hasAncestorOrSelf(Landroid/content/pm/SigningDetails;)Z
     .registers 6
 
+    const/4 v0, 0x1
+
+    return v0
+
     sget-object v0, Landroid/content/pm/SigningDetails;->UNKNOWN:Landroid/content/pm/SigningDetails;
 
     const/4 v1, 0x0
 
-    if-eq p0, v0, :cond_1a
+    if-eq p0, v0, :cond_1c
 
-    if-ne p1, v0, :cond_8
+    if-ne p1, v0, :cond_a
 
-    goto :goto_1a
+    goto :goto_1c
 
-    :cond_8
+    :cond_a
     iget-object v0, p1, Landroid/content/pm/SigningDetails;->mSignatures:[Landroid/content/pm/Signature;
 
     array-length v2, v0
 
     const/4 v3, 0x1
 
-    if-le v2, v3, :cond_13
+    if-le v2, v3, :cond_15
 
     invoke-virtual {p0, p1}, Landroid/content/pm/SigningDetails;->signaturesMatchExactly(Landroid/content/pm/SigningDetails;)Z
 
@@ -1329,7 +1169,7 @@
 
     return v0
 
-    :cond_13
+    :cond_15
     aget-object v0, v0, v1
 
     invoke-virtual {p0, v0}, Landroid/content/pm/SigningDetails;->hasCertificate(Landroid/content/pm/Signature;)Z
@@ -1338,8 +1178,8 @@
 
     return v0
 
-    :cond_1a
-    :goto_1a
+    :cond_1c
+    :goto_1c
     return v1
 .end method
 

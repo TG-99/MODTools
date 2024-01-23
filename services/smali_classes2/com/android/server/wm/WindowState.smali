@@ -14757,6 +14757,19 @@
 .method isSecureLocked()Z
     .registers 4
 
+    const-string/jumbo v0, "allow_screenshot"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
+
+    move-result v0
+
+    if-eqz v0, :cond_b
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_b
     iget-object v0, p0, Lcom/android/server/wm/WindowState;->mAttrs:Landroid/view/WindowManager$LayoutParams;
 
     iget v0, v0, Landroid/view/WindowManager$LayoutParams;->flags:I
@@ -14765,11 +14778,11 @@
 
     const/4 v1, 0x1
 
-    if-eqz v0, :cond_a
+    if-eqz v0, :cond_15
 
     return v1
 
-    :cond_a
+    :cond_15
     invoke-static {}, Landroid/app/admin/DevicePolicyCache;->getInstance()Landroid/app/admin/DevicePolicyCache;
 
     move-result-object v0

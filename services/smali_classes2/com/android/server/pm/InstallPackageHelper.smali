@@ -21949,7 +21949,7 @@
 
     if-eqz v3, :cond_37
 
-    and-int/lit8 v4, p2, 0x2
+    or-int/lit8 v4, p2, 0x2
 
     if-eqz v4, :cond_34
 
