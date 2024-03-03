@@ -1,11 +1,11 @@
-.class final Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;
+.class final Lmv/pif/inject/FieldInjectHelper$ValueHolder;
 .super Ljava/lang/Object;
 .source "FieldInjectHelper.java"
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingClass;
-    value = Leu/xiaomi/internal/inject/FieldInjectHelper;
+    value = Lmv/pif/inject/FieldInjectHelper;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -26,7 +26,7 @@
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;->mValue:Ljava/lang/Object;
+    iput-object p1, p0, Lmv/pif/inject/FieldInjectHelper$ValueHolder;->mValue:Ljava/lang/Object;
 
     new-instance p1, Ljava/util/concurrent/atomic/AtomicInteger;
 
@@ -34,7 +34,7 @@
 
     invoke-direct {p1, v0}, Ljava/util/concurrent/atomic/AtomicInteger;-><init>(I)V
 
-    iput-object p1, p0, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;->mCounter:Ljava/util/concurrent/atomic/AtomicInteger;
+    iput-object p1, p0, Lmv/pif/inject/FieldInjectHelper$ValueHolder;->mCounter:Ljava/util/concurrent/atomic/AtomicInteger;
 
     return-void
 .end method
@@ -44,7 +44,7 @@
 .method public decrementCounter()I
     .registers 2
 
-    iget-object v0, p0, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;->mCounter:Ljava/util/concurrent/atomic/AtomicInteger;
+    iget-object v0, p0, Lmv/pif/inject/FieldInjectHelper$ValueHolder;->mCounter:Ljava/util/concurrent/atomic/AtomicInteger;
 
     invoke-virtual {v0}, Ljava/util/concurrent/atomic/AtomicInteger;->decrementAndGet()I
 
@@ -56,7 +56,7 @@
 .method public getValue()Ljava/lang/Object;
     .registers 2
 
-    iget-object v0, p0, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;->mValue:Ljava/lang/Object;
+    iget-object v0, p0, Lmv/pif/inject/FieldInjectHelper$ValueHolder;->mValue:Ljava/lang/Object;
 
     return-object v0
 .end method
@@ -64,7 +64,7 @@
 .method public incrementCounter()I
     .registers 2
 
-    iget-object v0, p0, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;->mCounter:Ljava/util/concurrent/atomic/AtomicInteger;
+    iget-object v0, p0, Lmv/pif/inject/FieldInjectHelper$ValueHolder;->mCounter:Ljava/util/concurrent/atomic/AtomicInteger;
 
     invoke-virtual {v0}, Ljava/util/concurrent/atomic/AtomicInteger;->incrementAndGet()I
 

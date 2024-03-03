@@ -7,7 +7,7 @@
 
 
 # instance fields
-.field private final mFieldInjectHelper:Leu/xiaomi/internal/inject/FieldInjectHelper;
+.field private final mFieldInjectHelper:Lmv/pif/inject/FieldInjectHelper;
 
 
 # direct methods
@@ -16,11 +16,11 @@
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    invoke-static {}, Leu/xiaomi/internal/inject/FieldInjectHelper;->getInstance()Leu/xiaomi/internal/inject/FieldInjectHelper;
+    invoke-static {}, Lmv/pif/inject/FieldInjectHelper;->getInstance()Lmv/pif/inject/FieldInjectHelper;
 
     move-result-object v0
 
-    iput-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Leu/xiaomi/internal/inject/FieldInjectHelper;
+    iput-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Lmv/pif/inject/FieldInjectHelper;
 
     return-void
 .end method
@@ -30,12 +30,12 @@
 .method public attach(Landroid/app/Service;)V
     .registers 6
 
-    iget-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Leu/xiaomi/internal/inject/FieldInjectHelper;
+    iget-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Lmv/pif/inject/FieldInjectHelper;
 
     if-eqz v0, :cond_1c
 
     :try_start_4
-    iget-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Leu/xiaomi/internal/inject/FieldInjectHelper;
+    iget-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Lmv/pif/inject/FieldInjectHelper;
 
     invoke-virtual {p1}, Landroid/app/Service;->getApplication()Landroid/app/Application;
 
@@ -51,7 +51,7 @@
 
     const-string v3, "service"
 
-    invoke-virtual {v0, v1, v3, v2}, Leu/xiaomi/internal/inject/FieldInjectHelper;->inject(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v0, v1, v3, v2}, Lmv/pif/inject/FieldInjectHelper;->inject(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     :try_end_17
     .catch Ljava/lang/Exception; {:try_start_4 .. :try_end_17} :catch_18
 
@@ -70,12 +70,12 @@
 .method public detachAndCleanUp(Landroid/app/Service;)V
     .registers 6
 
-    iget-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Leu/xiaomi/internal/inject/FieldInjectHelper;
+    iget-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Lmv/pif/inject/FieldInjectHelper;
 
     if-eqz v0, :cond_1c
 
     :try_start_4
-    iget-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Leu/xiaomi/internal/inject/FieldInjectHelper;
+    iget-object v0, p0, Landroid/app/ServiceImpl;->mFieldInjectHelper:Lmv/pif/inject/FieldInjectHelper;
 
     invoke-virtual {p1}, Landroid/app/Service;->getApplication()Landroid/app/Application;
 
@@ -91,7 +91,7 @@
 
     const-string v3, "service"
 
-    invoke-virtual {v0, v1, v3, v2}, Leu/xiaomi/internal/inject/FieldInjectHelper;->clear(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v0, v1, v3, v2}, Lmv/pif/inject/FieldInjectHelper;->clear(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     :try_end_17
     .catch Ljava/lang/Exception; {:try_start_4 .. :try_end_17} :catch_18
 

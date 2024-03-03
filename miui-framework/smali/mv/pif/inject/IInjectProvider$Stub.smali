@@ -1,14 +1,14 @@
-.class public abstract Leu/xiaomi/internal/inject/IInjectProvider$Stub;
+.class public abstract Lmv/pif/inject/IInjectProvider$Stub;
 .super Landroid/os/Binder;
 .source "IInjectProvider.java"
 
 # interfaces
-.implements Leu/xiaomi/internal/inject/IInjectProvider;
+.implements Lmv/pif/inject/IInjectProvider;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingClass;
-    value = Leu/xiaomi/internal/inject/IInjectProvider;
+    value = Lmv/pif/inject/IInjectProvider;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,7 +18,7 @@
 
 .annotation system Ldalvik/annotation/MemberClasses;
     value = {
-        Leu/xiaomi/internal/inject/IInjectProvider$Stub$Proxy;
+        Lmv/pif/inject/IInjectProvider$Stub$Proxy;
     }
 .end annotation
 
@@ -35,12 +35,12 @@
 
     const-string v0, "eu.xiaomi.internal.inject.IInjectProvider"
 
-    invoke-virtual {p0, p0, v0}, Leu/xiaomi/internal/inject/IInjectProvider$Stub;->attachInterface(Landroid/os/IInterface;Ljava/lang/String;)V
+    invoke-virtual {p0, p0, v0}, Lmv/pif/inject/IInjectProvider$Stub;->attachInterface(Landroid/os/IInterface;Ljava/lang/String;)V
 
     return-void
 .end method
 
-.method public static asInterface(Landroid/os/IBinder;)Leu/xiaomi/internal/inject/IInjectProvider;
+.method public static asInterface(Landroid/os/IBinder;)Lmv/pif/inject/IInjectProvider;
     .registers 3
 
     if-nez p0, :cond_4
@@ -58,18 +58,18 @@
 
     if-eqz v0, :cond_13
 
-    instance-of v1, v0, Leu/xiaomi/internal/inject/IInjectProvider;
+    instance-of v1, v0, Lmv/pif/inject/IInjectProvider;
 
     if-eqz v1, :cond_13
 
-    check-cast v0, Leu/xiaomi/internal/inject/IInjectProvider;
+    check-cast v0, Lmv/pif/inject/IInjectProvider;
 
     return-object v0
 
     :cond_13
-    new-instance v0, Leu/xiaomi/internal/inject/IInjectProvider$Stub$Proxy;
+    new-instance v0, Lmv/pif/inject/IInjectProvider$Stub$Proxy;
 
-    invoke-direct {v0, p0}, Leu/xiaomi/internal/inject/IInjectProvider$Stub$Proxy;-><init>(Landroid/os/IBinder;)V
+    invoke-direct {v0, p0}, Lmv/pif/inject/IInjectProvider$Stub$Proxy;-><init>(Landroid/os/IBinder;)V
 
     return-object v0
 .end method
@@ -128,7 +128,7 @@
 
     move-result-object p2
 
-    invoke-virtual {p0, p1, p4, p2}, Leu/xiaomi/internal/inject/IInjectProvider$Stub;->getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Leu/xiaomi/internal/inject/FieldInfo;
+    invoke-virtual {p0, p1, p4, p2}, Lmv/pif/inject/IInjectProvider$Stub;->getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Lmv/pif/inject/FieldInfo;
 
     move-result-object p1
 

@@ -1,14 +1,14 @@
-.class public Leu/xiaomi/internal/inject/IInjectProvider$Default;
+.class public Lmv/pif/inject/IInjectProvider$Default;
 .super Ljava/lang/Object;
 .source "IInjectProvider.java"
 
 # interfaces
-.implements Leu/xiaomi/internal/inject/IInjectProvider;
+.implements Lmv/pif/inject/IInjectProvider;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingClass;
-    value = Leu/xiaomi/internal/inject/IInjectProvider;
+    value = Lmv/pif/inject/IInjectProvider;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -36,7 +36,7 @@
     return-object v0
 .end method
 
-.method public getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Leu/xiaomi/internal/inject/FieldInfo;
+.method public getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Lmv/pif/inject/FieldInfo;
     .registers 4
     .annotation system Ldalvik/annotation/Throws;
         value = {

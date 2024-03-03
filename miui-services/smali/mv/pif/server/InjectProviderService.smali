@@ -1,21 +1,21 @@
-.class public Leu/xiaomi/server/InjectProviderService;
-.super Leu/xiaomi/internal/inject/IInjectProvider$Stub;
+.class public Lmv/pif/server/InjectProviderService;
+.super Lmv/pif/inject/IInjectProvider$Stub;
 .source "InjectProviderService.java"
 
 
 # annotations
 .annotation system Ldalvik/annotation/MemberClasses;
     value = {
-        Leu/xiaomi/server/InjectProviderService$TriggerInfo;,
-        Leu/xiaomi/server/InjectProviderService$FilterInfo;
+        Lmv/pif/server/InjectProviderService$TriggerInfo;,
+        Lmv/pif/server/InjectProviderService$FilterInfo;
     }
 .end annotation
 
 
 # static fields
-.field private static final INJECT_FIELDS_KEY:Ljava/lang/String; = "eu.xiaomi.module.inject.FIELDS"
+.field private static final INJECT_FIELDS_KEY:Ljava/lang/String; = "mv.PIF.module.FIELDS"
 
-.field private static final INJECT_MODULE_PACKAGE:Ljava/lang/String; = "eu.xiaomi.module.inject"
+.field private static final INJECT_MODULE_PACKAGE:Ljava/lang/String; = "mv.PIF.module"
 
 .field private static final SERVICE_NAME:Ljava/lang/String; = "xeu.inject"
 
@@ -32,7 +32,7 @@
         value = {
             "Ljava/util/Map<",
             "Ljava/lang/String;",
-            "Leu/xiaomi/server/InjectProviderService$TriggerInfo;",
+            "Lmv/pif/server/InjectProviderService$TriggerInfo;",
             ">;"
         }
     .end annotation
@@ -40,18 +40,18 @@
 
 
 # direct methods
-.method static bridge synthetic -$$Nest$mloadModule(Leu/xiaomi/server/InjectProviderService;)V
+.method static bridge synthetic -$$Nest$mloadModule(Lmv/pif/server/InjectProviderService;)V
     .registers 1
 
-    invoke-direct {p0}, Leu/xiaomi/server/InjectProviderService;->loadModule()V
+    invoke-direct {p0}, Lmv/pif/server/InjectProviderService;->loadModule()V
 
     return-void
 .end method
 
-.method static bridge synthetic -$$Nest$munloadModule(Leu/xiaomi/server/InjectProviderService;)V
+.method static bridge synthetic -$$Nest$munloadModule(Lmv/pif/server/InjectProviderService;)V
     .registers 1
 
-    invoke-direct {p0}, Leu/xiaomi/server/InjectProviderService;->unloadModule()V
+    invoke-direct {p0}, Lmv/pif/server/InjectProviderService;->unloadModule()V
 
     return-void
 .end method
@@ -59,21 +59,21 @@
 .method public constructor <init>(Landroid/content/Context;)V
     .registers 6
 
-    invoke-direct {p0}, Leu/xiaomi/internal/inject/IInjectProvider$Stub;-><init>()V
+    invoke-direct {p0}, Lmv/pif/inject/IInjectProvider$Stub;-><init>()V
 
-    iput-object p1, p0, Leu/xiaomi/server/InjectProviderService;->mContext:Landroid/content/Context;
+    iput-object p1, p0, Lmv/pif/server/InjectProviderService;->mContext:Landroid/content/Context;
 
     new-instance v0, Landroid/util/ArrayMap;
 
     invoke-direct {v0}, Landroid/util/ArrayMap;-><init>()V
 
-    iput-object v0, p0, Leu/xiaomi/server/InjectProviderService;->mTriggers:Ljava/util/Map;
+    iput-object v0, p0, Lmv/pif/server/InjectProviderService;->mTriggers:Ljava/util/Map;
 
-    invoke-direct {p0}, Leu/xiaomi/server/InjectProviderService;->loadModule()V
+    invoke-direct {p0}, Lmv/pif/server/InjectProviderService;->loadModule()V
 
-    new-instance v0, Leu/xiaomi/server/InjectProviderService$1;
+    new-instance v0, Lmv/pif/server/InjectProviderService$1;
 
-    invoke-direct {v0, p0}, Leu/xiaomi/server/InjectProviderService$1;-><init>(Leu/xiaomi/server/InjectProviderService;)V
+    invoke-direct {v0, p0}, Lmv/pif/server/InjectProviderService$1;-><init>(Lmv/pif/server/InjectProviderService;)V
 
     sget-object v1, Landroid/os/UserHandle;->SYSTEM:Landroid/os/UserHandle;
 
@@ -89,11 +89,11 @@
 .method private loadModule()V
     .registers 7
 
-    const-string v0, "eu.xiaomi.module.inject"
+    const-string v0, "mv.PIF.module"
 
     const-string v1, "InjectProviderService"
 
-    iget-boolean v2, p0, Leu/xiaomi/server/InjectProviderService;->mLoaded:Z
+    iget-boolean v2, p0, Lmv/pif/server/InjectProviderService;->mLoaded:Z
 
     if-eqz v2, :cond_9
 
@@ -126,7 +126,7 @@
     return-void
 
     :cond_20
-    iget-object v3, p0, Leu/xiaomi/server/InjectProviderService;->mContext:Landroid/content/Context;
+    iget-object v3, p0, Lmv/pif/server/InjectProviderService;->mContext:Landroid/content/Context;
 
     invoke-virtual {v3, v0, v5}, Landroid/content/Context;->createPackageContext(Ljava/lang/String;I)Landroid/content/Context;
 
@@ -143,7 +143,7 @@
 
     iget-object v2, v2, Landroid/content/pm/ApplicationInfo;->metaData:Landroid/os/Bundle;
 
-    const-string v3, "eu.xiaomi.module.inject.FIELDS"
+    const-string v3, "mv.PIF.module.FIELDS"
 
     invoke-virtual {v2, v3}, Landroid/os/Bundle;->getInt(Ljava/lang/String;)I
 
@@ -173,7 +173,7 @@
 
     if-eqz v3, :cond_4b
 
-    invoke-direct {p0, v0}, Leu/xiaomi/server/InjectProviderService;->parseTrigger(Landroid/content/res/XmlResourceParser;)V
+    invoke-direct {p0, v0}, Lmv/pif/server/InjectProviderService;->parseTrigger(Landroid/content/res/XmlResourceParser;)V
     :try_end_4a
     .catchall {:try_start_38 .. :try_end_4a} :catchall_54
 
@@ -192,7 +192,7 @@
     :cond_50
     const/4 v0, 0x1
 
-    iput-boolean v0, p0, Leu/xiaomi/server/InjectProviderService;->mLoaded:Z
+    iput-boolean v0, p0, Lmv/pif/server/InjectProviderService;->mLoaded:Z
 
     return-void
 
@@ -235,7 +235,7 @@
 
     invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    iget-object v0, p0, Leu/xiaomi/server/InjectProviderService;->mTriggers:Ljava/util/Map;
+    iget-object v0, p0, Lmv/pif/server/InjectProviderService;->mTriggers:Ljava/util/Map;
 
     invoke-interface {v0}, Ljava/util/Map;->clear()V
 
@@ -265,7 +265,7 @@
             "(",
             "Landroid/content/res/XmlResourceParser;",
             "Ljava/util/List<",
-            "Leu/xiaomi/internal/inject/FieldInfo;",
+            "Lmv/pif/inject/FieldInfo;",
             ">;)V"
         }
     .end annotation
@@ -405,9 +405,9 @@
 
     if-nez v8, :cond_35
 
-    new-instance v8, Leu/xiaomi/internal/inject/FieldInfo;
+    new-instance v8, Lmv/pif/inject/FieldInfo;
 
-    invoke-direct {v8, v3, v5, v6, v7}, Leu/xiaomi/internal/inject/FieldInfo;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v8, v3, v5, v6, v7}, Lmv/pif/inject/FieldInfo;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     invoke-interface {p2, v8}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
@@ -424,7 +424,7 @@
             "(",
             "Landroid/content/res/XmlResourceParser;",
             "Ljava/util/List<",
-            "Leu/xiaomi/server/InjectProviderService$FilterInfo;",
+            "Lmv/pif/server/InjectProviderService$FilterInfo;",
             ">;)V"
         }
     .end annotation
@@ -500,7 +500,7 @@
 
     if-eqz v4, :cond_44
 
-    invoke-direct {p0, p1, v2}, Leu/xiaomi/server/InjectProviderService;->parseFields(Landroid/content/res/XmlResourceParser;Ljava/util/List;)V
+    invoke-direct {p0, p1, v2}, Lmv/pif/server/InjectProviderService;->parseFields(Landroid/content/res/XmlResourceParser;Ljava/util/List;)V
 
     goto :goto_3a
 
@@ -511,19 +511,19 @@
 
     if-nez p1, :cond_5b
 
-    new-instance p1, Leu/xiaomi/server/InjectProviderService$FilterInfo;
+    new-instance p1, Lmv/pif/server/InjectProviderService$FilterInfo;
 
     const/4 v3, 0x0
 
-    new-array v3, v3, [Leu/xiaomi/internal/inject/FieldInfo;
+    new-array v3, v3, [Lmv/pif/inject/FieldInfo;
 
     invoke-interface {v2, v3}, Ljava/util/List;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
 
     move-result-object v2
 
-    check-cast v2, [Leu/xiaomi/internal/inject/FieldInfo;
+    check-cast v2, [Lmv/pif/inject/FieldInfo;
 
-    invoke-direct {p1, v0, v1, v2}, Leu/xiaomi/server/InjectProviderService$FilterInfo;-><init>(Ljava/lang/String;Ljava/lang/String;[Leu/xiaomi/internal/inject/FieldInfo;)V
+    invoke-direct {p1, v0, v1, v2}, Lmv/pif/server/InjectProviderService$FilterInfo;-><init>(Ljava/lang/String;Ljava/lang/String;[Lmv/pif/inject/FieldInfo;)V
 
     invoke-interface {p2, p1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
@@ -604,7 +604,7 @@
 
     if-eqz v3, :cond_44
 
-    invoke-direct {p0, p1, v1}, Leu/xiaomi/server/InjectProviderService;->parseFilter(Landroid/content/res/XmlResourceParser;Ljava/util/List;)V
+    invoke-direct {p0, p1, v1}, Lmv/pif/server/InjectProviderService;->parseFilter(Landroid/content/res/XmlResourceParser;Ljava/util/List;)V
 
     goto :goto_3a
 
@@ -615,21 +615,21 @@
 
     if-nez p1, :cond_5d
 
-    iget-object p1, p0, Leu/xiaomi/server/InjectProviderService;->mTriggers:Ljava/util/Map;
+    iget-object p1, p0, Lmv/pif/server/InjectProviderService;->mTriggers:Ljava/util/Map;
 
-    new-instance v2, Leu/xiaomi/server/InjectProviderService$TriggerInfo;
+    new-instance v2, Lmv/pif/server/InjectProviderService$TriggerInfo;
 
     const/4 v3, 0x0
 
-    new-array v3, v3, [Leu/xiaomi/server/InjectProviderService$FilterInfo;
+    new-array v3, v3, [Lmv/pif/server/InjectProviderService$FilterInfo;
 
     invoke-interface {v1, v3}, Ljava/util/List;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
 
     move-result-object v1
 
-    check-cast v1, [Leu/xiaomi/server/InjectProviderService$FilterInfo;
+    check-cast v1, [Lmv/pif/server/InjectProviderService$FilterInfo;
 
-    invoke-direct {v2, v0, v1}, Leu/xiaomi/server/InjectProviderService$TriggerInfo;-><init>(Ljava/lang/String;[Leu/xiaomi/server/InjectProviderService$FilterInfo;)V
+    invoke-direct {v2, v0, v1}, Lmv/pif/server/InjectProviderService$TriggerInfo;-><init>(Ljava/lang/String;[Lmv/pif/server/InjectProviderService$FilterInfo;)V
 
     invoke-interface {p1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
@@ -640,9 +640,9 @@
 .method public static startService(Landroid/content/Context;)V
     .registers 2
 
-    new-instance v0, Leu/xiaomi/server/InjectProviderService;
+    new-instance v0, Lmv/pif/server/InjectProviderService;
 
-    invoke-direct {v0, p0}, Leu/xiaomi/server/InjectProviderService;-><init>(Landroid/content/Context;)V
+    invoke-direct {v0, p0}, Lmv/pif/server/InjectProviderService;-><init>(Landroid/content/Context;)V
 
     const-string p0, "xeu.inject"
 
@@ -654,15 +654,15 @@
 .method private unloadModule()V
     .registers 2
 
-    iget-boolean v0, p0, Leu/xiaomi/server/InjectProviderService;->mLoaded:Z
+    iget-boolean v0, p0, Lmv/pif/server/InjectProviderService;->mLoaded:Z
 
     if-eqz v0, :cond_c
 
     const/4 v0, 0x0
 
-    iput-boolean v0, p0, Leu/xiaomi/server/InjectProviderService;->mLoaded:Z
+    iput-boolean v0, p0, Lmv/pif/server/InjectProviderService;->mLoaded:Z
 
-    iget-object v0, p0, Leu/xiaomi/server/InjectProviderService;->mTriggers:Ljava/util/Map;
+    iget-object v0, p0, Lmv/pif/server/InjectProviderService;->mTriggers:Ljava/util/Map;
 
     invoke-interface {v0}, Ljava/util/Map;->clear()V
 
@@ -672,30 +672,30 @@
 
 
 # virtual methods
-.method public getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Leu/xiaomi/internal/inject/FieldInfo;
+.method public getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Lmv/pif/inject/FieldInfo;
     .registers 5
 
-    iget-boolean v0, p0, Leu/xiaomi/server/InjectProviderService;->mLoaded:Z
+    iget-boolean v0, p0, Lmv/pif/server/InjectProviderService;->mLoaded:Z
 
     if-eqz v0, :cond_19
 
-    iget-object v0, p0, Leu/xiaomi/server/InjectProviderService;->mTriggers:Ljava/util/Map;
+    iget-object v0, p0, Lmv/pif/server/InjectProviderService;->mTriggers:Ljava/util/Map;
 
     invoke-interface {v0, p1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p1
 
-    check-cast p1, Leu/xiaomi/server/InjectProviderService$TriggerInfo;
+    check-cast p1, Lmv/pif/server/InjectProviderService$TriggerInfo;
 
     if-eqz p1, :cond_19
 
-    invoke-virtual {p1, p2, p3}, Leu/xiaomi/server/InjectProviderService$TriggerInfo;->getFilter(Ljava/lang/String;Ljava/lang/String;)Leu/xiaomi/server/InjectProviderService$FilterInfo;
+    invoke-virtual {p1, p2, p3}, Lmv/pif/server/InjectProviderService$TriggerInfo;->getFilter(Ljava/lang/String;Ljava/lang/String;)Lmv/pif/server/InjectProviderService$FilterInfo;
 
     move-result-object p1
 
     if-eqz p1, :cond_19
 
-    invoke-virtual {p1}, Leu/xiaomi/server/InjectProviderService$FilterInfo;->getFields()[Leu/xiaomi/internal/inject/FieldInfo;
+    invoke-virtual {p1}, Lmv/pif/server/InjectProviderService$FilterInfo;->getFields()[Lmv/pif/inject/FieldInfo;
 
     move-result-object p1
 

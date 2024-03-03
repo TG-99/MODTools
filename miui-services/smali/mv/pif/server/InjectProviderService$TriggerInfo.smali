@@ -1,11 +1,11 @@
-.class final Leu/xiaomi/server/InjectProviderService$TriggerInfo;
+.class final Lmv/pif/server/InjectProviderService$TriggerInfo;
 .super Ljava/lang/Object;
 .source "InjectProviderService.java"
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingClass;
-    value = Leu/xiaomi/server/InjectProviderService;
+    value = Lmv/pif/server/InjectProviderService;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -15,30 +15,30 @@
 
 
 # instance fields
-.field private final mFilters:[Leu/xiaomi/server/InjectProviderService$FilterInfo;
+.field private final mFilters:[Lmv/pif/server/InjectProviderService$FilterInfo;
 
 .field private final mName:Ljava/lang/String;
 
 
 # direct methods
-.method public constructor <init>(Ljava/lang/String;[Leu/xiaomi/server/InjectProviderService$FilterInfo;)V
+.method public constructor <init>(Ljava/lang/String;[Lmv/pif/server/InjectProviderService$FilterInfo;)V
     .registers 3
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Leu/xiaomi/server/InjectProviderService$TriggerInfo;->mName:Ljava/lang/String;
+    iput-object p1, p0, Lmv/pif/server/InjectProviderService$TriggerInfo;->mName:Ljava/lang/String;
 
-    iput-object p2, p0, Leu/xiaomi/server/InjectProviderService$TriggerInfo;->mFilters:[Leu/xiaomi/server/InjectProviderService$FilterInfo;
+    iput-object p2, p0, Lmv/pif/server/InjectProviderService$TriggerInfo;->mFilters:[Lmv/pif/server/InjectProviderService$FilterInfo;
 
     return-void
 .end method
 
 
 # virtual methods
-.method public getFilter(Ljava/lang/String;Ljava/lang/String;)Leu/xiaomi/server/InjectProviderService$FilterInfo;
+.method public getFilter(Ljava/lang/String;Ljava/lang/String;)Lmv/pif/server/InjectProviderService$FilterInfo;
     .registers 10
 
-    iget-object v0, p0, Leu/xiaomi/server/InjectProviderService$TriggerInfo;->mFilters:[Leu/xiaomi/server/InjectProviderService$FilterInfo;
+    iget-object v0, p0, Lmv/pif/server/InjectProviderService$TriggerInfo;->mFilters:[Lmv/pif/server/InjectProviderService$FilterInfo;
 
     array-length v1, v0
 
@@ -49,11 +49,11 @@
 
     aget-object v3, v0, v2
 
-    invoke-virtual {v3}, Leu/xiaomi/server/InjectProviderService$FilterInfo;->getType()Ljava/lang/String;
+    invoke-virtual {v3}, Lmv/pif/server/InjectProviderService$FilterInfo;->getType()Ljava/lang/String;
 
     move-result-object v4
 
-    invoke-virtual {v3}, Leu/xiaomi/server/InjectProviderService$FilterInfo;->getPattern()Ljava/lang/String;
+    invoke-virtual {v3}, Lmv/pif/server/InjectProviderService$FilterInfo;->getPattern()Ljava/lang/String;
 
     move-result-object v5
 
@@ -110,7 +110,7 @@
 .method public getName()Ljava/lang/String;
     .registers 2
 
-    iget-object v0, p0, Leu/xiaomi/server/InjectProviderService$TriggerInfo;->mName:Ljava/lang/String;
+    iget-object v0, p0, Lmv/pif/server/InjectProviderService$TriggerInfo;->mName:Ljava/lang/String;
 
     return-object v0
 .end method

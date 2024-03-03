@@ -1,4 +1,4 @@
-.class Leu/xiaomi/internal/inject/FieldInfo$1;
+.class Lmv/pif/inject/FieldInfo$1;
 .super Ljava/lang/Object;
 .source "FieldInfo.java"
 
@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingClass;
-    value = Leu/xiaomi/internal/inject/FieldInfo;
+    value = Lmv/pif/inject/FieldInfo;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,7 +20,7 @@
     value = {
         "Ljava/lang/Object;",
         "Landroid/os/Parcelable$Creator<",
-        "Leu/xiaomi/internal/inject/FieldInfo;",
+        "Lmv/pif/inject/FieldInfo;",
         ">;"
     }
 .end annotation
@@ -37,14 +37,14 @@
 
 
 # virtual methods
-.method public createFromParcel(Landroid/os/Parcel;)Leu/xiaomi/internal/inject/FieldInfo;
+.method public createFromParcel(Landroid/os/Parcel;)Lmv/pif/inject/FieldInfo;
     .registers 4
 
-    new-instance v0, Leu/xiaomi/internal/inject/FieldInfo;
+    new-instance v0, Lmv/pif/inject/FieldInfo;
 
     const/4 v1, 0x0
 
-    invoke-direct {v0, p1, v1}, Leu/xiaomi/internal/inject/FieldInfo;-><init>(Landroid/os/Parcel;Leu/xiaomi/internal/inject/FieldInfo-IA;)V
+    invoke-direct {v0, p1, v1}, Lmv/pif/inject/FieldInfo;-><init>(Landroid/os/Parcel;Lmv/pif/inject/FieldInfo-IA;)V
 
     return-object v0
 .end method
@@ -52,17 +52,17 @@
 .method public bridge synthetic createFromParcel(Landroid/os/Parcel;)Ljava/lang/Object;
     .registers 2
 
-    invoke-virtual {p0, p1}, Leu/xiaomi/internal/inject/FieldInfo$1;->createFromParcel(Landroid/os/Parcel;)Leu/xiaomi/internal/inject/FieldInfo;
+    invoke-virtual {p0, p1}, Lmv/pif/inject/FieldInfo$1;->createFromParcel(Landroid/os/Parcel;)Lmv/pif/inject/FieldInfo;
 
     move-result-object p1
 
     return-object p1
 .end method
 
-.method public newArray(I)[Leu/xiaomi/internal/inject/FieldInfo;
+.method public newArray(I)[Lmv/pif/inject/FieldInfo;
     .registers 2
 
-    new-array p1, p1, [Leu/xiaomi/internal/inject/FieldInfo;
+    new-array p1, p1, [Lmv/pif/inject/FieldInfo;
 
     return-object p1
 .end method
@@ -70,7 +70,7 @@
 .method public bridge synthetic newArray(I)[Ljava/lang/Object;
     .registers 2
 
-    invoke-virtual {p0, p1}, Leu/xiaomi/internal/inject/FieldInfo$1;->newArray(I)[Leu/xiaomi/internal/inject/FieldInfo;
+    invoke-virtual {p0, p1}, Lmv/pif/inject/FieldInfo$1;->newArray(I)[Lmv/pif/inject/FieldInfo;
 
     move-result-object p1
 

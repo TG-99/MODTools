@@ -1,4 +1,4 @@
-.class public interface abstract Leu/xiaomi/internal/inject/IInjectProvider;
+.class public interface abstract Lmv/pif/inject/IInjectProvider;
 .super Ljava/lang/Object;
 .source "IInjectProvider.java"
 
@@ -9,8 +9,8 @@
 # annotations
 .annotation system Ldalvik/annotation/MemberClasses;
     value = {
-        Leu/xiaomi/internal/inject/IInjectProvider$Stub;,
-        Leu/xiaomi/internal/inject/IInjectProvider$Default;
+        Lmv/pif/inject/IInjectProvider$Stub;,
+        Lmv/pif/inject/IInjectProvider$Default;
     }
 .end annotation
 
@@ -20,7 +20,7 @@
 
 
 # virtual methods
-.method public abstract getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Leu/xiaomi/internal/inject/FieldInfo;
+.method public abstract getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Lmv/pif/inject/FieldInfo;
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Landroid/os/RemoteException;

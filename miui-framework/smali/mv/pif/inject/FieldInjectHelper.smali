@@ -1,4 +1,4 @@
-.class public Leu/xiaomi/internal/inject/FieldInjectHelper;
+.class public Lmv/pif/inject/FieldInjectHelper;
 .super Ljava/lang/Object;
 .source "FieldInjectHelper.java"
 
@@ -6,8 +6,8 @@
 # annotations
 .annotation system Ldalvik/annotation/MemberClasses;
     value = {
-        Leu/xiaomi/internal/inject/FieldInjectHelper$SingletonHolder;,
-        Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;
+        Lmv/pif/inject/FieldInjectHelper$SingletonHolder;,
+        Lmv/pif/inject/FieldInjectHelper$ValueHolder;
     }
 .end annotation
 
@@ -24,13 +24,13 @@
         value = {
             "Ljava/util/Map<",
             "Ljava/lang/reflect/Field;",
-            "Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;",
+            "Lmv/pif/inject/FieldInjectHelper$ValueHolder;",
             ">;"
         }
     .end annotation
 .end field
 
-.field private mProvider:Leu/xiaomi/internal/inject/IInjectProvider;
+.field private mProvider:Lmv/pif/inject/IInjectProvider;
 
 
 # direct methods
@@ -43,33 +43,33 @@
 
     invoke-direct {v0}, Landroid/util/ArrayMap;-><init>()V
 
-    iput-object v0, p0, Leu/xiaomi/internal/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
+    iput-object v0, p0, Lmv/pif/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
 
     return-void
 .end method
 
-.method synthetic constructor <init>(Leu/xiaomi/internal/inject/FieldInjectHelper-IA;)V
+.method synthetic constructor <init>(Lmv/pif/inject/FieldInjectHelper-IA;)V
     .registers 2
 
-    invoke-direct {p0}, Leu/xiaomi/internal/inject/FieldInjectHelper;-><init>()V
+    invoke-direct {p0}, Lmv/pif/inject/FieldInjectHelper;-><init>()V
 
     return-void
 .end method
 
-.method public static getInstance()Leu/xiaomi/internal/inject/FieldInjectHelper;
+.method public static getInstance()Lmv/pif/inject/FieldInjectHelper;
     .registers 1
 
-    invoke-static {}, Leu/xiaomi/internal/inject/FieldInjectHelper$SingletonHolder;->-$$Nest$sfgetINSTANCE()Leu/xiaomi/internal/inject/FieldInjectHelper;
+    invoke-static {}, Lmv/pif/inject/FieldInjectHelper$SingletonHolder;->-$$Nest$sfgetINSTANCE()Lmv/pif/inject/FieldInjectHelper;
 
     move-result-object v0
 
     return-object v0
 .end method
 
-.method private getProvider()Leu/xiaomi/internal/inject/IInjectProvider;
+.method private getProvider()Lmv/pif/inject/IInjectProvider;
     .registers 2
 
-    iget-object v0, p0, Leu/xiaomi/internal/inject/FieldInjectHelper;->mProvider:Leu/xiaomi/internal/inject/IInjectProvider;
+    iget-object v0, p0, Lmv/pif/inject/FieldInjectHelper;->mProvider:Lmv/pif/inject/IInjectProvider;
 
     if-nez v0, :cond_10
 
@@ -79,14 +79,14 @@
 
     move-result-object v0
 
-    invoke-static {v0}, Leu/xiaomi/internal/inject/IInjectProvider$Stub;->asInterface(Landroid/os/IBinder;)Leu/xiaomi/internal/inject/IInjectProvider;
+    invoke-static {v0}, Lmv/pif/inject/IInjectProvider$Stub;->asInterface(Landroid/os/IBinder;)Lmv/pif/inject/IInjectProvider;
 
     move-result-object v0
 
-    iput-object v0, p0, Leu/xiaomi/internal/inject/FieldInjectHelper;->mProvider:Leu/xiaomi/internal/inject/IInjectProvider;
+    iput-object v0, p0, Lmv/pif/inject/FieldInjectHelper;->mProvider:Lmv/pif/inject/IInjectProvider;
 
     :cond_10
-    iget-object v0, p0, Leu/xiaomi/internal/inject/FieldInjectHelper;->mProvider:Leu/xiaomi/internal/inject/IInjectProvider;
+    iget-object v0, p0, Lmv/pif/inject/FieldInjectHelper;->mProvider:Lmv/pif/inject/IInjectProvider;
 
     return-object v0
 .end method
@@ -99,11 +99,11 @@
     monitor-enter p0
 
     :try_start_1
-    invoke-direct {p0}, Leu/xiaomi/internal/inject/FieldInjectHelper;->getProvider()Leu/xiaomi/internal/inject/IInjectProvider;
+    invoke-direct {p0}, Lmv/pif/inject/FieldInjectHelper;->getProvider()Lmv/pif/inject/IInjectProvider;
 
     move-result-object v0
 
-    invoke-interface {v0, p1, p2, p3}, Leu/xiaomi/internal/inject/IInjectProvider;->getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Leu/xiaomi/internal/inject/FieldInfo;
+    invoke-interface {v0, p1, p2, p3}, Lmv/pif/inject/IInjectProvider;->getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Lmv/pif/inject/FieldInfo;
 
     move-result-object p1
     :try_end_9
@@ -124,23 +124,23 @@
 
     aget-object v1, p1, v0
 
-    invoke-virtual {v1}, Leu/xiaomi/internal/inject/FieldInfo;->getField()Ljava/lang/reflect/Field;
+    invoke-virtual {v1}, Lmv/pif/inject/FieldInfo;->getField()Ljava/lang/reflect/Field;
 
     move-result-object v1
 
     if-eqz v1, :cond_7a
 
-    iget-object v2, p0, Leu/xiaomi/internal/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
+    iget-object v2, p0, Lmv/pif/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
 
     invoke-interface {v2, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v2
 
-    check-cast v2, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;
+    check-cast v2, Lmv/pif/inject/FieldInjectHelper$ValueHolder;
 
     if-eqz v2, :cond_7a
 
-    invoke-virtual {v2}, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;->decrementCounter()I
+    invoke-virtual {v2}, Lmv/pif/inject/FieldInjectHelper$ValueHolder;->decrementCounter()I
 
     move-result v3
     :try_end_26
@@ -163,7 +163,7 @@
     :try_start_2e
     invoke-virtual {v1, v4}, Ljava/lang/reflect/Field;->setAccessible(Z)V
 
-    invoke-virtual {v2}, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;->getValue()Ljava/lang/Object;
+    invoke-virtual {v2}, Lmv/pif/inject/FieldInjectHelper$ValueHolder;->getValue()Ljava/lang/Object;
 
     move-result-object v2
 
@@ -258,7 +258,7 @@
     :goto_73
     if-eqz v4, :cond_7a
 
-    iget-object v2, p0, Leu/xiaomi/internal/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
+    iget-object v2, p0, Lmv/pif/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
 
     invoke-interface {v2, v1}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
     :try_end_7a
@@ -307,11 +307,11 @@
     monitor-enter p0
 
     :try_start_1
-    invoke-direct {p0}, Leu/xiaomi/internal/inject/FieldInjectHelper;->getProvider()Leu/xiaomi/internal/inject/IInjectProvider;
+    invoke-direct {p0}, Lmv/pif/inject/FieldInjectHelper;->getProvider()Lmv/pif/inject/IInjectProvider;
 
     move-result-object v0
 
-    invoke-interface {v0, p1, p2, p3}, Leu/xiaomi/internal/inject/IInjectProvider;->getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Leu/xiaomi/internal/inject/FieldInfo;
+    invoke-interface {v0, p1, p2, p3}, Lmv/pif/inject/IInjectProvider;->getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Lmv/pif/inject/FieldInfo;
 
     move-result-object p1
     :try_end_9
@@ -332,11 +332,11 @@
 
     aget-object v1, p1, v0
 
-    invoke-virtual {v1}, Leu/xiaomi/internal/inject/FieldInfo;->getField()Ljava/lang/reflect/Field;
+    invoke-virtual {v1}, Lmv/pif/inject/FieldInfo;->getField()Ljava/lang/reflect/Field;
 
     move-result-object v2
 
-    invoke-virtual {v1}, Leu/xiaomi/internal/inject/FieldInfo;->getValue()Ljava/lang/Object;
+    invoke-virtual {v1}, Lmv/pif/inject/FieldInfo;->getValue()Ljava/lang/Object;
 
     move-result-object v1
     :try_end_1a
@@ -491,26 +491,26 @@
     :goto_78
     if-eqz v5, :cond_91
 
-    iget-object v1, p0, Leu/xiaomi/internal/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
+    iget-object v1, p0, Lmv/pif/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
 
     invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v1
 
-    check-cast v1, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;
+    check-cast v1, Lmv/pif/inject/FieldInjectHelper$ValueHolder;
 
     if-nez v1, :cond_8e
 
-    new-instance v1, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;
+    new-instance v1, Lmv/pif/inject/FieldInjectHelper$ValueHolder;
 
-    invoke-direct {v1, v6}, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;-><init>(Ljava/lang/Object;)V
+    invoke-direct {v1, v6}, Lmv/pif/inject/FieldInjectHelper$ValueHolder;-><init>(Ljava/lang/Object;)V
 
-    iget-object v3, p0, Leu/xiaomi/internal/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
+    iget-object v3, p0, Lmv/pif/inject/FieldInjectHelper;->mCache:Ljava/util/Map;
 
     invoke-interface {v3, v2, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     :cond_8e
-    invoke-virtual {v1}, Leu/xiaomi/internal/inject/FieldInjectHelper$ValueHolder;->incrementCounter()I
+    invoke-virtual {v1}, Lmv/pif/inject/FieldInjectHelper$ValueHolder;->incrementCounter()I
     :try_end_91
     .catchall {:try_start_49 .. :try_end_91} :catchall_97
 

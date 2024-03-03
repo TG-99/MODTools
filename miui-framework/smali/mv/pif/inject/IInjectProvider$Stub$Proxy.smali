@@ -1,14 +1,14 @@
-.class Leu/xiaomi/internal/inject/IInjectProvider$Stub$Proxy;
+.class Lmv/pif/inject/IInjectProvider$Stub$Proxy;
 .super Ljava/lang/Object;
 .source "IInjectProvider.java"
 
 # interfaces
-.implements Leu/xiaomi/internal/inject/IInjectProvider;
+.implements Lmv/pif/inject/IInjectProvider;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingClass;
-    value = Leu/xiaomi/internal/inject/IInjectProvider$Stub;
+    value = Lmv/pif/inject/IInjectProvider$Stub;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -27,7 +27,7 @@
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Leu/xiaomi/internal/inject/IInjectProvider$Stub$Proxy;->mRemote:Landroid/os/IBinder;
+    iput-object p1, p0, Lmv/pif/inject/IInjectProvider$Stub$Proxy;->mRemote:Landroid/os/IBinder;
 
     return-void
 .end method
@@ -37,12 +37,12 @@
 .method public asBinder()Landroid/os/IBinder;
     .registers 2
 
-    iget-object v0, p0, Leu/xiaomi/internal/inject/IInjectProvider$Stub$Proxy;->mRemote:Landroid/os/IBinder;
+    iget-object v0, p0, Lmv/pif/inject/IInjectProvider$Stub$Proxy;->mRemote:Landroid/os/IBinder;
 
     return-object v0
 .end method
 
-.method public getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Leu/xiaomi/internal/inject/FieldInfo;
+.method public getFields(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Lmv/pif/inject/FieldInfo;
     .registers 7
     .annotation system Ldalvik/annotation/Throws;
         value = {
@@ -69,7 +69,7 @@
 
     invoke-virtual {v0, p3}, Landroid/os/Parcel;->writeString(Ljava/lang/String;)V
 
-    iget-object p1, p0, Leu/xiaomi/internal/inject/IInjectProvider$Stub$Proxy;->mRemote:Landroid/os/IBinder;
+    iget-object p1, p0, Lmv/pif/inject/IInjectProvider$Stub$Proxy;->mRemote:Landroid/os/IBinder;
 
     const/4 p2, 0x1
 
@@ -79,13 +79,13 @@
 
     invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
 
-    sget-object p1, Leu/xiaomi/internal/inject/FieldInfo;->CREATOR:Landroid/os/Parcelable$Creator;
+    sget-object p1, Lmv/pif/inject/FieldInfo;->CREATOR:Landroid/os/Parcelable$Creator;
 
     invoke-virtual {v1, p1}, Landroid/os/Parcel;->createTypedArray(Landroid/os/Parcelable$Creator;)[Ljava/lang/Object;
 
     move-result-object p1
 
-    check-cast p1, [Leu/xiaomi/internal/inject/FieldInfo;
+    check-cast p1, [Lmv/pif/inject/FieldInfo;
     :try_end_28
     .catchall {:try_start_8 .. :try_end_28} :catchall_2f
 

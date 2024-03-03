@@ -578,7 +578,7 @@
     invoke-static {v0, v3, v2}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
     :goto_176
-    invoke-static {p1}, Leu/xiaomi/server/InjectProviderService;->startService(Landroid/content/Context;)V
+    invoke-static {p1}, Lmv/pif/server/InjectProviderService;->startService(Landroid/content/Context;)V
 
     return-void
 .end method
