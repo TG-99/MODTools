@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.android.systemui.miui.volume.MiuiRingerModeLayout android:orientation="vertical" android:id="@id/miui_volume_ringer_layout" android:background="@drawable/miui_volume_dialog_background" android:clickable="true" android:clipChildren="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/miui_volume_footer_margin_left" android:layout_marginTop="@dimen/miui_volume_footer_margin_top" android:layoutDirection="ltr"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:id="@id/miui_ringer_state_layout" android:clipChildren="false" android:layout_width="@dimen/miui_volume_silence_button_height" android:layout_height="@dimen/miui_volume_silence_button_height">
+        <LinearLayout android:orientation="vertical" android:clipChildren="false" android:layout_width="fill_parent" android:layout_height="wrap_content">
+            <com.android.systemui.miui.volume.MarqueeTextView android:textSize="16.0dip" android:textColor="@color/miui_volume_tint_light" android:ellipsize="marquee" android:layout_gravity="bottom|center" android:id="@id/timer_text_landscape" android:focusable="true" android:focusableInTouchMode="true" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="-36.359985dip" android:layout_marginBottom="14.769989dip" android:text="@string/miui_dnd_count_down" android:singleLine="true" android:marqueeRepeatLimit="marquee_forever" android:fontFamily="mipro-medium" />
+            <LinearLayout android:orientation="@integer/miui_volume_ringer_layout_orientation" android:id="@id/miui_ringer_btn_layout" android:clipChildren="false" android:layout_width="fill_parent" android:layout_height="fill_parent" android:baselineAligned="false">
+                <include android:id="@id/ringer_layout" layout="@layout/miui_ringer_mode_layout" />
+                <View android:id="@id/miui_volume_ringer_divider" android:background="@color/miui_volume_divider" android:layout_width="@dimen/miui_volume_ringer_divider_width" android:layout_height="@dimen/miui_volume_ringer_divider_height" />
+                <include android:id="@id/dnd_layout" layout="@layout/miui_ringer_mode_layout" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</com.android.systemui.miui.volume.MiuiRingerModeLayout>

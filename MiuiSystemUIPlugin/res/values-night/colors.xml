@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="contentColor">#ccffffff</color>
+    <color name="descColor">#ffffffff</color>
+    <color name="detail_panel_background_color">#e5343435</color>
+    <color name="detail_panel_button_background_color">#1affffff</color>
+    <color name="detail_panel_button_text_color">#e6ffffff</color>
+    <color name="detail_panel_header_text_color">#e6ffffff</color>
+    <color name="dnd_ringer_select_icon_collapse_color_dark">#5d000000</color>
+    <color name="miplay_divider_color">#1affffff</color>
+    <color name="miplay_recycler_view_thumb_color">#298c93b0</color>
+    <color name="miui_dnd_toast_bg_color">#f7222222</color>
+    <color name="miui_dnd_toast_text_color">#ccffffff</color>
+    <color name="miui_volume_bg_color">#1fffffff</color>
+    <color name="miui_volume_bg_color_collapse">#ff2e2e31</color>
+    <color name="miui_volume_color_accent">#7bffffff</color>
+    <color name="miui_volume_color_btn_seleted">#ff277af7</color>
+    <color name="miui_volume_disabled_color">#26ffffff</color>
+    <color name="miui_volume_disabled_color_collapse">#14ffffff</color>
+    <color name="miui_volume_expand_background">#ff2e2e31</color>
+    <color name="miui_volume_expand_button_color">#ffc4c4c4</color>
+    <color name="miuix_appcompat_fab_color">@color/miuix_appcompat_fab_color_dark</color>
+    <color name="miuix_folme_color_blink_tint">#26ffffff</color>
+    <color name="miuix_folme_color_hover_tint">@color/miuix_folme_color_hover_tint_dark</color>
+    <color name="miuix_folme_color_touch_tint">@color/miuix_folme_color_touch_tint_dark</color>
+    <color name="move_icon_color">@color/miuix_color_blue_dark_primary_default</color>
+    <color name="progressColor">#0fffffff</color>
+    <color name="reboot_color">@color/miuix_color_green_dark_primary_default</color>
+    <color name="shutdown_color">@color/miuix_color_red_dark_primary_default</color>
+    <color name="titleColor">#ffffffff</color>
+    <color name="volume_dialog_bg_color">#ff222224</color>
+    <color name="wireless_charging_color">#e6ffffff</color>
+    <color name="wireless_charging_sub_color">#e6ffffff</color>
+</resources>
