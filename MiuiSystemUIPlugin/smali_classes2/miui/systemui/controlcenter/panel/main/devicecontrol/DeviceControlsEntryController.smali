@@ -300,7 +300,7 @@
 
     iput-object p1, p0, Lmiui/systemui/controlcenter/panel/main/devicecontrol/DeviceControlsEntryController;->listItems:Ljava/util/ArrayList;
 
-    const/16 p1, 0x32
+    const/16 p1, 0xc9
 
     iput p1, p0, Lmiui/systemui/controlcenter/panel/main/devicecontrol/DeviceControlsEntryController;->priority:I
 
@@ -806,28 +806,12 @@
 .method public available(Z)Z
     .locals 0
 
-    invoke-direct {p0}, Lmiui/systemui/controlcenter/panel/main/devicecontrol/DeviceControlsEntryController;->checkAvailable()Z
+    const-string p0, "controls_layout_1"
 
-    move-result p1
-
-    if-eqz p1, :cond_0
-
-    iget-object p0, p0, Lmiui/systemui/controlcenter/panel/main/devicecontrol/DeviceControlsEntryController;->currentDCEntryInfo:Lmiui/systemui/devicecontrols/DCEntryInfo;
-
-    invoke-virtual {p0}, Lmiui/systemui/devicecontrols/DCEntryInfo;->getAvailable()Z
+    invoke-static {p0}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
 
     move-result p0
 
-    if-eqz p0, :cond_0
-
-    const/4 p0, 0x1
-
-    goto :goto_0
-
-    :cond_0
-    const/4 p0, 0x0
-
-    :goto_0
     return p0
 .end method
 
@@ -969,7 +953,7 @@
 .method public getRightOrLeft()Z
     .locals 0
 
-    iget-boolean p0, p0, Lmiui/systemui/controlcenter/panel/main/devicecontrol/DeviceControlsEntryController;->rightOrLeft:Z
+    const/4 p0, 0x0
 
     return p0
 .end method

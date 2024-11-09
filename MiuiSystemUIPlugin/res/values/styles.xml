@@ -3034,7 +3034,7 @@
         <item name="maxLine">1</item>
     </style>
     <style name="TextAppearance.Header.SubTitle" parent="@style/TextAppearance.Header">
-        <item name="android:textSize">@dimen/header_customize_subtitle_text_size</item>
+        <item name="android:textSize">0.0sp</item>
         <item name="android:textColor">@color/header_customize_subtitle_text_color</item>
         <item name="android:ellipsize">end</item>
         <item name="maxLine">1</item>

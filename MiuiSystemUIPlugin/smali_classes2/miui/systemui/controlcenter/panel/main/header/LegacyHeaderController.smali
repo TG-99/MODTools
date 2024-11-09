@@ -297,7 +297,7 @@
 .end method
 
 .method private final execute(Lf/t/c/p;)V
-    .locals 1
+    .locals 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -320,6 +320,20 @@
     :cond_0
     iget-object p0, p0, Lmiui/systemui/controlcenter/panel/main/header/LegacyHeaderController;->dateView:Landroid/widget/TextView;
 
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/header/StatusHeaderController;->ccHideDate()Z
+
+    move-result v2
+
+    if-nez v2, :cond_cchidedate
+
+    goto :goto_setup
+
+    :cond_cchidedate
+    const/16 v2, 0x8
+
+    invoke-virtual {p0, v2}, Landroid/widget/TextView;->setVisibility(I)V
+
+    :goto_setup
     if-nez p0, :cond_1
 
     return-void
@@ -389,7 +403,7 @@
 .end method
 
 .method public final getAvailable()Lmiui/systemui/controlcenter/panel/main/header/LegacyHeaderController;
-    .locals 1
+    .locals 3
 
     iget-object v0, p0, Lmiui/systemui/controlcenter/panel/main/header/LegacyHeaderController;->statusBar:Landroid/view/View;
 
@@ -397,11 +411,26 @@
 
     iget-object v0, p0, Lmiui/systemui/controlcenter/panel/main/header/LegacyHeaderController;->dateView:Landroid/widget/TextView;
 
-    if-eqz v0, :cond_0
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/header/StatusHeaderController;->ccHideDate()Z
+
+    move-result v2
+
+    if-nez v2, :cond_cchidedate
+
+    goto :goto_setup
+
+    :cond_cchidedate
+    const/16 v2, 0x8
+
+    invoke-virtual {v0, v2}, Landroid/widget/TextView;->setVisibility(I)V
+
+    :cond_0
+    :goto_setup
+    if-eqz v0, :cond_1
 
     goto :goto_0
 
-    :cond_0
+    :cond_1
     const/4 p0, 0x0
 
     :goto_0

@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<miui.systemui.controlcenter.panel.main.devicecenter.entry.DeviceCenterEntryFrameLayout android:clipToPadding="false" android:layout_width="fill_parent" android:layout_height="@dimen/control_center_universal_1_row_size" android:layout_margin="@dimen/control_center_universal_margin"
+<miui.systemui.controlcenter.panel.main.devicecenter.entry.DeviceCenterEntryFrameLayout android:clipToPadding="false" android:layout_width="@dimen/control_center_universal_2_rows_size" android:layout_height="@dimen/control_center_universal_1_row_size" android:layout_marginTop="-58.0dip" android:layout_marginStart="164.0dip"
   xmlns:android="http://schemas.android.com/apk/res/android">
-    <View android:id="@id/list_background" android:background="@drawable/external_entry_background" android:layout_width="fill_parent" android:layout_height="wrap_content" />
-    <miui.systemui.controlcenter.panel.main.devicecenter.entry.DeviceCenterEntryRecyclerView android:id="@id/list" android:clickable="true" android:layout_width="fill_parent" android:layout_height="wrap_content" android:importantForAccessibility="no" android:paddingHorizontal="@dimen/device_center_entry_padding_horizontal" android:paddingVertical="@dimen/device_center_entry_padding_vertical" />
+    <!-- This is used to make the layout non clickable. -->
+    <ImageView android:clickable="true" android:layout_width="fill_parent" android:layout_height="@dimen/control_center_universal_1_row_size" />
+    <!-- Don't Remove, It's for keep functioning the layout xml. -->
+    <View android:id="@id/list_background" android:background="@drawable/external_entry_background" android:layout_width="0.0dip" android:layout_height="0.0dip" />
+    <miui.systemui.controlcenter.panel.main.devicecenter.entry.DeviceCenterEntryRecyclerView android:id="@id/list" android:clickable="true" android:layout_width="0.0dip" android:layout_height="0.0dip" android:importantForAccessibility="no" android:paddingHorizontal="@dimen/device_center_entry_padding_horizontal" android:paddingVertical="@dimen/device_center_entry_padding_vertical" />
+    <!-- Don't Remove, It's for keep functioning the layout xml. -->
+    <RelativeLayout android:padding="5.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:translationX="16.5dip" android:translationY="0.0dip">
+        <miuiviolet.widget.audio.SoundModeView android:background="@drawable/sound_bg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true">
+            <View android:id="@+id/chyo_view" android:background="@drawable/sound_bg_active" android:layout_width="45.0dip" android:layout_height="45.0dip" />
+            <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <ImageView android:id="@+id/button_vibrate" android:padding="8.0dip" android:layout_width="45.0dip" android:layout_height="45.0dip" android:src="@drawable/ic_qs_vibrate" android:scaleType="fitCenter" android:tint="@color/btn_state" />
+                <ImageView android:id="@+id/button_mute" android:padding="8.0dip" android:layout_width="45.0dip" android:layout_height="45.0dip" android:src="@drawable/$ic_miui_volume_ringer_mute_on_seekbar_collpased__0" android:scaleType="fitCenter" android:tint="@color/btn_state" />
+                <ImageView android:id="@+id/button_sound" android:padding="8.0dip" android:layout_width="45.0dip" android:layout_height="45.0dip" android:src="@drawable/$ic_miui_volume_ringer_on_seekbar_collpased__0" android:scaleType="fitCenter" android:tint="@color/btn_state" />
+            </LinearLayout>
+        </miuiviolet.widget.audio.SoundModeView>
+    </RelativeLayout>
 </miui.systemui.controlcenter.panel.main.devicecenter.entry.DeviceCenterEntryFrameLayout>

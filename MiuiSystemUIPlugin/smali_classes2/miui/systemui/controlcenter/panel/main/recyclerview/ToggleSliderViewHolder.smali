@@ -160,18 +160,6 @@
 
     check-cast v0, Lmiui/systemui/widget/View;
 
-    invoke-virtual {p0}, Lmiui/systemui/controlcenter/panel/main/recyclerview/MainPanelItemViewHolder;->getContext()Landroid/content/Context;
-
-    move-result-object p0
-
-    sget v1, Lmiui/systemui/controlcenter/R$drawable;->toggle_slider_background:I
-
-    invoke-virtual {p0, v1}, Landroid/content/Context;->getDrawable(I)Landroid/graphics/drawable/Drawable;
-
-    move-result-object p0
-
-    invoke-virtual {v0, p0}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
-
     return-void
 .end method
 
@@ -215,158 +203,6 @@
     const-string v1, "itemView"
 
     invoke-static {v3, v1}, Lf/t/d/l;->b(Ljava/lang/Object;Ljava/lang/String;)V
-
-    invoke-virtual/range {p0 .. p0}, Lmiui/systemui/controlcenter/panel/main/recyclerview/MainPanelItemViewHolder;->getResources()Landroid/content/res/Resources;
-
-    move-result-object v4
-
-    sget v5, Lmiui/systemui/controlcenter/R$dimen;->control_center_universal_margin:I
-
-    invoke-virtual {v4, v5}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
-
-    move-result v4
-
-    const/4 v5, 0x0
-
-    const/4 v6, 0x2
-
-    const/4 v7, 0x0
-
-    invoke-static/range {v2 .. v7}, Lmiui/systemui/util/CommonUtils;->setMargins$default(Lmiui/systemui/util/CommonUtils;Landroid/view/View;IZILjava/lang/Object;)V
-
-    invoke-virtual/range {p0 .. p0}, Lmiui/systemui/controlcenter/panel/main/recyclerview/MainPanelItemViewHolder;->getResources()Landroid/content/res/Resources;
-
-    move-result-object v2
-
-    sget v3, Lmiui/systemui/controlcenter/R$dimen;->control_center_universal_1_row_size:I
-
-    invoke-virtual {v2, v3}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
-
-    move-result v2
-
-    invoke-virtual/range {p0 .. p0}, Lmiui/systemui/controlcenter/panel/main/recyclerview/MainPanelItemViewHolder;->getResources()Landroid/content/res/Resources;
-
-    move-result-object v3
-
-    sget v4, Lmiui/systemui/controlcenter/R$dimen;->control_center_universal_2_rows_size:I
-
-    invoke-virtual {v3, v4}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
-
-    move-result v3
-
-    sget-object v4, Lmiui/systemui/util/CommonUtils;->INSTANCE:Lmiui/systemui/util/CommonUtils;
-
-    iget-object v5, v0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
-
-    invoke-static {v5, v1}, Lf/t/d/l;->b(Ljava/lang/Object;Ljava/lang/String;)V
-
-    const/4 v8, 0x0
-
-    const/4 v9, 0x4
-
-    const/4 v10, 0x0
-
-    move v6, v2
-
-    move v7, v3
-
-    invoke-static/range {v4 .. v10}, Lmiui/systemui/util/CommonUtils;->setLayoutSize$default(Lmiui/systemui/util/CommonUtils;Landroid/view/View;IIZILjava/lang/Object;)V
-
-    invoke-virtual/range {p0 .. p0}, Lmiui/systemui/controlcenter/panel/main/recyclerview/MainPanelItemViewHolder;->getResources()Landroid/content/res/Resources;
-
-    move-result-object v1
-
-    sget v4, Lmiui/systemui/controlcenter/R$dimen;->toggle_slider_icon_size:I
-
-    invoke-virtual {v1, v4}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
-
-    move-result v1
-
-    sget-object v4, Lmiui/systemui/util/CommonUtils;->INSTANCE:Lmiui/systemui/util/CommonUtils;
-
-    iget-object v5, v0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
-
-    sget v6, Lmiui/systemui/controlcenter/R$id;->slider:I
-
-    invoke-virtual {v5, v6}, Landroid/view/View;->findViewById(I)Landroid/view/View;
-
-    move-result-object v5
-
-    check-cast v5, Lmiui/systemui/controlcenter/widget/VerticalSeekBar;
-
-    const-string v6, "itemView.slider"
-
-    invoke-static {v5, v6}, Lf/t/d/l;->b(Ljava/lang/Object;Ljava/lang/String;)V
-
-    move v6, v3
-
-    move v7, v2
-
-    invoke-static/range {v4 .. v10}, Lmiui/systemui/util/CommonUtils;->setLayoutSize$default(Lmiui/systemui/util/CommonUtils;Landroid/view/View;IIZILjava/lang/Object;)V
-
-    sget-object v5, Lmiui/systemui/util/CommonUtils;->INSTANCE:Lmiui/systemui/util/CommonUtils;
-
-    iget-object v2, v0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
-
-    sget v3, Lmiui/systemui/controlcenter/R$id;->icon:I
-
-    invoke-virtual {v2, v3}, Landroid/view/View;->findViewById(I)Landroid/view/View;
-
-    move-result-object v2
-
-    move-object v6, v2
-
-    check-cast v6, Lmiui/systemui/widget/ImageView;
-
-    const-string v2, "itemView.icon"
-
-    invoke-static {v6, v2}, Lf/t/d/l;->b(Ljava/lang/Object;Ljava/lang/String;)V
-
-    const/4 v9, 0x0
-
-    const/4 v10, 0x4
-
-    const/4 v11, 0x0
-
-    move v7, v1
-
-    move v8, v1
-
-    invoke-static/range {v5 .. v11}, Lmiui/systemui/util/CommonUtils;->setLayoutSize$default(Lmiui/systemui/util/CommonUtils;Landroid/view/View;IIZILjava/lang/Object;)V
-
-    sget-object v12, Lmiui/systemui/util/CommonUtils;->INSTANCE:Lmiui/systemui/util/CommonUtils;
-
-    iget-object v1, v0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
-
-    sget v3, Lmiui/systemui/controlcenter/R$id;->icon:I
-
-    invoke-virtual {v1, v3}, Landroid/view/View;->findViewById(I)Landroid/view/View;
-
-    move-result-object v1
-
-    move-object v13, v1
-
-    check-cast v13, Lmiui/systemui/widget/ImageView;
-
-    invoke-static {v13, v2}, Lf/t/d/l;->b(Ljava/lang/Object;Ljava/lang/String;)V
-
-    invoke-virtual/range {p0 .. p0}, Lmiui/systemui/controlcenter/panel/main/recyclerview/MainPanelItemViewHolder;->getResources()Landroid/content/res/Resources;
-
-    move-result-object v0
-
-    sget v1, Lmiui/systemui/controlcenter/R$dimen;->toggle_slider_icon_bottom_margin:I
-
-    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
-
-    move-result v14
-
-    const/4 v15, 0x0
-
-    const/16 v16, 0x2
-
-    const/16 v17, 0x0
-
-    invoke-static/range {v12 .. v17}, Lmiui/systemui/util/CommonUtils;->setMarginBottom$default(Lmiui/systemui/util/CommonUtils;Landroid/view/View;IZILjava/lang/Object;)V
 
     return-void
 .end method
@@ -433,8 +269,6 @@
 
     :cond_1
     if-eqz v1, :cond_2
-
-    invoke-direct {p0}, Lmiui/systemui/controlcenter/panel/main/recyclerview/ToggleSliderViewHolder;->updateSize()V
 
     :cond_2
     if-eqz v0, :cond_3

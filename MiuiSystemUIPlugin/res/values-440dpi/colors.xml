@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="miplay_detail_header_seek_bar_bg">#19000000</color>
+    <color name="miplay_item_volume_bar_bg_color">#33000000</color>
+    <color name="miplay_volume_bar_bg_color">#1a000000</color>
+    <color name="miplay_volume_bar_primary_color">@color/mv_slider_color</color>
+    <color name="miplay_detail_header_text_color">#ff000000</color>
+    <color name="miui_volume_color_accent">@color/mv_slider_color</color>
+    <color name="miui_volume_color_btn_seleted">@color/mv_enable_color</color>
+    <color name="qs_card_enabled_color">@color/mv_enable_color</color>
+    <color name="qs_card_enabled_color_legacy">@color/mv_enable_color</color>
+    <color name="qs_card_flashlight_color">@color/mv_enable_color</color>
+    <color name="qs_card_unavailable_color">#80ffffff</color>
+    <color name="qs_enabled_color">@color/mv_enable_color</color>
+    <color name="qs_enabled_color_legacy">@color/mv_enable_color</color>
+    <color name="qs_tile_icon_disabled_color">#ffffffff</color>
+    <color name="qs_unavailable_color">#26ffffff</color>
+    <color name="qs_disable_color_mv">#26ffffff</color>
+    <color name="selector_qs_control_miplay_device_item_bg_radius">@color/mv_enable_color</color>
+    <color name="toggle_slider_progress_color">@color/mv_slider_color</color>
+    <color name="toggle_slider_icon_color">#ffffffff</color>
+    <color name="mv_enable_color">@android:color/system_accent1_300</color>
+    <color name="mv_slider_color">@android:color/system_accent1_200</color>
+    <!-- Extra Colors Values -->
+    <!-- <color name="toggle_slider_icon_color">#ff959595</color>
+    <color name="mv_enable_color">#ff3482ff</color>
+    <color name="mv_slider_color">#ffffffff</color> -->
+</resources>

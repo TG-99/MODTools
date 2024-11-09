@@ -467,6 +467,8 @@
 
     move-result v0
 
+    const/4 v0, 0x0
+
     if-eqz v0, :cond_0
 
     sget p0, Lcom/android/systemui/miplay/R$string;->deice_local:I

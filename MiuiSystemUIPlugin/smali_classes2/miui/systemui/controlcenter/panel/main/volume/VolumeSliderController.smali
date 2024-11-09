@@ -876,13 +876,6 @@
 .method private final setMuted(Z)V
     .locals 1
 
-    iget-boolean v0, p0, Lmiui/systemui/controlcenter/panel/main/volume/VolumeSliderController;->muted:Z
-
-    if-ne v0, p1, :cond_0
-
-    return-void
-
-    :cond_0
     iput-boolean p1, p0, Lmiui/systemui/controlcenter/panel/main/volume/VolumeSliderController;->muted:Z
 
     sget-object p1, Lmiui/systemui/animation/drawable/SVGUtilsExt;->INSTANCE:Lmiui/systemui/animation/drawable/SVGUtilsExt;
@@ -1847,8 +1840,58 @@
 
     move-result-object p2
 
-    sget v0, Lmiui/systemui/controlcenter/R$layout;->toggle_slider_item_view:I
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->MVCCStyle()Z
 
+    move-result v0
+
+    if-nez v0, :cond_mvccstyle
+
+    invoke-static {}, Lmiui/systemui/controlcenter/qs/QSController$cardStyleTileSpecs$2;->multipleTiles()Z
+
+    move-result v0
+
+    if-nez v0, :cond_4tiles
+
+    const-string v0, "toggle_slider_volume_view"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getLayoutIdentifier(Ljava/lang/String;)I
+
+    move-result v0
+
+    goto :goto_setup
+
+    :cond_4tiles
+    const-string v0, "toggle_slider_volume_view"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getLayoutIdentifier(Ljava/lang/String;)I
+
+    move-result v0
+
+    goto :goto_setup
+
+    :cond_mvccstyle
+    invoke-static {}, Lmiui/systemui/controlcenter/qs/QSController$cardStyleTileSpecs$2;->multipleTiles()Z
+
+    move-result v0
+
+    if-nez v0, :cond_3tiles
+
+    const-string v0, "toggle_slider_volume_view_v2tiles"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getLayoutIdentifier(Ljava/lang/String;)I
+
+    move-result v0
+
+    goto :goto_setup
+
+    :cond_3tiles
+    const-string v0, "toggle_slider_volume_view_v3tiles"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getLayoutIdentifier(Ljava/lang/String;)I
+
+    move-result v0
+
+    :goto_setup
     const/4 v1, 0x0
 
     invoke-virtual {p2, v0, p1, v1}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;Z)Landroid/view/View;

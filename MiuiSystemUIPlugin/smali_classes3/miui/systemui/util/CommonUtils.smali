@@ -47,7 +47,7 @@
 
     sput-object v0, Lmiui/systemui/util/CommonUtils;->INSTANCE:Lmiui/systemui/util/CommonUtils;
 
-    invoke-static {}, Lmiui/util/DeviceLevel;->getMiuiLiteVersion()I
+    invoke-static {}, Lmiuix/device/DeviceUtils;->getMiuiLiteVersion()I
 
     move-result v0
 

@@ -926,6 +926,17 @@
 
     move-result-object v0
 
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/header/HeaderSpaceController$HeaderSpaceViewHolder;->customHeaderHeight()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_default
+
+    move v0, v1
+
+    goto :goto_setup
+
+    :cond_default
     sget v1, Lmiui/systemui/controlcenter/R$dimen;->new_header_height:I
 
     :goto_0
@@ -933,6 +944,7 @@
 
     move-result v0
 
+    :goto_setup
     iput v0, p0, Lmiui/systemui/controlcenter/panel/main/header/MainPanelHeaderController;->headerHeight:I
 
     sget-object v1, Lmiui/systemui/util/CommonUtils;->INSTANCE:Lmiui/systemui/util/CommonUtils;

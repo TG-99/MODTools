@@ -57,6 +57,15 @@
     goto :goto_0
 
     :cond_0
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/header/HeaderSpaceController$HeaderSpaceViewHolder;->customHeaderHeight()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_default
+
+    goto :goto_setup
+
+    :cond_default
     sget v2, Lmiui/systemui/controlcenter/R$dimen;->new_header_height:I
 
     :goto_0
@@ -66,6 +75,7 @@
 
     move v2, p0
 
+    :goto_setup
     const/4 v3, 0x0
 
     const/4 v4, 0x2
@@ -85,4 +95,26 @@
     invoke-direct {p0}, Lmiui/systemui/controlcenter/panel/main/header/HeaderSpaceController$HeaderSpaceViewHolder;->updateHeight()V
 
     return-void
+.end method
+
+.method public static customHeaderHeight()Z
+    .locals 2
+
+    const-string v0, "new_header_height"
+
+    const/16 v1, 0x5a
+
+    invoke-static {v0, v1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;I)I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    const v1, 0x4031999a    # 2.775f
+
+    mul-float v0, v0, v1
+
+    float-to-int v0, v0
+
+    return v0
 .end method

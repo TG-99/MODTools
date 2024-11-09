@@ -66,6 +66,10 @@
 
 .field public state:Lcom/android/systemui/plugins/qs/QSTile$State;
 
+.field public tileCornerCircle:F
+
+.field public tileCornerSquare:F
+
 .field public tileSize:F
 
 
@@ -344,12 +348,46 @@
 
     if-ne p1, v0, :cond_0
 
+    const-string/jumbo p1, "sqr_tiles"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
+
+    move-result p1
+
+    if-nez p1, :cond_warning_sqr
+
     sget p1, Lmiui/systemui/controlcenter/R$drawable;->qs_background_warning:I
 
     goto :goto_0
 
+    :cond_warning_sqr
+    const-string p1, "qs_background_warning_sqr"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getDrawableIdentifier(Ljava/lang/String;)I
+
+    move-result p1
+
+    goto :goto_0
+
     :cond_0
+    const-string/jumbo p1, "sqr_tiles"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
+
+    move-result p1
+
+    if-nez p1, :cond_enabled_sqr
+
     sget p1, Lmiui/systemui/controlcenter/R$drawable;->qs_background_enabled:I
+
+    goto :goto_0
+
+    :cond_enabled_sqr
+    const-string p1, "qs_background_enabled_sqr"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getDrawableIdentifier(Ljava/lang/String;)I
+
+    move-result p1
 
     :goto_0
     invoke-virtual {p0, p1}, Landroid/content/res/Resources$Theme;->getDrawable(I)Landroid/graphics/drawable/Drawable;
@@ -397,8 +435,26 @@
 
     move-result-object p0
 
+    const-string p1, "sqr_tiles"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
+
+    move-result p1
+
+    if-nez p1, :cond_unavailable_sqr
+
     sget p1, Lmiui/systemui/controlcenter/R$drawable;->qs_background_unavailable:I
 
+    goto :goto_setup
+
+    :cond_unavailable_sqr
+    const-string p1, "qs_background_unavailable_sqr"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getDrawableIdentifier(Ljava/lang/String;)I
+
+    move-result p1
+
+    :goto_setup
     invoke-virtual {p0, p1}, Landroid/content/res/Resources$Theme;->getDrawable(I)Landroid/graphics/drawable/Drawable;
 
     move-result-object p0
@@ -428,12 +484,46 @@
 
     if-eqz p1, :cond_0
 
+    const-string/jumbo p1, "sqr_tiles"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
+
+    move-result p1
+
+    if-nez p1, :cond_restricted_sqr
+
     sget p1, Lmiui/systemui/controlcenter/R$drawable;->qs_background_restricted:I
 
     goto :goto_0
 
+    :cond_restricted_sqr
+    const-string p1, "qs_background_restricted_sqr"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getDrawableIdentifier(Ljava/lang/String;)I
+
+    move-result p1
+
+    goto :goto_0
+
     :cond_0
+    const-string/jumbo p1, "sqr_tiles"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
+
+    move-result p1
+
+    if-nez p1, :cond_disabled_sqr
+
     sget p1, Lmiui/systemui/controlcenter/R$drawable;->qs_background_disabled:I
+
+    goto :goto_0
+
+    :cond_disabled_sqr
+    const-string p1, "qs_background_disabled_sqr"
+
+    invoke-static {p1}, Landroid/preference/SettingsHelper;->getDrawableIdentifier(Ljava/lang/String;)I
+
+    move-result p1
 
     :goto_0
     invoke-virtual {p0, p1}, Landroid/content/res/Resources$Theme;->getDrawable(I)Landroid/graphics/drawable/Drawable;
@@ -673,15 +763,22 @@
 .end method
 
 .method public getCornerRadius()F
-    .locals 1
+    .locals 2
 
-    iget p0, p0, Lmiui/systemui/controlcenter/qs/tileview/QSTileItemIconView;->tileSize:F
+    const-string v0, "sqr_tiles"
 
-    const/4 v0, 0x2
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
 
-    int-to-float v0, v0
+    move-result v1
 
-    div-float/2addr p0, v0
+    if-nez v1, :cond_square
+
+    iget p0, p0, Lmiui/systemui/controlcenter/qs/tileview/QSTileItemIconView;->tileCornerCircle:F
+
+    return p0
+
+    :cond_square
+    iget p0, p0, Lmiui/systemui/controlcenter/qs/tileview/QSTileItemIconView;->tileCornerSquare:F
 
     return p0
 .end method
@@ -1341,6 +1438,30 @@
     move-result-object v0
 
     sget v1, Lmiui/systemui/controlcenter/R$dimen;->control_center_universal_1_row_size:I
+
+    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getDimension(I)F
+
+    move-result v1
+
+    iput v1, p0, Lmiui/systemui/controlcenter/qs/tileview/QSTileItemIconView;->tileCornerCircle:F
+
+    const-string v1, "qs_tile_universal_corner_radius"
+
+    invoke-static {v1}, Landroid/preference/SettingsHelper;->getDimenIdentifier(Ljava/lang/String;)I
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getDimension(I)F
+
+    move-result v1
+
+    iput v1, p0, Lmiui/systemui/controlcenter/qs/tileview/QSTileItemIconView;->tileCornerSquare:F
+
+    const-string v1, "qs_tile_item_icon_inner_size_mv"
+
+    invoke-static {v1}, Landroid/preference/SettingsHelper;->getDimenIdentifier(Ljava/lang/String;)I
+
+    move-result v1
 
     invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getDimension(I)F
 

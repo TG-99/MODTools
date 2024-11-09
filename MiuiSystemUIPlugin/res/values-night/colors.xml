@@ -4,8 +4,8 @@
     <color name="descColor">#ffffffff</color>
     <color name="detail_panel_background_color">#e5343435</color>
     <color name="detail_panel_button_background_color">#1affffff</color>
-    <color name="detail_panel_button_text_color">#e6ffffff</color>
-    <color name="detail_panel_header_text_color">#e6ffffff</color>
+    <color name="detail_panel_button_text_color">#ffffffff</color>
+    <color name="detail_panel_header_text_color">#ffffffff</color>
     <color name="dnd_ringer_select_icon_collapse_color_dark">#5d000000</color>
     <color name="miplay_divider_color">#1affffff</color>
     <color name="miplay_recycler_view_thumb_color">#298c93b0</color>
@@ -13,8 +13,8 @@
     <color name="miui_dnd_toast_text_color">#ccffffff</color>
     <color name="miui_volume_bg_color">#1fffffff</color>
     <color name="miui_volume_bg_color_collapse">#ff2e2e31</color>
-    <color name="miui_volume_color_accent">#7bffffff</color>
-    <color name="miui_volume_color_btn_seleted">#ff277af7</color>
+    <color name="miui_volume_color_accent">@color/mv_slider_color</color>
+    <color name="miui_volume_color_btn_seleted">@color/mv_enable_color</color>
     <color name="miui_volume_disabled_color">#26ffffff</color>
     <color name="miui_volume_disabled_color_collapse">#14ffffff</color>
     <color name="miui_volume_expand_background">#ff2e2e31</color>
@@ -31,4 +31,7 @@
     <color name="volume_dialog_bg_color">#ff222224</color>
     <color name="wireless_charging_color">#e6ffffff</color>
     <color name="wireless_charging_sub_color">#e6ffffff</color>
+    <color name="miplay_volume_bar_bg_color">#1affffff</color>
+    <color name="miplay_volume_bar_primary_color">@color/mv_slider_color</color>
+    <color name="miplay_detail_header_text_color">#ffffffff</color>
 </resources>

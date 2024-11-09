@@ -312,27 +312,14 @@
 .method public static isExtendedPowerMenu(Landroid/content/Context;)Z
     .locals 3
 
-    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
-
-    move-result-object p0
-
     const-string v0, "extended_power_menu"
 
-    const/4 v1, 0x0
+    const/4 v1, 0x1
 
-    const/4 v2, -0x2
+    invoke-static {v0, v1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;I)I
 
-    invoke-static {p0, v0, v1, v2}, Landroid/provider/Settings$Secure;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
+    move-result v0
 
-    move-result p0
-
-    const/4 v0, 0x1
-
-    if-eq p0, v0, :cond_0
-
-    move v0, v1
-
-    :cond_0
     return v0
 .end method
 

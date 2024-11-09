@@ -82,7 +82,48 @@
 
     if-eqz p0, :cond_0
 
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->MVCCStyle()Z
+
+    move-result p0
+
+    if-nez p0, :cond_mvccstyle
+
+    invoke-static {}, Lmiui/systemui/controlcenter/qs/QSController$cardStyleTileSpecs$2;->multipleTiles()Z
+
+    move-result p0
+
+    if-nez p0, :cond_4tiles
+
     sget p0, Lmiui/systemui/controlcenter/R$array;->card_style_tiles_mobile:I
+
+    goto :goto_0
+
+    :cond_4tiles
+    const-string p0, "card_style_tiles_mobile_4"
+
+    invoke-static {p0}, Landroid/preference/SettingsHelper;->getArrayIdentifier(Ljava/lang/String;)I
+
+    move-result p0
+
+    goto :goto_0
+
+    :cond_mvccstyle
+    invoke-static {}, Lmiui/systemui/controlcenter/qs/QSController$cardStyleTileSpecs$2;->multipleTiles()Z
+
+    move-result p0
+
+    if-nez p0, :cond_3tiles
+
+    sget p0, Lmiui/systemui/controlcenter/R$array;->card_style_tiles_mobile:I
+
+    goto :goto_0
+
+    :cond_3tiles
+    const-string p0, "card_style_tiles_mobile_3"
+
+    invoke-static {p0}, Landroid/preference/SettingsHelper;->getArrayIdentifier(Ljava/lang/String;)I
+
+    move-result p0
 
     goto :goto_0
 
@@ -103,4 +144,16 @@
     move-result-object p0
 
     return-object p0
+.end method
+
+.method public static multipleTiles()Z
+    .locals 1
+
+    const-string v0, "multiple_tiles"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
+
+    move-result v0
+
+    return v0
 .end method

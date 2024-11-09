@@ -172,8 +172,20 @@
 
     iput-object p2, p0, Lmiui/systemui/controlcenter/panel/main/media/MediaPlayerController;->mediaInfoListener$delegate:Lf/c;
 
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->MVCCStyle()Z
+
+    move-result p2
+
+    if-eqz p2, :cond_defaultpriority
+
+    const/16 p2, 0x34
+
+    goto :goto_setuppriority
+
+    :cond_defaultpriority
     const/16 p2, 0x1e
 
+    :goto_setuppriority
     iput p2, p0, Lmiui/systemui/controlcenter/panel/main/media/MediaPlayerController;->priority:I
 
     iput-boolean p1, p0, Lmiui/systemui/controlcenter/panel/main/media/MediaPlayerController;->rightOrLeft:Z
@@ -182,8 +194,22 @@
 
     iput p1, p0, Lmiui/systemui/controlcenter/panel/main/media/MediaPlayerController;->type:I
 
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->MVCCStyle()Z
+
+    move-result p1
+
+    if-eqz p1, :cond_defaultspan
+
+    const/4 p1, 0x4
+
+    goto :goto_setupspan
+
+    :cond_defaultspan
     const/4 p1, 0x2
 
+    goto :goto_setupspan
+
+    :goto_setupspan
     iput p1, p0, Lmiui/systemui/controlcenter/panel/main/media/MediaPlayerController;->spanSize:I
 
     return-void
@@ -415,8 +441,24 @@
 
     move-result-object p0
 
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->MVCCStyle()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_default
+
+    const-string p2, "media_player_view_mv"
+
+    invoke-static {p2}, Landroid/preference/SettingsHelper;->getLayoutIdentifier(Ljava/lang/String;)I
+
+    move-result p2
+
+    goto :goto_setup
+
+    :cond_default
     sget p2, Lmiui/systemui/controlcenter/R$layout;->media_player_view:I
 
+    :goto_setup
     const/4 v0, 0x0
 
     invoke-virtual {p0, p2, p1, v0}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;Z)Landroid/view/View;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:name="vibrate_off_to_on" android:height="29.089996dip" android:width="29.089996dip" android:viewportWidth="29.089996" android:viewportHeight="29.089996"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="#ffffffff" android:pathData="M23.4,18.1c-0.4,0-0.7-0.3-0.7-0.7v-5.7c0-0.4,0.3-0.7,0.7-0.7s0.7,0.3,0.7,0.7v5.7 C24.1,17.8,23.8,18.1,23.4,18.1z" android:strokeWidth="1.0" />
+    <path android:fillColor="#ffffffff" android:pathData="M5.7,18.1c-0.4,0-0.7-0.3-0.7-0.7v-5.7C5,11.3,5.3,11,5.7,11c0.4,0,0.7,0.3,0.7,0.7v5.7 C6.4,17.8,6.1,18.1,5.7,18.1z" android:strokeWidth="1.0" />
+    <path android:fillColor="#ffffffff" android:pathData="M18.1,6H11c-0.6,0-1.1,0.5-1.1,1.1V22c0,0.6,0.5,1.1,1.1,1.1h7.1c0.6,0,1.1-0.5,1.1-1.1V7.1C19.2,6.5,18.7,6,18.1,6z M17.7,21.3c0,0.2-0.1,0.4-0.4,0.4h-5.7c-0.2,0-0.4-0.1-0.4-0.4V7.8c0-0.2,0.1-0.4,0.4-0.4h5.7c0.2,0,0.4,0.1,0.4,0.4V21.3z" android:strokeWidth="1.0" />
+    <path android:fillColor="#ffffffff" android:pathData="M8.2,19.9c-0.4,0-0.7-0.3-0.7-0.7V9.9c0-0.4,0.3-0.7,0.7-0.7c0.4,0,0.7,0.3,0.7,0.7v9.2C8.9,19.5,8.6,19.9,8.2,19.9z" android:strokeWidth="1.0" />
+    <path android:fillColor="#ffffffff" android:pathData="M20.9,19.9c-0.4,0-0.7-0.3-0.7-0.7V9.9c0-0.4,0.3-0.7,0.7-0.7c0.4,0,0.7,0.3,0.7,0.7v9.2C21.6,19.5,21.3,19.9,20.9,19.9z" android:strokeWidth="1.0" />
+</vector>

@@ -567,5 +567,16 @@
         <item>@string/friday_shortest</item>
         <item>@string/saturday_shortest</item>
     </string-array>
+    <string-array name="card_style_tiles_mobile_3">
+        <item>wifi</item>
+        <item>cell</item>
+        <item>bt</item>
+    </string-array>
+    <string-array name="card_style_tiles_mobile_4">
+        <item>wifi</item>
+        <item>cell</item>
+        <item>bt</item>
+        <item>flashlight</item>
+    </string-array>
     <item type="array" name="APKTOOL_DUMMY_33">false</item>
 </resources>

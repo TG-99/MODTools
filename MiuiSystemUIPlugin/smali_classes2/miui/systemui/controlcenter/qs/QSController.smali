@@ -124,7 +124,7 @@
 
     sput-object v0, Lmiui/systemui/controlcenter/qs/QSController;->Companion:Lmiui/systemui/controlcenter/qs/QSController$Companion;
 
-    sget-boolean v0, Lmiui/util/DeviceLevel;->IS_MIUI_LITE_VERSION:Z
+    sget-boolean v0, Lmiui/os/Build;->IS_MIUI_LITE_VERSION:Z
 
     const/4 v1, 0x0
 

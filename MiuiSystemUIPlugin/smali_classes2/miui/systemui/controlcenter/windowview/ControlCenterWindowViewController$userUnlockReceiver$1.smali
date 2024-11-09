@@ -72,10 +72,31 @@
 
 # virtual methods
 .method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
-    .locals 0
+    .locals 3
+
+    invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "my.intent.action.REFRESH_PLUGIN"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
 
     iget-object p1, p0, Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController$userUnlockReceiver$1;->this$0:Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController;
 
+    if-eqz v2, :cond_0
+
+    :try_start_0
+    invoke-static {}, Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController;->refreshControlCenter()V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    :catchall_0
+    goto :goto_0
+
+    :cond_0
     invoke-static {p1}, Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController;->access$getMainHandler$p(Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController;)Landroid/os/Handler;
 
     move-result-object p1
@@ -88,5 +109,6 @@
 
     invoke-virtual {p1, p2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
+    :goto_0
     return-void
 .end method

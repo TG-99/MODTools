@@ -651,130 +651,44 @@
 .end method
 
 .method public available(Z)Z
-    .locals 3
+    .locals 2
 
-    iget-object p1, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->controlCenterController:Lcom/android/systemui/plugins/miui/controlcenter/ControlCenterController;
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->MVCCStyle()Z
 
-    invoke-interface {p1}, Lcom/android/systemui/plugins/miui/controlcenter/ControlCenterController;->isSuperPowerMode()Z
+    move-result v1
 
-    move-result p1
+    if-nez v1, :cond_mvccstyle
+
+    invoke-static {}, Lmiui/systemui/controlcenter/qs/QSController$cardStyleTileSpecs$2;->multipleTiles()Z
+
+    move-result v1
+
+    if-nez v1, :cond_4tiles
 
     const/4 v0, 0x0
 
-    if-nez p1, :cond_2
+    goto :goto_setup
 
-    sget-object p1, Lmiui/systemui/controlcenter/utils/ControlCenterControllerCompat;->INSTANCE:Lmiui/systemui/controlcenter/utils/ControlCenterControllerCompat;
+    :cond_4tiles
+    const/4 v0, 0x0
 
-    iget-object v1, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->controlCenterController:Lcom/android/systemui/plugins/miui/controlcenter/ControlCenterController;
+    goto :goto_setup
 
-    invoke-virtual {p1, v1}, Lmiui/systemui/controlcenter/utils/ControlCenterControllerCompat;->getCurrentUserIdCompat(Lcom/android/systemui/plugins/miui/controlcenter/ControlCenterController;)I
-
-    move-result p1
-
-    if-eqz p1, :cond_0
-
-    goto :goto_0
-
-    :cond_0
-    new-instance p1, Ljava/lang/StringBuilder;
-
-    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v1, "available "
-
-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    iget-object v1, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->miLinkController:Lmiui/systemui/util/MiLinkController;
-
-    invoke-virtual {v1}, Lmiui/systemui/util/MiLinkController;->getMiLinkAvailable()Z
+    :cond_mvccstyle
+    invoke-static {}, Lmiui/systemui/controlcenter/qs/QSController$cardStyleTileSpecs$2;->multipleTiles()Z
 
     move-result v1
 
-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    if-nez v1, :cond_3tiles
 
-    const/16 v1, 0x20
+    const/4 v0, 0x0
 
-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+    goto :goto_setup
 
-    iget-boolean v2, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->availableOfSettings:Z
-
-    invoke-virtual {p1, v2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
-
-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
-
-    iget-boolean v2, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->availableInKeyguard:Z
-
-    invoke-virtual {p1, v2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
-
-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
-
-    iget-boolean v2, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->inKeyguard:Z
-
-    invoke-virtual {p1, v2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
-
-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
-
-    iget-object v1, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->windowViewController:Ld/a;
-
-    invoke-interface {v1}, Ld/a;->get()Ljava/lang/Object;
-
-    move-result-object v1
-
-    check-cast v1, Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController;
-
-    invoke-virtual {v1}, Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController;->getUserUnlocked()Z
-
-    move-result v1
-
-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
-
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    const-string v1, "DeviceCenterEntryController"
-
-    invoke-static {v1, p1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
-
-    iget-object p1, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->miLinkController:Lmiui/systemui/util/MiLinkController;
-
-    invoke-virtual {p1}, Lmiui/systemui/util/MiLinkController;->getMiLinkAvailable()Z
-
-    move-result p1
-
-    if-eqz p1, :cond_2
-
-    iget-boolean p1, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->availableOfSettings:Z
-
-    if-eqz p1, :cond_2
-
-    iget-boolean p1, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->availableInKeyguard:Z
-
-    if-nez p1, :cond_1
-
-    iget-boolean p1, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->inKeyguard:Z
-
-    if-nez p1, :cond_2
-
-    :cond_1
-    iget-object p0, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->windowViewController:Ld/a;
-
-    invoke-interface {p0}, Ld/a;->get()Ljava/lang/Object;
-
-    move-result-object p0
-
-    check-cast p0, Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController;
-
-    invoke-virtual {p0}, Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController;->getUserUnlocked()Z
-
-    move-result p0
-
-    if-eqz p0, :cond_2
-
+    :cond_3tiles
     const/4 v0, 0x1
 
-    :cond_2
-    :goto_0
+    :goto_setup
     return v0
 .end method
 
@@ -942,7 +856,7 @@
 .method public getRightOrLeft()Z
     .locals 0
 
-    iget-boolean p0, p0, Lmiui/systemui/controlcenter/panel/main/devicecenter/entry/DeviceCenterEntryController;->rightOrLeft:Z
+    const/4 p0, 0x1
 
     return p0
 .end method

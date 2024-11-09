@@ -74,7 +74,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/ImageView;
+    check-cast p1, Landroid/widget/ImageView;
 
     new-instance v0, Lh/a/e/a/d/k/d;
 
@@ -90,7 +90,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/ImageView;
+    check-cast p1, Landroid/widget/ImageView;
 
     new-instance v0, Lh/a/e/a/d/k/a;
 
@@ -106,7 +106,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/ImageView;
+    check-cast p1, Landroid/widget/ImageView;
 
     new-instance v0, Lh/a/e/a/d/k/e;
 
@@ -183,7 +183,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/ImageView;
+    check-cast p1, Landroid/widget/ImageView;
 
     invoke-virtual {p1}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;
 
@@ -324,7 +324,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/ImageView;
+    check-cast p1, Landroid/widget/ImageView;
 
     invoke-virtual {p1}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;
 
@@ -393,7 +393,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     invoke-virtual {v0, p1}, Landroid/widget/ImageView;->setImageResource(I)V
 
@@ -405,7 +405,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     invoke-virtual {v0}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;
 
@@ -496,7 +496,7 @@
 
     move-object v7, p0
 
-    check-cast v7, Lmiui/systemui/widget/ImageView;
+    check-cast v7, Landroid/widget/ImageView;
 
     const-string p0, "itemView.cover"
 
@@ -582,7 +582,7 @@
 
     move-object v11, v1
 
-    check-cast v11, Lmiui/systemui/widget/ImageView;
+    check-cast v11, Landroid/widget/ImageView;
 
     invoke-virtual {v11}, Landroid/widget/ImageView;->getResources()Landroid/content/res/Resources;
 
@@ -644,7 +644,7 @@
 
     move-result-object v1
 
-    check-cast v1, Lmiui/systemui/widget/ImageView;
+    check-cast v1, Landroid/widget/ImageView;
 
     invoke-virtual {v1}, Landroid/widget/ImageView;->getResources()Landroid/content/res/Resources;
 
@@ -698,7 +698,7 @@
 
     move-object v11, v1
 
-    check-cast v11, Lmiui/systemui/widget/TextView;
+    check-cast v11, Landroid/widget/TextView;
 
     invoke-virtual {v11}, Landroid/widget/TextView;->getResources()Landroid/content/res/Resources;
 
@@ -748,7 +748,7 @@
 
     move-object v11, v1
 
-    check-cast v11, Lmiui/systemui/widget/TextView;
+    check-cast v11, Landroid/widget/TextView;
 
     invoke-virtual {v11}, Landroid/widget/TextView;->getResources()Landroid/content/res/Resources;
 
@@ -796,7 +796,7 @@
 
     move-object v11, v1
 
-    check-cast v11, Lmiui/systemui/widget/TextView;
+    check-cast v11, Landroid/widget/TextView;
 
     invoke-virtual {v11}, Landroid/widget/TextView;->getResources()Landroid/content/res/Resources;
 
@@ -848,7 +848,7 @@
 
     move-object v4, v2
 
-    check-cast v4, Lmiui/systemui/widget/ImageView;
+    check-cast v4, Landroid/widget/ImageView;
 
     const-string v2, "itemView.prev"
 
@@ -876,7 +876,7 @@
 
     move-result-object v4
 
-    check-cast v4, Lmiui/systemui/widget/ImageView;
+    check-cast v4, Landroid/widget/ImageView;
 
     const-string v5, "itemView.play"
 
@@ -896,7 +896,7 @@
 
     move-result-object v4
 
-    check-cast v4, Lmiui/systemui/widget/ImageView;
+    check-cast v4, Landroid/widget/ImageView;
 
     const-string v10, "itemView.next"
 
@@ -928,7 +928,7 @@
 
     move-object v12, v3
 
-    check-cast v12, Lmiui/systemui/widget/ImageView;
+    check-cast v12, Landroid/widget/ImageView;
 
     invoke-static {v12, v2}, Lf/t/d/l;->b(Ljava/lang/Object;Ljava/lang/String;)V
 
@@ -966,7 +966,7 @@
 
     move-object v12, v2
 
-    check-cast v12, Lmiui/systemui/widget/ImageView;
+    check-cast v12, Landroid/widget/ImageView;
 
     invoke-static {v12, v10}, Lf/t/d/l;->b(Ljava/lang/Object;Ljava/lang/String;)V
 
@@ -1006,7 +1006,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     const/4 v1, 0x0
 
@@ -1020,7 +1020,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     const/4 v2, 0x1
 
@@ -1034,7 +1034,7 @@
 
     move-result-object p0
 
-    check-cast p0, Lmiui/systemui/widget/ImageView;
+    check-cast p0, Landroid/widget/ImageView;
 
     invoke-virtual {p0, v1}, Landroid/widget/ImageView;->setEnabled(Z)V
 
@@ -1052,7 +1052,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     const/4 v1, 0x1
 
@@ -1066,7 +1066,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     invoke-virtual {v0, v1}, Landroid/widget/ImageView;->setEnabled(Z)V
 
@@ -1078,7 +1078,7 @@
 
     move-result-object p0
 
-    check-cast p0, Lmiui/systemui/widget/ImageView;
+    check-cast p0, Landroid/widget/ImageView;
 
     invoke-virtual {p0, v1}, Landroid/widget/ImageView;->setEnabled(Z)V
 
@@ -1161,7 +1161,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/TextView;
+    check-cast v0, Landroid/widget/TextView;
 
     sget v1, Lmiui/systemui/controlcenter/R$style;->TextAppearance_MediaPlayer_Title:I
 
@@ -1175,7 +1175,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/TextView;
+    check-cast v0, Landroid/widget/TextView;
 
     sget v1, Lmiui/systemui/controlcenter/R$style;->TextAppearance_MediaPlayer_Artist:I
 
@@ -1189,7 +1189,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/TextView;
+    check-cast v0, Landroid/widget/TextView;
 
     sget v1, Lmiui/systemui/controlcenter/R$style;->TextAppearance_MediaPlayer_EmptyState:I
 
@@ -1212,7 +1212,7 @@
 
     move-result-object p0
 
-    check-cast p0, Lmiui/systemui/widget/TextView;
+    check-cast p0, Landroid/widget/TextView;
 
     sget p1, Lmiui/systemui/controlcenter/R$string;->miplay_detail_header_no_song:I
 
@@ -1274,7 +1274,7 @@
 
     move-result-object p0
 
-    check-cast p0, Lmiui/systemui/widget/ImageView;
+    check-cast p0, Landroid/widget/ImageView;
 
     if-eqz p1, :cond_1
 
@@ -1331,7 +1331,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     invoke-virtual {p1}, Lmiui/systemui/controlcenter/media/MediaPlayerIconsInfo;->getDeviceRes()I
 
@@ -1365,7 +1365,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     invoke-virtual {p1}, Lmiui/systemui/controlcenter/media/MediaPlayerIconsInfo;->getPrevRes()I
 
@@ -1405,7 +1405,7 @@
 
     move-result-object p0
 
-    check-cast p0, Lmiui/systemui/widget/ImageView;
+    check-cast p0, Landroid/widget/ImageView;
 
     invoke-virtual {p1}, Lmiui/systemui/controlcenter/media/MediaPlayerIconsInfo;->getNextRes()I
 
@@ -1443,7 +1443,7 @@
 
     move-result-object v4
 
-    check-cast v4, Lmiui/systemui/widget/TextView;
+    check-cast v4, Landroid/widget/TextView;
 
     invoke-virtual {v4, v1}, Landroid/widget/TextView;->setVisibility(I)V
 
@@ -1455,7 +1455,7 @@
 
     move-result-object v4
 
-    check-cast v4, Lmiui/systemui/widget/ImageView;
+    check-cast v4, Landroid/widget/ImageView;
 
     invoke-virtual {v4, v3}, Landroid/widget/ImageView;->setVisibility(I)V
 
@@ -1476,7 +1476,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     invoke-virtual {v0, v4}, Landroid/widget/ImageView;->setImageBitmap(Landroid/graphics/Bitmap;)V
 
@@ -1493,7 +1493,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     sget v4, Lmiui/systemui/controlcenter/R$drawable;->media_cover_default:I
 
@@ -1508,7 +1508,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/TextView;
+    check-cast v0, Landroid/widget/TextView;
 
     invoke-virtual {p1}, Lmiui/systemui/controlcenter/media/MediaPlayerMetaData;->getTitle()Ljava/lang/CharSequence;
 
@@ -1556,7 +1556,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/TextView;
+    check-cast v0, Landroid/widget/TextView;
 
     invoke-virtual {v0, v3}, Landroid/widget/TextView;->setVisibility(I)V
 
@@ -1568,7 +1568,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/TextView;
+    check-cast v0, Landroid/widget/TextView;
 
     invoke-virtual {p1}, Lmiui/systemui/controlcenter/media/MediaPlayerMetaData;->getArtist()Ljava/lang/CharSequence;
 
@@ -1610,7 +1610,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     invoke-virtual {v0, v2}, Landroid/widget/ImageView;->setEnabled(Z)V
 
@@ -1622,7 +1622,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     invoke-virtual {v0, v2}, Landroid/widget/ImageView;->setEnabled(Z)V
 
@@ -1634,7 +1634,7 @@
 
     move-result-object v0
 
-    check-cast v0, Lmiui/systemui/widget/ImageView;
+    check-cast v0, Landroid/widget/ImageView;
 
     invoke-virtual {v0, v2}, Landroid/widget/ImageView;->setEnabled(Z)V
 
@@ -1649,7 +1649,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/TextView;
+    check-cast p1, Landroid/widget/TextView;
 
     invoke-virtual {p1}, Landroid/widget/TextView;->getResources()Landroid/content/res/Resources;
 
@@ -1675,7 +1675,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/TextView;
+    check-cast p1, Landroid/widget/TextView;
 
     invoke-virtual {p1, v1}, Landroid/widget/TextView;->setVisibility(I)V
 
@@ -1687,7 +1687,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/ImageView;
+    check-cast p1, Landroid/widget/ImageView;
 
     invoke-virtual {p1, v1}, Landroid/widget/ImageView;->setVisibility(I)V
 
@@ -1699,7 +1699,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/TextView;
+    check-cast p1, Landroid/widget/TextView;
 
     invoke-virtual {p1, v1}, Landroid/widget/TextView;->setVisibility(I)V
 
@@ -1711,7 +1711,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/ImageView;
+    check-cast p1, Landroid/widget/ImageView;
 
     invoke-virtual {p1, v3}, Landroid/widget/ImageView;->setEnabled(Z)V
 
@@ -1727,7 +1727,7 @@
 
     move-result-object p1
 
-    check-cast p1, Lmiui/systemui/widget/ImageView;
+    check-cast p1, Landroid/widget/ImageView;
 
     invoke-virtual {p1, v2}, Landroid/widget/ImageView;->setEnabled(Z)V
 
@@ -1739,7 +1739,7 @@
 
     move-result-object p0
 
-    check-cast p0, Lmiui/systemui/widget/ImageView;
+    check-cast p0, Landroid/widget/ImageView;
 
     invoke-virtual {p0, v3}, Landroid/widget/ImageView;->setEnabled(Z)V
 

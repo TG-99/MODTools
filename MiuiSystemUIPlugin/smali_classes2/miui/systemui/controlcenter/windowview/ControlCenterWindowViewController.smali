@@ -1226,6 +1226,36 @@
     return-void
 .end method
 
+.method static synthetic refreshControlCenter()V
+    .locals 4
+
+    const-string v0, "use_control_panel"
+
+    const/4 v1, 0x0
+
+    invoke-static {v0, v1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;I)I
+
+    move-result v1
+
+    xor-int/lit8 v1, v1, 0x1
+
+    invoke-static {v0, v1}, Landroid/preference/SettingsHelper;->putIntinSettings(Ljava/lang/String;I)V
+
+    const/4 v3, 0x0
+
+    const v2, 0x200
+
+    int-to-long v2, v2
+
+    invoke-static {v2, v3}, Ljava/lang/Thread;->sleep(J)V
+
+    xor-int/lit8 v1, v1, 0x1
+
+    invoke-static {v0, v1}, Landroid/preference/SettingsHelper;->putIntinSettings(Ljava/lang/String;I)V
+
+    return-void
+.end method
+
 .method private final sendStateChangedBroadcast(Z)V
     .locals 2
     .annotation build Landroid/annotation/SuppressLint;
@@ -2159,6 +2189,10 @@
     const-string v0, "android.intent.action.USER_UNLOCKED"
 
     invoke-direct {v4, v0}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
+
+    const-string v0, "my.intent.action.REFRESH_PLUGIN"
+
+    invoke-virtual {v4, v0}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
 
     iget-object v2, p0, Lmiui/systemui/controlcenter/windowview/ControlCenterWindowViewController;->broadcastDispatcher:Lmiui/systemui/broadcast/BroadcastDispatcher;
 

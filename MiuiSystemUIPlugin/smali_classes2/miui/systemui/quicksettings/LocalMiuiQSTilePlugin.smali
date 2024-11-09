@@ -152,6 +152,86 @@
 
     invoke-virtual {v1, v2, v0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
+    new-instance v0, Lmiuiviolet/extratiles/IconShapeTile;
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mSysUIContext:Landroid/content/Context;
+
+    iget-object v2, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mPluginContext:Landroid/content/Context;
+
+    invoke-direct {v0, v1, v2}, Lmiuiviolet/extratiles/IconShapeTile;-><init>(Landroid/content/Context;Landroid/content/Context;)V
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mAllMiuiTilesMap:Ljava/util/HashMap;
+
+    invoke-virtual {v0}, Lmiuiviolet/extratiles/IconShapeTile;->getTileSpec()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2, v0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    new-instance v0, Lmiuiviolet/extratiles/AddExtraTile;
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mSysUIContext:Landroid/content/Context;
+
+    iget-object v2, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mPluginContext:Landroid/content/Context;
+
+    invoke-direct {v0, v1, v2}, Lmiuiviolet/extratiles/AddExtraTile;-><init>(Landroid/content/Context;Landroid/content/Context;)V
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mAllMiuiTilesMap:Ljava/util/HashMap;
+
+    invoke-virtual {v0}, Lmiuiviolet/extratiles/AddExtraTile;->getTileSpec()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2, v0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    new-instance v0, Lmiuiviolet/extratiles/RestartTile;
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mSysUIContext:Landroid/content/Context;
+
+    iget-object v2, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mPluginContext:Landroid/content/Context;
+
+    invoke-direct {v0, v1, v2}, Lmiuiviolet/extratiles/RestartTile;-><init>(Landroid/content/Context;Landroid/content/Context;)V
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mAllMiuiTilesMap:Ljava/util/HashMap;
+
+    invoke-virtual {v0}, Lmiuiviolet/extratiles/RestartTile;->getTileSpec()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2, v0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    new-instance v0, Lmiuiviolet/extratiles/MVCCStyle;
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mSysUIContext:Landroid/content/Context;
+
+    iget-object v2, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mPluginContext:Landroid/content/Context;
+
+    invoke-direct {v0, v1, v2}, Lmiuiviolet/extratiles/MVCCStyle;-><init>(Landroid/content/Context;Landroid/content/Context;)V
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mAllMiuiTilesMap:Ljava/util/HashMap;
+
+    invoke-virtual {v0}, Lmiuiviolet/extratiles/MVCCStyle;->getTileSpec()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2, v0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    new-instance v0, Lmiuiviolet/extratiles/MVClockStyle;
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mSysUIContext:Landroid/content/Context;
+
+    iget-object v2, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mPluginContext:Landroid/content/Context;
+
+    invoke-direct {v0, v1, v2}, Lmiuiviolet/extratiles/MVClockStyle;-><init>(Landroid/content/Context;Landroid/content/Context;)V
+
+    iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mAllMiuiTilesMap:Ljava/util/HashMap;
+
+    invoke-virtual {v0}, Lmiuiviolet/extratiles/MVClockStyle;->getTileSpec()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2, v0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
     new-instance v0, Lmiui/systemui/quicksettings/AiTranslateTile;
 
     iget-object v1, p0, Lmiui/systemui/quicksettings/LocalMiuiQSTilePlugin;->mSysUIContext:Landroid/content/Context;

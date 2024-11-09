@@ -228,9 +228,23 @@
 
     if-eqz p2, :cond_1
 
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->MVCCStyle()Z
+
+    move-result p1
+
+    if-eqz p1, :cond_default
+
+    const/4 p1, 0x4
+
+    goto :goto_setup
+
+    :cond_default
     const/4 p1, 0x2
 
+    goto :goto_setup
+
     :cond_1
+    :goto_setup
     iput p1, p0, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->spanSize:I
 
     return-void
@@ -1109,4 +1123,18 @@
     invoke-direct {p0}, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->updateDraggable()V
 
     return-void
+.end method
+
+.method public static MVCCStyle()Z
+    .locals 2
+
+    const-string v0, "miui_violet_cc_style"
+
+    const/4 v1, 0x0
+
+    invoke-static {v0, v1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;I)I
+
+    move-result v0
+
+    return v0
 .end method

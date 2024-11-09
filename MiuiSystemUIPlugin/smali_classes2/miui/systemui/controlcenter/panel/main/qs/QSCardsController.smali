@@ -868,7 +868,7 @@
 .end method
 
 .method public createViewHolder(Landroid/view/ViewGroup;I)Lmiui/systemui/controlcenter/panel/main/recyclerview/MainPanelItemViewHolder;
-    .locals 6
+    .locals 7
 
     const-string v0, "parent"
 
@@ -887,8 +887,46 @@
 
     move-result-object p2
 
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/QSRecord;->MVCCStyle()Z
+
+    move-result v6
+
+    if-nez v6, :cond_mvccstyle
+
+    invoke-static {}, Lmiui/systemui/controlcenter/qs/QSController$cardStyleTileSpecs$2;->multipleTiles()Z
+
+    move-result v6
+
+    if-nez v6, :cond_4tiles
+
     sget v0, Lmiui/systemui/controlcenter/R$layout;->qs_card_item_view:I
 
+    goto :goto_setup
+
+    :cond_4tiles
+    sget v0, Lmiui/systemui/controlcenter/R$layout;->qs_card_item_view:I
+
+    goto :goto_setup
+
+    :cond_mvccstyle
+    invoke-static {}, Lmiui/systemui/controlcenter/qs/QSController$cardStyleTileSpecs$2;->multipleTiles()Z
+
+    move-result v6
+
+    if-nez v6, :cond_3tiles
+
+    sget v0, Lmiui/systemui/controlcenter/R$layout;->qs_card_item_view:I
+
+    goto :goto_setup
+
+    :cond_3tiles
+    const-string v0, "qs_card_item_view_3tiles"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getLayoutIdentifier(Ljava/lang/String;)I
+
+    move-result v0
+
+    :goto_setup
     const/4 v1, 0x0
 
     invoke-virtual {p2, v0, p1, v1}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;Z)Landroid/view/View;

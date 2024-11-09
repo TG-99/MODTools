@@ -743,4 +743,10 @@ Long exposure to loud sounds can cause hearing problems."</string>
     <string name="silent">Silent</string>
     <string name="slider_view_content_left_description">Slide up to reboot to Fastboot mode or slide down to reboot to Recovery mode</string>
     <string name="slider_view_content_right_description">Slide up to toggle Airplane mode or slide down to toggle Silent mode</string>
+    <string name="MiuiViolet">BlackTape</string>
+    <string name="refresh_ui_mv">Restart UI</string>
+    <string name="clock_mv">MIUI Clock</string>
+    <string name="cc_mv">New CC Style</string>
+    <string name="icon_shape">Icon shape</string>
+    <string name="add_extra_tile">Add Extra Tile</string>
 </resources>

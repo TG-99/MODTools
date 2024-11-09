@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<miuiviolet.widget.percentage.BrightnessPercentageWidget android:layout_width="fill_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:systemui="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="0.0dip">
+        <mLinearLayout android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7.0dip" VisiblyKey="brightness">
+            <FrameLayout android:gravity="center_horizontal" android:layout_width="fill_parent" android:layout_height="20.0dip">
+                <miuiviolet.widget.OnClickAppLinkerButton android:id="@+id/brightness" android:tag="com.android.settings.display.BrightnessFragment" android:background="@android:color/transparent" android:layout_width="fill_parent" android:layout_height="fill_parent" android:contentDescription="com.android.settings" />
+                <RelativeLayout android:gravity="center_horizontal" android:layout_width="fill_parent" android:layout_height="fill_parent" android:paddingHorizontal="10.0dip">
+                    <miuiviolet.MyFontEvo android:textSize="12.0sp" android:textColor="@android:color/white" android:ellipsize="end" android:gravity="center" android:id="@+id/brightness_level" android:background="@drawable/qs_customize_button_background" android:layout_width="40.0dip" android:layout_height="wrap_content" android:singleLine="true" android:paddingHorizontal="5.0dip" android:paddingVertical="1.5dip" />
+                </RelativeLayout>
+            </FrameLayout>
+        </mLinearLayout>
+    </LinearLayout>
+</miuiviolet.widget.percentage.BrightnessPercentageWidget>

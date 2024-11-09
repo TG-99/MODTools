@@ -171,8 +171,20 @@
 
     iput-object p6, p0, Lmiui/systemui/controlcenter/panel/main/qs/EditButtonController;->controlCenterController:Ld/a;
 
-    const/16 p1, 0xc8
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/EditButtonController;->MVClockStyle()Z
 
+    move-result p1
+
+    if-eqz p1, :cond_default
+
+    const/16 p1, 0x12
+
+    goto :goto_setup
+
+    :cond_default
+    const/16 p1, 0x12
+
+    :goto_setup
     iput p1, p0, Lmiui/systemui/controlcenter/panel/main/qs/EditButtonController;->priority:I
 
     const/4 p1, 0x1
@@ -244,7 +256,7 @@
     goto :goto_0
 
     :cond_0
-    const/4 p0, 0x0
+    const/4 p0, 0x1
 
     :goto_0
     return p0
@@ -341,8 +353,28 @@
 
     move-result-object p0
 
-    sget v0, Lmiui/systemui/controlcenter/R$layout;->qs_customize_button:I
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/qs/EditButtonController;->MVClockStyle()Z
 
+    move-result v0
+
+    if-eqz v0, :cond_default
+
+    const-string v0, "qs_customize_button_mv_large"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getLayoutIdentifier(Ljava/lang/String;)I
+
+    move-result v0
+
+    goto :goto_setup
+
+    :cond_default
+    const-string v0, "qs_customize_button_mv_small"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getLayoutIdentifier(Ljava/lang/String;)I
+
+    move-result v0
+
+    :goto_setup
     const/4 v1, 0x0
 
     invoke-virtual {p0, v0, p1, v1}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;Z)Landroid/view/View;
@@ -395,7 +427,7 @@
 .method public getRightOrLeft()Z
     .locals 0
 
-    iget-boolean p0, p0, Lmiui/systemui/controlcenter/panel/main/qs/EditButtonController;->rightOrLeft:Z
+    const/4 p0, 0x0
 
     return p0
 .end method
@@ -564,4 +596,18 @@
     invoke-static {p0, p1, p2, p3, p4}, Lmiui/systemui/controlcenter/panel/main/MainPanelContent$DefaultImpls;->updateMode(Lmiui/systemui/controlcenter/panel/main/MainPanelContent;Lmiui/systemui/controlcenter/panel/main/recyclerview/MainPanelItemViewHolder;Lmiui/systemui/controlcenter/panel/main/recyclerview/MainPanelListItem;Lmiui/systemui/controlcenter/panel/main/MainPanelModeController$MainPanelMode;Z)V
 
     return-void
+.end method
+
+.method public static MVClockStyle()Z
+    .locals 2
+
+    const-string v0, "miui_violet_clock_style"
+
+    const/4 v1, 0x0
+
+    invoke-static {v0, v1}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;I)I
+
+    move-result v0
+
+    return v0
 .end method

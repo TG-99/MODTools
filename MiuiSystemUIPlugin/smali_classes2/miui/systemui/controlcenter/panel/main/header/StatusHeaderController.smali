@@ -245,16 +245,6 @@
 
     move-result-object v3
 
-    check-cast v3, Landroidx/constraintlayout/widget/ConstraintLayout;
-
-    sget v5, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
-
-    invoke-virtual {v3, v5}, Landroid/view/ViewGroup;->findViewById(I)Landroid/view/View;
-
-    move-result-object v3
-
-    check-cast v3, Lmiui/systemui/controlcenter/widget/FocusedTextView;
-
     if-eqz v0, :cond_4
 
     sget-object v0, Lmiui/systemui/util/CommonUtils;->INSTANCE:Lmiui/systemui/util/CommonUtils;
@@ -867,19 +857,19 @@
 
     invoke-virtual {v0, v1, v2}, Landroidx/constraintlayout/widget/ConstraintSet;->constrainHeight(II)V
 
-    sget v1, Lmiui/systemui/controlcenter/R$id;->header_date:I
+    sget v1, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
 
     invoke-virtual {v0, v1, v2}, Landroidx/constraintlayout/widget/ConstraintSet;->constrainWidth(II)V
 
-    sget v1, Lmiui/systemui/controlcenter/R$id;->header_date:I
+    sget v1, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
 
     invoke-virtual {v0, v1, v2}, Landroidx/constraintlayout/widget/ConstraintSet;->constrainHeight(II)V
 
-    sget v1, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
+    sget v1, Lmiui/systemui/controlcenter/R$id;->header_date:I
 
     invoke-virtual {v0, v1, v2}, Landroidx/constraintlayout/widget/ConstraintSet;->constrainWidth(II)V
 
-    sget v1, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
+    sget v1, Lmiui/systemui/controlcenter/R$id;->header_date:I
 
     invoke-virtual {v0, v1, v2}, Landroidx/constraintlayout/widget/ConstraintSet;->constrainHeight(II)V
 
@@ -929,13 +919,13 @@
 
     invoke-virtual {v0, v1, v5, v10, v5}, Landroidx/constraintlayout/widget/ConstraintSet;->connect(IIII)V
 
-    sget v1, Lmiui/systemui/controlcenter/R$id;->header_date:I
+    sget v1, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
 
     sget v6, Lmiui/systemui/controlcenter/R$id;->header_status_bar_icons:I
 
     invoke-virtual {v0, v1, v4, v6, v4}, Landroidx/constraintlayout/widget/ConstraintSet;->connect(IIII)V
 
-    sget v1, Lmiui/systemui/controlcenter/R$id;->header_date:I
+    sget v1, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
 
     sget v4, Lmiui/systemui/controlcenter/R$id;->header_status_bar_icons:I
 
@@ -951,7 +941,7 @@
 
     new-array v8, v3, [I
 
-    sget v1, Lmiui/systemui/controlcenter/R$id;->header_date:I
+    sget v1, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
 
     aput v1, v8, v10
 
@@ -991,7 +981,7 @@
 
     move-result v7
 
-    sget v2, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
+    sget v2, Lmiui/systemui/controlcenter/R$id;->header_date:I
 
     const/4 v3, 0x4
 
@@ -1005,7 +995,7 @@
 
     invoke-virtual/range {v1 .. v6}, Landroidx/constraintlayout/widget/ConstraintSet;->connect(IIIII)V
 
-    sget v1, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
+    sget v1, Lmiui/systemui/controlcenter/R$id;->header_date:I
 
     invoke-virtual {v0, v1, v9, v10, v9}, Landroidx/constraintlayout/widget/ConstraintSet;->connect(IIII)V
 
@@ -1046,7 +1036,7 @@
 
     invoke-virtual {v0, v1, v4, v6, v4}, Landroidx/constraintlayout/widget/ConstraintSet;->connect(IIII)V
 
-    sget v1, Lmiui/systemui/controlcenter/R$id;->privacy_container:I
+    sget v1, Lmiui/systemui/controlcenter/R$id;->header_carrier_view:I
 
     sget v4, Lmiui/systemui/controlcenter/R$id;->header_status_bar_icons:I
 
@@ -1449,8 +1439,20 @@
 
     move-result-object v1
 
+    invoke-static {}, Lmiui/systemui/controlcenter/panel/main/header/StatusHeaderController;->ccHideDate()Z
+
+    move-result v2
+
+    if-nez v2, :cond_cchide
+
     sget v2, Lmiui/systemui/controlcenter/R$style;->TextAppearance_Header_Text:I
 
+    goto :goto_setup
+
+    :cond_cchide
+    sget v2, Lmiui/systemui/controlcenter/R$style;->TextAppearance_Header_SubTitle:I
+
+    :goto_setup
     invoke-virtual {v0, v1, v2}, Landroid/widget/TextView;->setTextAppearance(Landroid/content/Context;I)V
 
     :goto_1
@@ -2238,4 +2240,16 @@
 
     :goto_5
     return-void
+.end method
+
+.method public static ccHideDate()Z
+    .locals 1
+
+    const-string v0, "cc_header_hide_date"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getIntofSettings(Ljava/lang/String;)I
+
+    move-result v0
+
+    return v0
 .end method

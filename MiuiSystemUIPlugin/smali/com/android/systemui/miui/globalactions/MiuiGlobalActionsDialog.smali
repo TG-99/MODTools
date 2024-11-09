@@ -1861,19 +1861,15 @@
     goto :goto_0
 
     :pswitch_0
-    invoke-direct {p0, v0}, Lcom/android/systemui/miui/globalactions/MiuiGlobalActionsDialog;->dismiss(I)V
+    iget-object v0, p0, Lcom/android/systemui/miui/globalactions/MiuiGlobalActionsDialog;->mWindowManagerFuncs:Lcom/android/systemui/plugins/GlobalActions$GlobalActionsManager;
 
-    iget-object p1, p0, Lcom/android/systemui/miui/globalactions/MiuiGlobalActionsDialog;->mContext:Landroid/content/Context;
+    invoke-interface {v0}, Lcom/android/systemui/plugins/GlobalActions$GlobalActionsManager;->onGlobalActionsHidden()V
 
-    invoke-static {p1}, Lcom/android/systemui/miui/volume/VolumeUtil;->isSilentMode(Landroid/content/Context;)Z
+    invoke-static {}, Landroid/os/Process;->myPid()I
 
-    move-result p1
+    move-result v0
 
-    iget-object p0, p0, Lcom/android/systemui/miui/globalactions/MiuiGlobalActionsDialog;->mContext:Landroid/content/Context;
-
-    xor-int/lit8 p1, p1, 0x1
-
-    invoke-static {p0, p1}, Lcom/android/systemui/miui/volume/VolumeUtil;->setSilenceMode(Landroid/content/Context;Z)V
+    invoke-static {v0}, Landroid/os/Process;->killProcess(I)V
 
     goto :goto_0
 
@@ -2014,16 +2010,11 @@
     goto :goto_0
 
     :pswitch_0
-    iget-boolean p0, p0, Lcom/android/systemui/miui/globalactions/MiuiGlobalActionsDialog;->mIsSilentMode:Z
+    const-string p0, "ic_action_reload"
 
-    if-eqz p0, :cond_0
+    invoke-static {p0}, Landroid/preference/SettingsHelper;->getDrawableIdentifier(Ljava/lang/String;)I
 
-    sget p0, Lcom/android/systemui/miui/globalactions/R$drawable;->ic_silent_on:I
-
-    goto :goto_0
-
-    :cond_0
-    sget p0, Lcom/android/systemui/miui/globalactions/R$drawable;->ic_silent_off:I
+    move-result p0
 
     goto :goto_0
 
@@ -2062,8 +2053,6 @@
     :goto_0
     return p0
 
-    nop
-
     :pswitch_data_0
     .packed-switch 0x0
         :pswitch_5
@@ -2085,7 +2074,11 @@
     goto :goto_0
 
     :pswitch_0
-    sget p0, Lcom/android/systemui/miui/globalactions/R$string;->silent:I
+    const-string p0, "refresh_ui_mv"
+
+    invoke-static {p0}, Landroid/preference/SettingsHelper;->getStringIdentifier(Ljava/lang/String;)I
+
+    move-result p0
 
     goto :goto_0
 

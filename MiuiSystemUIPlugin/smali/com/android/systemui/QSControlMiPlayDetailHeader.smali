@@ -3005,7 +3005,11 @@
 
     iput-object v0, p0, Lcom/android/systemui/QSControlMiPlayDetailHeader;->subtitle:Landroid/widget/TextView;
 
-    sget v0, Lcom/android/systemui/miplay/R$id;->prev:I
+    const-string v0, "prev_mv"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getIdIdentifier(Ljava/lang/String;)I
+
+    move-result v0
 
     invoke-virtual {p0, v0}, Landroid/widget/LinearLayout;->requireViewById(I)Landroid/view/View;
 
@@ -3019,7 +3023,11 @@
 
     iput-object v0, p0, Lcom/android/systemui/QSControlMiPlayDetailHeader;->prev:Landroid/widget/ImageView;
 
-    sget v0, Lcom/android/systemui/miplay/R$id;->play:I
+    const-string v0, "play_mv"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getIdIdentifier(Ljava/lang/String;)I
+
+    move-result v0
 
     invoke-virtual {p0, v0}, Landroid/widget/LinearLayout;->requireViewById(I)Landroid/view/View;
 
@@ -3033,7 +3041,11 @@
 
     iput-object v0, p0, Lcom/android/systemui/QSControlMiPlayDetailHeader;->play:Landroid/widget/ImageView;
 
-    sget v0, Lcom/android/systemui/miplay/R$id;->next:I
+    const-string v0, "next_mv"
+
+    invoke-static {v0}, Landroid/preference/SettingsHelper;->getIdIdentifier(Ljava/lang/String;)I
+
+    move-result v0
 
     invoke-virtual {p0, v0}, Landroid/widget/LinearLayout;->requireViewById(I)Landroid/view/View;
 
