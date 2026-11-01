@@ -7,6 +7,25 @@ CURRENT_ZIP=""
 CURRENT_ROM_DIR=""
 GROUP_NAME="qti_dynamic_partitions"
 SKIP_IMGS='^(boot|init_boot|vendor_boot|dtbo|recovery|super|vbmeta|vbmeta_system|vbmeta_vendor)$'
+OOS_IMGS=(
+    abl.img aop.img aop_config.img bluetooth.img boot.img cpucp.img cpucp_dtb.img
+    dcp.img devcfg.img dsp.img dtbo.img engineering_cdt.img featenabler.img
+    hyp.img hyp_ac_config.img imagefv.img init_boot.img keymaster.img modem.img
+    multiimgoem.img multiimgqti.img oplus_sec.img pdp.img pdp_cdb.img pvmfw.img
+    qtvm_dtbo.img qupfw.img recovery.img secretkeeper.img shrm.img soccp.img
+    soccp_dcd.img soccp_debug.img splash.img spuservice.img tme_config.img
+    tme_fw.img tme_seq_patch.img tz.img tz_ac_config.img tz_qti_config.img
+    uefi.img uefisecapp.img vbmeta.img vbmeta_system.img vbmeta_vendor.img
+    vendor_boot.img vm-bootsys.img xbl.img xbl_ac_config.img xbl_config.img
+    xbl_ramdump.img
+)
+SUPER_IMGS=(
+    my_bigball_a.img my_carrier_a.img my_company_a.img my_engineering_a.img
+    my_heytap_a.img my_manifest_a.img my_preload_a.img my_product_a.img
+    my_region_a.img my_stock_a.img odm_a.img product_a.img system_a.img
+    system_dlkm_a.img system_dlkm_oki_a.img system_ext_a.img vendor_a.img
+    vendor_dlkm_a.img
+)
 # =================================================
 
 # ================= Generic helpers =================
@@ -298,9 +317,9 @@ parse_size() {
     fi
 }
 
-# build_super <image_dir> <output_super.img> : assemble *.img files into a sparse super.img (shared by pack flows)
+# build_super <image_dir> <output_super.img> [size_spec] [auto_delete_src] : assemble *.img files into a sparse super.img
 build_super() {
-    local src="$1" out="$2" f n b sz total=0 super_size gmax gb
+    local src="$1" out="$2" size_in="${3:-}" auto_del="${4:-}" f n b sz total=0 super_size gmax gb
     local -a imgs=() bases=() paths=() sizes=() pa=() pb=() py=()
     shopt -s nullglob; imgs=("$src"/*.img); shopt -u nullglob
     (( ${#imgs[@]} )) || { fail "No .img files found in '$src'."; return 0; }
@@ -320,8 +339,12 @@ build_super() {
     echo "------------------------------------------------------------"
     echo "  Combined Partitions Size: $total bytes"
     echo "------------------------------------------------------------"
-    ask "Enter Target Super Size in bytes (e.g. 16886267904 or 16G, or 'c' to cancel): "
-    if is_c "$ANS" || [ -z "$ANS" ]; then echo "[!] Cancelled."; pause; return 0; fi
+    if [ -n "$size_in" ]; then
+        ANS="$size_in"
+    else
+        ask "Enter Target Super Size in bytes (e.g. 16886267904 or 16G, or 'c' to cancel): "
+        if is_c "$ANS" || [ -z "$ANS" ]; then echo "[!] Cancelled."; pause; return 0; fi
+    fi
     super_size="$(parse_size "$ANS")" || { fail "Error: Invalid Super Size '$ANS'."; return 0; }
 
     gmax=$((super_size - 4194304)); (( gmax > 0 )) || gmax="$super_size"
@@ -351,12 +374,13 @@ build_super() {
 
     if [ -s "$out" ]; then
         echo "[✓] super.img generated successfully at: $out"
-        read -rp "Do you want to delete the source images folder '$src'? [y/N]: " ANS
+        if [ -n "$auto_del" ]; then ANS="$auto_del"; else read -rp "Do you want to delete the source images folder '$src'? [y/N]: " ANS; fi
         if is_yes "$ANS"; then rm -rf "$src"; echo "[✓] Deleted '$src'."; else echo "[*] Kept '$src'."; fi
     else
         echo "[!] Error: Failed to generate '$out'. Keeping '$src'."
+        [ -n "$size_in" ] && return 1
     fi
-    pause
+    [ -n "$size_in" ] || pause
 }
 
 pack_super_img() {
@@ -773,7 +797,7 @@ unpack_super_img() {
     pause
 }
 
-# ================= Super Flasher Patch =================
+# ================= Super Flasher Build =================
 clone_super_flasher_template() {
     banner "Clone Super Flasher Template"
     ensure_pkg git
@@ -856,28 +880,9 @@ move_to_super_flasher_template() {
     find_tpl "" "" OOS_FILES_HERE SuperUnpacked || return 0
 
     mkdir -p "$TPL_DIR/OOS_FILES_HERE" "$TPL_DIR/SuperUnpacked"
-    local -a oos_imgs=(
-        abl.img aop.img aop_config.img bluetooth.img boot.img cpucp.img cpucp_dtb.img
-        dcp.img devcfg.img dsp.img dtbo.img engineering_cdt.img featenabler.img
-        hyp.img hyp_ac_config.img imagefv.img init_boot.img keymaster.img modem.img
-        multiimgoem.img multiimgqti.img oplus_sec.img pdp.img pdp_cdb.img pvmfw.img
-        qtvm_dtbo.img qupfw.img recovery.img secretkeeper.img shrm.img soccp.img
-        soccp_dcd.img soccp_debug.img splash.img spuservice.img tme_config.img
-        tme_fw.img tme_seq_patch.img tz.img tz_ac_config.img tz_qti_config.img
-        uefi.img uefisecapp.img vbmeta.img vbmeta_system.img vbmeta_vendor.img
-        vendor_boot.img vm-bootsys.img xbl.img xbl_ac_config.img xbl_config.img
-        xbl_ramdump.img
-    )
-    local -a super_imgs=(
-        my_bigball_a.img my_carrier_a.img my_company_a.img my_engineering_a.img
-        my_heytap_a.img my_manifest_a.img my_preload_a.img my_product_a.img
-        my_region_a.img my_stock_a.img odm_a.img product_a.img system_a.img
-        system_dlkm_a.img system_dlkm_oki_a.img system_ext_a.img vendor_a.img
-        vendor_dlkm_a.img
-    )
     local payload="$CURRENT_ROM_DIR/Payload"
-    move_imgs "$payload" "$TPL_DIR/OOS_FILES_HERE" "firmware/boot" "${oos_imgs[@]}"
-    move_imgs "$payload" "$TPL_DIR/SuperUnpacked" "super partition" "${super_imgs[@]}"
+    move_imgs "$payload" "$TPL_DIR/OOS_FILES_HERE" "firmware/boot" "${OOS_IMGS[@]}"
+    move_imgs "$payload" "$TPL_DIR/SuperUnpacked" "super partition" "${SUPER_IMGS[@]}"
     pause
 }
 
@@ -935,7 +940,63 @@ zip_super_flasher_template() {
     pause
 }
 
-# ================= Menus =================
+# gofile_upload_file <file_path> : uploads file to GoFile and sets GOFILE_LINK
+gofile_upload_file() {
+    local target="$1" srv_json server="upload" resp
+    GOFILE_LINK=""
+    echo "[*] Querying GoFile server..."
+    srv_json="$(curl -s https://api.gofile.io/servers || true)"
+    if [ -n "$srv_json" ]; then
+        server="$(python3 -c 'import sys,json; d=json.loads(sys.stdin.read()).get("data",{}); s=d.get("servers") or d.get("serversAllZone") or []; print(s[0]["name"] if s else "upload")' <<< "$srv_json" 2>/dev/null || echo "upload")"
+    fi
+
+    echo "[+] Uploading '$(basename "$target")' via ${server}.gofile.io..."
+    resp="$(curl --progress-bar -F "file=@$target" "https://${server}.gofile.io/contents/uploadfile" || true)"
+    [ -z "$resp" ] && resp="$(curl --progress-bar -F "file=@$target" "https://upload.gofile.io/uploadfile" || true)"
+
+    GOFILE_LINK="$(python3 -c 'import sys,json; d=json.loads(sys.stdin.read()); print(d.get("data",{}).get("downloadPage","") if d.get("status")=="ok" else "")' <<< "$resp" 2>/dev/null || true)"
+    if [ -n "$GOFILE_LINK" ]; then
+        echo "------------------------------------------------------------"
+        echo "[✓] Upload successful!"
+        echo "    Download Link: $GOFILE_LINK"
+        echo "------------------------------------------------------------"
+        return 0
+    else
+        echo "[!] Upload failed. Server response: ${resp:-empty}"
+        return 1
+    fi
+}
+
+upload_to_gofile() {
+    banner "Upload Repacked ROM to GoFile"
+    ensure_pkg curl
+    local -a files=(); local f
+    shopt -s nullglob nocaseglob
+    files=("$WORK_DIR"/*.zip "$WORK_DIR"/Output/*.img "$WORK_DIR"/*/*.img)
+    shopt -u nullglob nocaseglob
+
+    local target="" count=${#files[@]}
+    if (( count )); then
+        local -a names=(); for f in "${files[@]}"; do names+=("${f#"$WORK_DIR/"}"); done
+        echo "Available files in '$WORK_DIR':"; list_items "${names[@]}"
+        echo "  [ m] Enter file path manually"; echo ""
+        read -rp "Select file to upload [1-$count, 'm', or 'c' to cancel]: " ANS
+        if is_c "$ANS"; then return 0
+        elif [[ "$ANS" =~ ^[Mm]$ ]]; then ask_file "Enter path to file: " || { pause; return 0; }; target="$ANS"
+        elif in_range "$ANS" "$count"; then target="${files[ANS-1]}"
+        else fail "Invalid selection."; return 0
+        fi
+    else
+        echo "[!] No .zip or .img files found in '$WORK_DIR'."
+        ask_file "Enter path to file to upload (or press Enter to cancel): " || { pause; return 0; }
+        target="$ANS"
+    fi
+
+    gofile_upload_file "$target" || true
+    pause
+}
+
+# =================Menus =================
 # menu_loop <title> <back-label> <fn1> <label1> [<fn2> <label2> ...]
 menu_loop() {
     local title="$1" back="$2"; shift 2
@@ -956,12 +1017,13 @@ menu_loop() {
 }
 
 super_flasher_patch_menu() {
-    menu_loop "Super Flasher Patch" "Back to Main Menu" \
+    menu_loop "Super Flasher Build" "Back to Main Menu" \
         clone_super_flasher_template "Clone Super Flasher Template from GitHub" \
         move_to_super_flasher_template "Move Payload Images to Super Flasher Template" \
-        repack_super_flasher_super "Repack Images into super.img" \
         get_custom_odm_img "Get Custom odm.img" \
-        zip_super_flasher_template "Zip Super Flasher Template"
+        repack_super_flasher_super "Repack Images into super.img" \
+        zip_super_flasher_template "Zip Super Flasher Template" \
+        upload_to_gofile "Upload Repacked ROM to GoFile"
 }
 
 standalone_super_menu() {
@@ -971,12 +1033,15 @@ standalone_super_menu() {
         view_super_properties "View super.img Properties & Metadata"
 }
 
-menu_loop "OnePlus / ColorOS Super Pack Tool" "Exit" \
-    install_dependencies "Install Required Tools & Dependencies" \
-    download_ota "Download OTA ROM (.zip)" \
-    unpack_rom_zip "Unpack ROM ZIP (Extract Rom Files)" \
-    unpack_payload "Unpack payload.bin (Manual or All images)" \
-    super_flasher_patch_menu "Super Flasher Patch" \
-    standalone_super_menu "Standalone super.img Options" \
-    select_workspace "Select / Change Workspace Directory"
-echo "Exiting."
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    menu_loop "OnePlus / ColorOS Super Pack Tool" "Exit" \
+        install_dependencies "Install Required Tools & Dependencies" \
+        download_ota "Download OTA ROM (.zip)" \
+        unpack_rom_zip "Unpack ROM ZIP (Extract Rom Files)" \
+        unpack_payload "Unpack payload.bin (Manual or All images)" \
+        super_flasher_patch_menu "Super Flasher Build" \
+        standalone_super_menu "Standalone super.img Options" \
+        upload_to_gofile "Upload Repacked ROM to GoFile" \
+        select_workspace "Select / Change Workspace Directory"
+    echo "Exiting."
+fi

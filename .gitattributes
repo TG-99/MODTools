@@ -1,5 +1,6 @@
 # Ensure shell scripts always use LF in Git and on checkout
 *.sh text eol=lf
+*.* text eol=lf
 
 # (Optional) Auto-normalize all text files
 * text=auto
