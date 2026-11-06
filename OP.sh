@@ -91,7 +91,16 @@ collect_dirs() {
     DIRS=(); local d m
     shopt -s nullglob
     for d in "$WORK_DIR"/*/; do
-        for m in "$@"; do [ -e "${d}${m}" ] && { DIRS+=("${d%/}"); break; }; done
+        if (( $# == 0 )); then
+            DIRS+=("${d%/}")
+            continue
+        fi
+        for m in "$@"; do
+            if [ -e "${d}${m}" ]; then
+                DIRS+=("${d%/}")
+                break
+            fi
+        done
     done
     shopt -u nullglob
 }
@@ -106,12 +115,23 @@ resolve_rom_dir() {   # <required_subdir>
     CURRENT_ROM_DIR="${DIRS[PICK-1]}"
 }
 
-# find_tpl <required_subpath> <not-found-message|""> <markers...> : sets TPL_DIR
+# find_tpl <not-found-message|""> <markers...> : sets TPL_DIR
 # Uses the default template folder if valid, else auto-detects/prompts. A non-empty message makes "none found" an error.
 find_tpl() {
-    local need="$1" nf_msg="$2"; shift 2
+    local nf_msg="$1"; shift
     TPL_DIR="$WORK_DIR/Super Flasher Template"
-    [ -d "$TPL_DIR/$need" ] && return 0
+    if [ -d "$TPL_DIR" ]; then
+        local has_marker=true
+        if (( $# > 0 )); then
+            has_marker=false
+            local m
+            for m in "$@"; do
+                [ -e "$TPL_DIR/$m" ] && { has_marker=true; break; }
+            done
+        fi
+        [ "$has_marker" = true ] && return 0
+    fi
+
     collect_dirs "$@"
     case ${#DIRS[@]} in
         0) [ -z "$nf_msg" ] && return 0; fail "$nf_msg"; return 1 ;;
@@ -388,11 +408,14 @@ pack_super_img() {
     local -a dirs=(); local d s
     shopt -s nullglob
     for d in "$WORK_DIR"/*/; do
-        for s in Payload SuperUnpacked Super_Unpacked; do [ -d "${d}${s}" ] && dirs+=("${d}${s}"); done
+        for s in Super Payload; do
+            [ -d "${d}${s}" ] && dirs+=("${d}${s}")
+        done
     done
-    [ -d "$WORK_DIR/Super_Unpacked" ] && dirs+=("$WORK_DIR/Super_Unpacked")
+    [ -d "$WORK_DIR/Super" ] && dirs+=("$WORK_DIR/Super")
+    [ -d "$WORK_DIR/Payload" ] && dirs+=("$WORK_DIR/Payload")
     shopt -u nullglob
-    (( ${#dirs[@]} )) || { fail "No 'Payload' or 'SuperUnpacked' folder found in $WORK_DIR."; return 0; }
+    (( ${#dirs[@]} )) || { fail "No 'Super' or 'Payload' folder found in $WORK_DIR."; return 0; }
 
     echo "Available image folders in '$WORK_DIR':"
     local -a labels=(); for d in "${dirs[@]}"; do labels+=("${d#"$WORK_DIR/"}"); done
@@ -401,7 +424,7 @@ pack_super_img() {
     local src="${dirs[PICK-1]}"
     CURRENT_ROM_DIR="$(dirname "$src")"
     local info pg
-    info="$(find "$CURRENT_ROM_DIR/RawFiles" -name "dynamic_partitions_info.txt" -type f 2>/dev/null | head -n1 || true)"
+    info="$(find "$CURRENT_ROM_DIR" -maxdepth 2 -name "dynamic_partitions_info.txt" -type f 2>/dev/null | head -n1 || true)"
     if [ -n "$info" ]; then
         pg="$(grep -E "^super_.*_group_size=" "$info" | head -n1 | sed -E 's/^super_(.*)_group_size=.*/\1/' | tr -d '\r' || true)"
         [ -z "$pg" ] || GROUP_NAME="$pg"
@@ -413,7 +436,7 @@ pack_super_img() {
 select_super_img() {   # sets SELECTED_SUPER_IMG
     SELECTED_SUPER_IMG=""
     local -a files=()
-    while IFS= read -r -d '' f; do files+=("$f"); done < <(find "$WORK_DIR" -maxdepth 3 -type f -iname "*super*.img" -print0 2>/dev/null || true)
+    while IFS= read -r -d '' f; do files+=("$f"); done < <(find "$WORK_DIR" -maxdepth 6 -type f -iname "*super*.img" -print0 2>/dev/null || true)
 
     if (( ${#files[@]} )); then
         echo "Available super.img files in '$WORK_DIR':"; list_items "${files[@]}"
@@ -443,7 +466,6 @@ SPARSE_HEADER_MAGIC = 0xED26FF3A
 CHUNK_TYPE_RAW = 0xCAC1
 CHUNK_TYPE_FILL = 0xCAC2
 CHUNK_TYPE_DONT_CARE = 0xCAC3
-CHUNK_TYPE_CRC32 = 0xCAC4
 
 LP_METADATA_GEOMETRY_MAGIC = 0x616C4467
 LP_METADATA_HEADER_MAGIC = 0x414C5030
@@ -835,7 +857,15 @@ unpack_super_img() {
     echo ""; echo "Available partitions in $(basename "$SELECTED_SUPER_IMG"):"
     select_parts "unpack" || return 0
 
-    local out_dir; out_dir="$(dirname "$SELECTED_SUPER_IMG")/Super_Unpacked"
+    local rom_dir; rom_dir="$(dirname "$SELECTED_SUPER_IMG")"
+    if [ "$(basename "$rom_dir")" = "RawFiles" ] || [ "$(basename "$rom_dir")" = "Payload" ] || [ "$(basename "$rom_dir")" = "Super" ]; then
+        rom_dir="$(dirname "$rom_dir")"
+    fi
+    local def_out="$rom_dir/Super"
+    ask "Extract destination directory [Press Enter for '$def_out', or 'c' to cancel]: "
+    if is_c "$ANS"; then return 0; fi
+    local out_dir="${ANS:-$def_out}"
+
     mkdir -p "$out_dir"
     lp_super_helper extract "$SELECTED_SUPER_IMG" "$out_dir" "$PART_CSV"
     echo "[✓] Partition images unpacked to: $out_dir"
@@ -893,7 +923,7 @@ clone_super_flasher_template() {
     else echo "[+] Cloning default branch into '$target_dir'..."; fi
     git clone ${branch_args[@]+"${branch_args[@]}"} "$clone_url" "$target_dir"
 
-    mkdir -p "$target_dir/OOS_FILES_HERE" "$target_dir/SuperUnpacked"
+    mkdir -p "$target_dir/OOS_FILES_HERE" "$target_dir/Super"
     echo "[✓] Super Flasher Template cloned to: $target_dir"
     pause
 }
@@ -922,25 +952,30 @@ move_imgs() {
 move_to_super_flasher_template() {
     banner "Move Payload Images to Template"
     resolve_rom_dir "Payload" || { fail "No 'Payload' folder found in $WORK_DIR. Please run Option 4 first."; return 0; }
-    find_tpl "" "" OOS_FILES_HERE SuperUnpacked || return 0
+    find_tpl "" OOS_FILES_HERE Super || return 0
 
-    mkdir -p "$TPL_DIR/OOS_FILES_HERE" "$TPL_DIR/SuperUnpacked"
+    local dest_super="$TPL_DIR/Super"
+    mkdir -p "$TPL_DIR/OOS_FILES_HERE" "$dest_super"
     local payload="$CURRENT_ROM_DIR/Payload"
     move_imgs "$payload" "$TPL_DIR/OOS_FILES_HERE" "firmware/boot" "${OOS_IMGS[@]}"
-    move_imgs "$payload" "$TPL_DIR/SuperUnpacked" "super partition" "${SUPER_IMGS[@]}"
+    move_imgs "$payload" "$dest_super" "super partition" "${SUPER_IMGS[@]}"
     pause
 }
 
 repack_super_flasher_super() {
     banner "Repack Images into super.img"
-    find_tpl "SuperUnpacked" "'SuperUnpacked' folder not found in '$WORK_DIR'. Run Option 2 first." SuperUnpacked || return 0
-    build_super "$TPL_DIR/SuperUnpacked" "$TPL_DIR/super.img"
+    find_tpl "'Super Flasher Template' folder not found in '$WORK_DIR'. Run Option 1 first." Super OOS_FILES_HERE || return 0
+
+    local src="$TPL_DIR/Super"
+    [ -d "$src" ] || { fail "No 'Super' folder found in '$TPL_DIR'."; return 0; }
+
+    build_super "$src" "$TPL_DIR/super.img"
 }
 
 get_custom_odm_img() {
     banner "Get Custom odm.img"
-    find_tpl "" "" OOS_FILES_HERE SuperUnpacked || return 0
-    local dest="$TPL_DIR/SuperUnpacked"
+    find_tpl "" OOS_FILES_HERE Super || return 0
+    local dest="$TPL_DIR/Super"
     mkdir -p "$dest"
 
     collect_dirs ""
@@ -956,10 +991,10 @@ get_custom_odm_img() {
     choose_one "Select ROM folder" "${names[@]}" || return 0
 
     local rom="${roms[PICK-1]}" odm="" c
-    for c in Payload/odm_a.img Payload/odm.img Super_Unpacked/odm_a.img Super_Unpacked/odm.img odm_a.img odm.img; do
+    for c in Super/odm_a.img Super/odm.img Payload/odm_a.img Payload/odm.img odm_a.img odm.img; do
         [ -f "$rom/$c" ] && { odm="$rom/$c"; break; }
     done
-    [ -n "$odm" ] || { fail "WARNING: odm.img / odm_a.img not found in '$rom/Payload'."; return 0; }
+    [ -n "$odm" ] || { fail "WARNING: odm.img / odm_a.img not found in '$rom/Super' or '$rom/Payload'."; return 0; }
 
     echo "[+] Moving '$odm' -> '$dest/odm_a.img'..."
     mv -f "$odm" "$dest/odm_a.img"
@@ -970,7 +1005,7 @@ get_custom_odm_img() {
 zip_super_flasher_template() {
     banner "Zip Super Flasher Template"
     ensure_pkg zip
-    find_tpl "" "Super Flasher Template folder not found in '$WORK_DIR'." OOS_FILES_HERE super.img || return 0
+    find_tpl "Super Flasher Template folder not found in '$WORK_DIR'." OOS_FILES_HERE super.img || return 0
 
     local default_zip="Super_Flasher_Template.zip"
     ask "Enter desired ZIP filename [press Enter for '$default_zip', or 'c' to cancel]: "
@@ -1041,73 +1076,97 @@ upload_to_gofile() {
     pause
 }
 
-# ================= Partition & Boot Image Tools =================
-select_any_img() {
+# ================= Partition Image Tools =================
+# Scoped search in Payload, Super, and *OS_files folders
+select_partition_img() {
     SELECTED_IMG=""
-    local prompt="${1:-Select an .img file}"
+    local prompt="${1:-Select Partition Image (.img)}"
     local -a files=()
     local f
-    while IFS= read -r f; do
-        [ -n "$f" ] || continue
-        files+=("$f")
-    done < <(find "$WORK_DIR" -maxdepth 3 -type f -name "*.img" ! -path "*/.git/*" 2>/dev/null | sort)
 
-    if (( ${#files[@]} )); then
-        echo "Available .img files in '$WORK_DIR':"
+    # Search specifically in Payload, Super, and *OS_files directories
+    while IFS= read -r f; do
+        [ -n "$f" ] && files+=("$f")
+    done < <(find "$WORK_DIR" -maxdepth 5 -type f -iname "*.img" ! -path "*/.git/*" \
+        \( -path "*/[Pp]ayload/*" -o -path "*/[Ss]uper/*" -o -path "*/*[Oo][Ss]*/*" \) 2>/dev/null | sort -u)
+
+    # Fallback to any .img in WORK_DIR if none found in designated folders
+    if (( ${#files[@]} == 0 )); then
+        while IFS= read -r f; do
+            [ -n "$f" ] && files+=("$f")
+        done < <(find "$WORK_DIR" -maxdepth 4 -type f -iname "*.img" ! -path "*/.git/*" 2>/dev/null | sort)
+    fi
+
+    local count=${#files[@]}
+    if (( count )); then
+        echo "Available partition images in Payload, Super & OS_files:"
         local -a display=()
         for f in "${files[@]}"; do
             local sz; sz="$(stat -c%s "$f" 2>/dev/null || echo 0)"
             local readable; readable="$(numfmt --to=iec "$sz" 2>/dev/null || echo "${sz}B")"
-            display+=("$f ($readable)")
+            display+=("${f#"$WORK_DIR/"} ($readable)")
         done
         list_items "${display[@]}"
         echo "  [ m] Enter path manually"; echo ""
-        read -rp "$prompt [1-${#files[@]}, 'm', or 'c' to cancel]: " ANS
+        read -rp "$prompt [1-$count, 'm', or 'c' to cancel]: " ANS
         if is_c "$ANS"; then return 1
         elif [[ "$ANS" =~ ^[Mm]$ ]]; then
             ask_file "Enter path to .img file: " || return 1
             SELECTED_IMG="$ANS"
-        elif in_range "$ANS" "${#files[@]}"; then
+        elif in_range "$ANS" "$count"; then
             SELECTED_IMG="${files[ANS-1]}"
         else
             echo "[!] Invalid selection."; return 1
         fi
     else
-        echo "[!] No .img files found in '$WORK_DIR'."
+        echo "[!] No .img files found in Payload, Super, or OS_files folders."
         ask_file "Enter path to .img file (or press Enter to cancel): " || return 1
         SELECTED_IMG="$ANS"
     fi
     [ -n "$SELECTED_IMG" ] && [ -f "$SELECTED_IMG" ]
 }
 
-select_extracted_dir() {
+select_extracted_partition_dir() {
     SELECTED_DIR=""
-    local prompt="${1:-Select an extracted directory}"
+    local prompt="${1:-Select an extracted partition folder to repack}"
     local -a dirs=()
     local d
-    while IFS= read -r d; do
-        [ -n "$d" ] || continue
-        dirs+=("$d")
-    done < <(find "$WORK_DIR" -maxdepth 3 -type d \( -name "*_extracted" -o -name "*_unpacked" -o -name "SuperUnpacked" \) ! -path "*/.git/*" 2>/dev/null | sort)
 
-    if (( ${#dirs[@]} )); then
-        echo "Available extracted directories in '$WORK_DIR':"
-        list_items "${dirs[@]}"
+    # Search specifically in Partition_image directories
+    while IFS= read -r d; do
+        [ -n "$d" ] && dirs+=("$d")
+    done < <(find "$WORK_DIR" -maxdepth 4 -type d -path "*/Partition_image/*" ! -path "*/.git/*" 2>/dev/null | sort -u)
+
+    # Fallback to any extracted or unpacked directories if Partition_image is empty
+    if (( ${#dirs[@]} == 0 )); then
+        while IFS= read -r d; do
+            [ -n "$d" ] && dirs+=("$d")
+        done < <(find "$WORK_DIR" -maxdepth 4 -type d \( -iname "*extracted*" -o -iname "*unpacked*" \) ! -path "*/.git/*" 2>/dev/null | sort -u)
+    fi
+
+    local count=${#dirs[@]}
+    if (( count )); then
+        echo "Available extracted partition folders:"
+        local -a display=()
+        for d in "${dirs[@]}"; do
+            display+=("${d#"$WORK_DIR/"}")
+        done
+        list_items "${display[@]}"
         echo "  [ m] Enter directory path manually"; echo ""
-        read -rp "$prompt [1-${#dirs[@]}, 'm', or 'c' to cancel]: " ANS
+        read -rp "$prompt [1-$count, 'm', or 'c' to cancel]: " ANS
         if is_c "$ANS"; then return 1
         elif [[ "$ANS" =~ ^[Mm]$ ]]; then
             ask "Enter directory path: " || return 1
             [ -d "$ANS" ] || { echo "[!] Directory not found."; return 1; }
             SELECTED_DIR="$ANS"
-        elif in_range "$ANS" "${#dirs[@]}"; then
+        elif in_range "$ANS" "$count"; then
             SELECTED_DIR="${dirs[ANS-1]}"
         else
             echo "[!] Invalid selection."; return 1
         fi
     else
-        echo "[!] No extracted directories found in '$WORK_DIR'."
-        ask "Enter path to extracted directory (or press Enter to cancel): " || return 1
+        echo "[!] No extracted partition folders found in Partition_image/."
+        ask "Enter path to extracted partition folder (or press Enter to cancel): " || return 1
         [ -n "$ANS" ] && [ -d "$ANS" ] || { echo "[!] Directory not found."; return 1; }
         SELECTED_DIR="$ANS"
     fi
@@ -1116,7 +1175,7 @@ select_extracted_dir() {
 
 unpack_partition_img() {
     banner "Unpack Partition Image (EROFS / EXT4)"
-    select_any_img "Select Partition Image to unpack" || { pause; return 0; }
+    select_partition_img "Select Partition Image to unpack" || { pause; return 0; }
 
     echo "[*] Analyzing '$(basename "$SELECTED_IMG")'..."
     local TYPE="" FS="" SPARSE="" SIZE=""
@@ -1168,7 +1227,18 @@ unpack_partition_img() {
         fi
     fi
 
-    local default_dest; default_dest="$(dirname "$SELECTED_IMG")/$(basename "$SELECTED_IMG" .img)_extracted"
+    # Unpack into <rom_name>/Partition_image/<partition_name>
+    local pname; pname="$(basename "$SELECTED_IMG")"
+    pname="${pname%.[Ii][Mm][Gg]}"
+
+    local parent_dir; parent_dir="$(dirname "$SELECTED_IMG")"
+    local rom_dir; rom_dir="$(dirname "$parent_dir")"
+    local base_dir="$WORK_DIR"
+    if [ "$rom_dir" != "$WORK_DIR" ] && [ -d "$rom_dir" ]; then
+        base_dir="$rom_dir"
+    fi
+
+    local default_dest="$base_dir/Partition_image/$pname"
     ask "Extract destination directory [Press Enter for '$default_dest', or 'c' to cancel]: "
     if is_c "$ANS"; then
         [ "$is_temp_raw" = true ] && rm -f "$raw_target"
@@ -1211,6 +1281,7 @@ unpack_partition_img() {
         cat <<EOF > "$dest_dir/.img_info"
 FS_TYPE=$FS
 ORIG_NAME=$(basename "$SELECTED_IMG")
+ORIG_IMG_PATH=$SELECTED_IMG
 WAS_SPARSE=$SPARSE
 ORIG_SIZE=$SIZE
 EOF
@@ -1224,10 +1295,10 @@ EOF
 
 repack_partition_img() {
     banner "Repack Partition Image (EROFS / EXT4)"
-    select_extracted_dir "Select extracted partition folder to repack" || { pause; return 0; }
+    select_extracted_partition_dir "Select extracted partition folder to repack" || { pause; return 0; }
 
     local info_file="$SELECTED_DIR/.img_info"
-    local FS_TYPE="" ORIG_NAME="" WAS_SPARSE="false" ORIG_SIZE=""
+    local FS_TYPE="" ORIG_NAME="" WAS_SPARSE="false" ORIG_SIZE="" ORIG_IMG_PATH=""
     if [ -f "$info_file" ]; then
         # shellcheck disable=SC1090
         source "$info_file" 2>/dev/null || true
@@ -1244,13 +1315,24 @@ repack_partition_img() {
         else echo "[!] Invalid selection."; pause; return 0
         fi
     else
-        echo "[*] Detected configuration from .img_info: Format = ${FS_TYPE^^}"
+        echo "[*] Configuration loaded: Format = ${FS_TYPE^^}"
     fi
 
-    mkdir -p "$WORK_DIR/Output"
-    local base_name="${ORIG_NAME:-$(basename "$SELECTED_DIR" _extracted).img}"
+    local part_name; part_name="$(basename "$SELECTED_DIR")"
+    local base_name="${ORIG_NAME:-${part_name}.img}"
     [[ "$base_name" =~ \.img$ ]] || base_name="${base_name}.img"
+
     local default_out="$WORK_DIR/Output/$base_name"
+    if [ -n "$ORIG_IMG_PATH" ] && [ -f "$ORIG_IMG_PATH" ]; then
+        echo ""
+        echo "Repack target options:"
+        echo "  [1] Save to Output folder : $default_out"
+        echo "  [2] Update original image : $ORIG_IMG_PATH"
+        read -rp "Choose target [1-2, default: 1]: " T_ANS
+        if [ "$T_ANS" = "2" ]; then
+            default_out="$ORIG_IMG_PATH"
+        fi
+    fi
 
     ask "Enter output image path [Press Enter for '$default_out', or 'c' to cancel]: "
     if is_c "$ANS"; then return 0; fi
@@ -1316,7 +1398,7 @@ repack_partition_img() {
 
 convert_img_sparse_raw() {
     banner "Convert Image Format (Sparse <-> Raw)"
-    select_any_img "Select image file to convert" || { pause; return 0; }
+    select_partition_img "Select image file to convert" || { pause; return 0; }
 
     local TYPE="" FS="" SPARSE="" SIZE=""
     eval "$(lp_super_helper detect "$SELECTED_IMG")"
