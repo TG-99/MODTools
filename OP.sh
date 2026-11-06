@@ -175,7 +175,7 @@ install_dependencies() {
     banner "Installing Required Tools & Binaries"
     echo "[+] Updating apt repositories and installing base packages..."
     sudo apt update
-    sudo apt install -y aria2 unzip zip curl tar git android-sdk-libsparse-utils python3 python3-pip
+    sudo apt install -y aria2 unzip zip curl tar git android-sdk-libsparse-utils python3 python3-pip erofs-utils p7zip-full e2fsprogs
 
     echo "[+] Checking/Installing payload-dumper-go..."
     if command -v payload-dumper-go &>/dev/null; then
@@ -734,6 +734,51 @@ def main():
         return
 
     reader = SuperImageReader(img_path)
+
+    if mode == "detect":
+        hdr8 = reader.read_at(0, 8)
+        if hdr8 == b"ANDROID!":
+            print("TYPE=boot\nFS=boot")
+            print(f"SPARSE={'true' if reader.is_sparse else 'false'}")
+            print(f"SIZE={reader.virtual_size}")
+            return
+
+        for base_off in (LP_PARTITION_RESERVED_BYTES, 0):
+            geom_raw = reader.read_at(base_off, 4)
+            if len(geom_raw) == 4 and struct.unpack("<I", geom_raw)[0] == LP_METADATA_GEOMETRY_MAGIC:
+                print("TYPE=super\nFS=super")
+                print(f"SPARSE={'true' if reader.is_sparse else 'false'}")
+                print(f"SIZE={reader.virtual_size}")
+                return
+
+        blk = reader.read_at(1024, 64)
+        fs = "unknown"
+        if len(blk) >= 4 and blk[:4] == b"\xe2\xe1\xf5\xe0":
+            fs = "erofs"
+        elif len(blk) >= 4 and blk[:4] == b"\x10\x20\xf5\xf2":
+            fs = "f2fs"
+        elif len(blk) >= 58 and blk[56:58] == b"\x53\xef":
+            fs = "ext4"
+
+        print(f"TYPE={'partition' if fs != 'unknown' else 'unknown'}")
+        print(f"FS={fs}")
+        print(f"SPARSE={'true' if reader.is_sparse else 'false'}")
+        print(f"SIZE={reader.virtual_size}")
+        return
+
+    elif mode == "unsparse":
+        out_path = sys.argv[3]
+        buf_size = 4 * 1024 * 1024
+        cur = 0
+        rem = reader.virtual_size
+        with open(out_path, "wb") as out_f:
+            while rem > 0:
+                step = min(rem, buf_size)
+                out_f.write(reader.read_at(cur, step))
+                cur += step
+                rem -= step
+        return
+
     meta = reader.parse_lp_metadata()
 
     if mode == "info":
@@ -996,6 +1041,325 @@ upload_to_gofile() {
     pause
 }
 
+# ================= Partition & Boot Image Tools =================
+select_any_img() {
+    SELECTED_IMG=""
+    local prompt="${1:-Select an .img file}"
+    local -a files=()
+    local f
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        files+=("$f")
+    done < <(find "$WORK_DIR" -maxdepth 3 -type f -name "*.img" ! -path "*/.git/*" 2>/dev/null | sort)
+
+    if (( ${#files[@]} )); then
+        echo "Available .img files in '$WORK_DIR':"
+        local -a display=()
+        for f in "${files[@]}"; do
+            local sz; sz="$(stat -c%s "$f" 2>/dev/null || echo 0)"
+            local readable; readable="$(numfmt --to=iec "$sz" 2>/dev/null || echo "${sz}B")"
+            display+=("$f ($readable)")
+        done
+        list_items "${display[@]}"
+        echo "  [ m] Enter path manually"; echo ""
+        read -rp "$prompt [1-${#files[@]}, 'm', or 'c' to cancel]: " ANS
+        if is_c "$ANS"; then return 1
+        elif [[ "$ANS" =~ ^[Mm]$ ]]; then
+            ask_file "Enter path to .img file: " || return 1
+            SELECTED_IMG="$ANS"
+        elif in_range "$ANS" "${#files[@]}"; then
+            SELECTED_IMG="${files[ANS-1]}"
+        else
+            echo "[!] Invalid selection."; return 1
+        fi
+    else
+        echo "[!] No .img files found in '$WORK_DIR'."
+        ask_file "Enter path to .img file (or press Enter to cancel): " || return 1
+        SELECTED_IMG="$ANS"
+    fi
+    [ -n "$SELECTED_IMG" ] && [ -f "$SELECTED_IMG" ]
+}
+
+select_extracted_dir() {
+    SELECTED_DIR=""
+    local prompt="${1:-Select an extracted directory}"
+    local -a dirs=()
+    local d
+    while IFS= read -r d; do
+        [ -n "$d" ] || continue
+        dirs+=("$d")
+    done < <(find "$WORK_DIR" -maxdepth 3 -type d \( -name "*_extracted" -o -name "*_unpacked" -o -name "SuperUnpacked" \) ! -path "*/.git/*" 2>/dev/null | sort)
+
+    if (( ${#dirs[@]} )); then
+        echo "Available extracted directories in '$WORK_DIR':"
+        list_items "${dirs[@]}"
+        echo "  [ m] Enter directory path manually"; echo ""
+        read -rp "$prompt [1-${#dirs[@]}, 'm', or 'c' to cancel]: " ANS
+        if is_c "$ANS"; then return 1
+        elif [[ "$ANS" =~ ^[Mm]$ ]]; then
+            ask "Enter directory path: " || return 1
+            [ -d "$ANS" ] || { echo "[!] Directory not found."; return 1; }
+            SELECTED_DIR="$ANS"
+        elif in_range "$ANS" "${#dirs[@]}"; then
+            SELECTED_DIR="${dirs[ANS-1]}"
+        else
+            echo "[!] Invalid selection."; return 1
+        fi
+    else
+        echo "[!] No extracted directories found in '$WORK_DIR'."
+        ask "Enter path to extracted directory (or press Enter to cancel): " || return 1
+        [ -n "$ANS" ] && [ -d "$ANS" ] || { echo "[!] Directory not found."; return 1; }
+        SELECTED_DIR="$ANS"
+    fi
+    [ -n "$SELECTED_DIR" ] && [ -d "$SELECTED_DIR" ]
+}
+
+unpack_partition_img() {
+    banner "Unpack Partition Image (EROFS / EXT4)"
+    select_any_img "Select Partition Image to unpack" || { pause; return 0; }
+
+    echo "[*] Analyzing '$(basename "$SELECTED_IMG")'..."
+    local TYPE="" FS="" SPARSE="" SIZE=""
+    eval "$(lp_super_helper detect "$SELECTED_IMG")"
+
+    if [ "$TYPE" = "boot" ]; then
+        fail "Selected file is an Android Boot image (magic: ANDROID!). This tool is for filesystem partitions (EROFS / EXT4)."
+        return 0
+    elif [ "$TYPE" = "super" ]; then
+        fail "Detected Super Dynamic Partition. Please use Standalone super.img Options (Menu Option 6)."
+        return 0
+    fi
+
+    echo "  -> Detected Type   : ${TYPE^^}"
+    echo "  -> Filesystem      : ${FS^^}"
+    echo "  -> Sparse format   : $SPARSE"
+    [ -n "$SIZE" ] && echo "  -> Virtual Size    : $(numfmt --to=iec "$SIZE" 2>/dev/null || echo "$SIZE bytes")"
+
+    local raw_target="$SELECTED_IMG"
+    local is_temp_raw=false
+    if [ "$SPARSE" = "true" ]; then
+        echo "[+] Image is Android Sparse. Unsparsing to temporary raw image..."
+        raw_target="${SELECTED_IMG%.img}_temp_raw.img"
+        if command -v simg2img &>/dev/null; then
+            simg2img "$SELECTED_IMG" "$raw_target"
+        else
+            lp_super_helper unsparse "$SELECTED_IMG" "$raw_target"
+        fi
+        is_temp_raw=true
+        if [ "$FS" = "unknown" ]; then
+            eval "$(lp_super_helper detect "$raw_target")"
+        fi
+    fi
+
+    if [ "$FS" = "unknown" ]; then
+        echo "[!] Filesystem could not be automatically determined."
+        echo "  [1] EROFS (Recommended for OnePlus / ColorOS / Android 13+)"
+        echo "  [2] EXT4"
+        read -rp "Select filesystem type [1-2, or 'c' to cancel]: " ANS
+        if is_c "$ANS"; then
+            [ "$is_temp_raw" = true ] && rm -f "$raw_target"
+            return 0
+        elif [ "$ANS" = "1" ]; then FS="erofs"
+        elif [ "$ANS" = "2" ]; then FS="ext4"
+        else
+            echo "[!] Invalid selection."
+            [ "$is_temp_raw" = true ] && rm -f "$raw_target"
+            pause; return 0
+        fi
+    fi
+
+    local default_dest; default_dest="$(dirname "$SELECTED_IMG")/$(basename "$SELECTED_IMG" .img)_extracted"
+    ask "Extract destination directory [Press Enter for '$default_dest', or 'c' to cancel]: "
+    if is_c "$ANS"; then
+        [ "$is_temp_raw" = true ] && rm -f "$raw_target"
+        return 0
+    fi
+    local dest_dir="${ANS:-$default_dest}"
+    mkdir -p "$dest_dir"
+
+    echo "[+] Extracting $FS filesystem to '$dest_dir'..."
+    local success=false
+    if [ "$FS" = "erofs" ]; then
+        ensure_pkg erofs-utils
+        if fsck.erofs --extract="$dest_dir" "$raw_target"; then
+            success=true
+        else
+            echo "[!] fsck.erofs extraction encountered errors."
+        fi
+    elif [ "$FS" = "ext4" ]; then
+        ensure_pkg p7zip-full
+        if 7z x -y "$raw_target" -o"$dest_dir" &>/dev/null; then
+            success=true
+        else
+            echo "[*] 7z extraction failed, attempting loop mount..."
+            local mnt="/tmp/ext4_mnt_$$"
+            mkdir -p "$mnt"
+            if sudo mount -o loop,ro "$raw_target" "$mnt" 2>/dev/null; then
+                cp -a "$mnt"/* "$dest_dir"/ 2>/dev/null || cp -r "$mnt"/* "$dest_dir"/
+                sudo umount "$mnt"
+                rmdir "$mnt"
+                success=true
+            else
+                echo "[!] Failed to loop mount EXT4 image."
+            fi
+        fi
+    fi
+
+    [ "$is_temp_raw" = true ] && rm -f "$raw_target"
+
+    if [ "$success" = true ]; then
+        cat <<EOF > "$dest_dir/.img_info"
+FS_TYPE=$FS
+ORIG_NAME=$(basename "$SELECTED_IMG")
+WAS_SPARSE=$SPARSE
+ORIG_SIZE=$SIZE
+EOF
+        echo "[✓] Successfully unpacked $(basename "$SELECTED_IMG") ($FS) to:"
+        echo "    $dest_dir"
+    else
+        echo "[!] Unpacking failed or incomplete."
+    fi
+    pause
+}
+
+repack_partition_img() {
+    banner "Repack Partition Image (EROFS / EXT4)"
+    select_extracted_dir "Select extracted partition folder to repack" || { pause; return 0; }
+
+    local info_file="$SELECTED_DIR/.img_info"
+    local FS_TYPE="" ORIG_NAME="" WAS_SPARSE="false" ORIG_SIZE=""
+    if [ -f "$info_file" ]; then
+        # shellcheck disable=SC1090
+        source "$info_file" 2>/dev/null || true
+    fi
+
+    if [ -z "$FS_TYPE" ]; then
+        echo "Select target filesystem format:"
+        echo "  [1] EROFS (Recommended for OnePlus / ColorOS / Android 13+)"
+        echo "  [2] EXT4"
+        read -rp "Select filesystem [1-2, or 'c' to cancel]: " ANS
+        if is_c "$ANS"; then return 0
+        elif [ "$ANS" = "1" ]; then FS_TYPE="erofs"
+        elif [ "$ANS" = "2" ]; then FS_TYPE="ext4"
+        else echo "[!] Invalid selection."; pause; return 0
+        fi
+    else
+        echo "[*] Detected configuration from .img_info: Format = ${FS_TYPE^^}"
+    fi
+
+    mkdir -p "$WORK_DIR/Output"
+    local base_name="${ORIG_NAME:-$(basename "$SELECTED_DIR" _extracted).img}"
+    [[ "$base_name" =~ \.img$ ]] || base_name="${base_name}.img"
+    local default_out="$WORK_DIR/Output/$base_name"
+
+    ask "Enter output image path [Press Enter for '$default_out', or 'c' to cancel]: "
+    if is_c "$ANS"; then return 0; fi
+    local out_img="${ANS:-$default_out}"
+    mkdir -p "$(dirname "$out_img")"
+
+    local repack_success=false
+    if [ "$FS_TYPE" = "erofs" ]; then
+        ensure_pkg erofs-utils
+        echo "Select EROFS compression algorithm:"
+        echo "  [1] lz4hc (High compression - Recommended for Android)"
+        echo "  [2] lz4   (Fast compression)"
+        echo "  [3] none  (Uncompressed)"
+        read -rp "Select compression [1-3, default: 1]: " C_ANS
+        local comp_arg="-z lz4hc"
+        if [ "$C_ANS" = "2" ]; then comp_arg="-z lz4"
+        elif [ "$C_ANS" = "3" ]; then comp_arg=""
+        fi
+
+        echo "[+] Compiling EROFS image ($comp_arg)..."
+        if mkfs.erofs $comp_arg -T 0 "$out_img" "$SELECTED_DIR"; then
+            repack_success=true
+        fi
+    elif [ "$FS_TYPE" = "ext4" ]; then
+        ensure_pkg e2fsprogs
+        local dir_kb overhead_kb rec_mb
+        dir_kb="$(du -sk "$SELECTED_DIR" | awk '{print $1}')"
+        overhead_kb=$(( dir_kb / 5 + 32768 ))
+        rec_mb=$(( (dir_kb + overhead_kb + 1023) / 1024 ))
+
+        ask "Enter target EXT4 image size in MB [Default: ${rec_mb} MB]: "
+        local chosen_mb="${ANS:-$rec_mb}"
+        echo "[+] Generating EXT4 image (${chosen_mb} MB)..."
+        if mkfs.ext4 -d "$SELECTED_DIR" -F "$out_img" "${chosen_mb}M"; then
+            repack_success=true
+        fi
+    fi
+
+    if [ "$repack_success" = true ] && [ -s "$out_img" ]; then
+        echo "[✓] Base raw image created at: $out_img"
+        local def_sparse="n"
+        [ "$WAS_SPARSE" = "true" ] && def_sparse="y"
+        read -rp "Convert output to Android Sparse image? [y/N, default: $def_sparse]: " SP_ANS
+        local make_sparse="${SP_ANS:-$def_sparse}"
+        if is_yes "$make_sparse"; then
+            echo "[+] Converting raw image to Android Sparse format..."
+            ensure_pkg android-sdk-libsparse-utils
+            if img2simg "$out_img" "${out_img}.sparse" 2>/dev/null; then
+                mv -f "${out_img}.sparse" "$out_img"
+                echo "[✓] Output converted to sparse format."
+            else
+                echo "[!] img2simg failed. Kept as raw image."
+            fi
+        fi
+        echo "[✓] Partition image successfully repacked to: $out_img"
+        local final_sz; final_sz="$(stat -c%s "$out_img" 2>/dev/null || echo 0)"
+        echo "    Final size: $(numfmt --to=iec "$final_sz" 2>/dev/null || echo "$final_sz bytes")"
+    else
+        echo "[!] Repacking partition image failed."
+    fi
+    pause
+}
+
+convert_img_sparse_raw() {
+    banner "Convert Image Format (Sparse <-> Raw)"
+    select_any_img "Select image file to convert" || { pause; return 0; }
+
+    local TYPE="" FS="" SPARSE="" SIZE=""
+    eval "$(lp_super_helper detect "$SELECTED_IMG")"
+
+    echo "  Selected: $SELECTED_IMG"
+    echo "  Format  : $([ "$SPARSE" = "true" ] && echo "Android Sparse Image" || echo "Raw Image")"
+    [ -n "$SIZE" ] && echo "  Size    : $(numfmt --to=iec "$SIZE" 2>/dev/null || echo "$SIZE bytes")"
+    echo ""
+
+    if [ "$SPARSE" = "true" ]; then
+        local def_out="${SELECTED_IMG%.img}_raw.img"
+        ask "Image is Sparse. Convert to Raw? [Press Enter for '$def_out', or 'c' to cancel]: "
+        if is_c "$ANS"; then return 0; fi
+        local out_raw="${ANS:-$def_out}"
+        mkdir -p "$(dirname "$out_raw")"
+        echo "[+] Converting sparse image to raw image..."
+        if command -v simg2img &>/dev/null; then
+            simg2img "$SELECTED_IMG" "$out_raw"
+        else
+            lp_super_helper unsparse "$SELECTED_IMG" "$out_raw"
+        fi
+        echo "[✓] Converted to Raw image at: $out_raw"
+    else
+        local def_out="${SELECTED_IMG%.img}_sparse.img"
+        ask "Image is Raw. Convert to Android Sparse? [Press Enter for '$def_out', or 'c' to cancel]: "
+        if is_c "$ANS"; then return 0; fi
+        local out_sparse="${ANS:-$def_out}"
+        mkdir -p "$(dirname "$out_sparse")"
+        echo "[+] Converting raw image to Android Sparse format..."
+        ensure_pkg android-sdk-libsparse-utils
+        img2simg "$SELECTED_IMG" "$out_sparse"
+        echo "[✓] Converted to Android Sparse image at: $out_sparse"
+    fi
+    pause
+}
+
+partition_img_menu() {
+    menu_loop "Partition Image Tools (EROFS / EXT4)" "Back to Main Menu" \
+        unpack_partition_img "Unpack Partition Image (EROFS / EXT4)" \
+        repack_partition_img "Repack Partition Image (EROFS / EXT4)" \
+        convert_img_sparse_raw "Convert Image Format (Sparse <-> Raw)"
+}
+
 # =================Menus =================
 # menu_loop <title> <back-label> <fn1> <label1> [<fn2> <label2> ...]
 menu_loop() {
@@ -1041,6 +1405,7 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
         unpack_payload "Unpack payload.bin (Manual or All images)" \
         super_flasher_patch_menu "Super Flasher Build" \
         standalone_super_menu "Standalone super.img Options" \
+        partition_img_menu "Partition Image Tools (Unpack/Repack EROFS / EXT4)" \
         upload_to_gofile "Upload Repacked ROM to GoFile" \
         select_workspace "Select / Change Workspace Directory"
     echo "Exiting."
