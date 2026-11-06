@@ -812,17 +812,19 @@ def main():
     elif mode == "list":
         for p in meta["partitions"]:
             if p["size_bytes"] > 0:
-                print(f"{p['name']}|{p['name']} ({p['size_bytes'] / (1024 * 1024):.2f} MiB) [group: {p['group_name']}]")
+                clean_name = p["name"][:-2] if p["name"].endswith(("_a", "_b")) else p["name"]
+                print(f"{p['name']}|{clean_name} ({p['size_bytes'] / (1024 * 1024):.2f} MiB) [group: {p['group_name']}]")
     elif mode == "extract":
         out_dir = sys.argv[3]
         selected = set(sys.argv[4].split(",")) if len(sys.argv) > 4 and sys.argv[4] else None
         buf_size = 4 * 1024 * 1024
         os.makedirs(out_dir, exist_ok=True)
         for p in meta["partitions"]:
-            if p["size_bytes"] == 0 or (selected and p["name"] not in selected):
+            out_name = p["name"][:-2] if p["name"].endswith(("_a", "_b")) else p["name"]
+            if p["size_bytes"] == 0 or (selected and p["name"] not in selected and out_name not in selected):
                 continue
-            print(f"[+] Extracting {p['name']}.img ({fmt_bytes(p['size_bytes'])})...")
-            with open(os.path.join(out_dir, f"{p['name']}.img"), "wb") as out_f:
+            print(f"[+] Extracting {out_name}.img ({fmt_bytes(p['size_bytes'])})...")
+            with open(os.path.join(out_dir, f"{out_name}.img"), "wb") as out_f:
                 for ext in p["extents"]:
                     rem = ext["num_sectors"] * LP_SECTOR_SIZE
                     cur = ext["target_data"] * LP_SECTOR_SIZE
