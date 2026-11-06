@@ -38,7 +38,11 @@ is_yes()  { [[ "$1" =~ ^[Yy]$ ]]; }
 in_range(){ [[ "$1" =~ ^[0-9]+$ ]] && (( $1 >= 1 && $1 <= $2 )); }  # value max
 fail()    { echo "[!] $*"; pause; }                              # error + wait (callers then `return 0`)
 banner()  { printf '============================================\n  %s\n============================================\n' "$1"; }
-ensure_pkg() { command -v "$1" &>/dev/null || { echo "[!] '$1' is not installed. Installing..."; sudo apt update && sudo apt install -y "$1"; }; }
+ensure_pkg() {
+    local cmd="$1"
+    local pkg="${2:-$1}"
+    command -v "$cmd" &>/dev/null || { echo "[!] '$cmd' ($pkg) is not installed. Installing..."; sudo apt update && sudo apt install -y "$pkg"; }
+}
 list_items() { local i; for ((i=1; i<=$#; i++)); do printf "  [%2d] %s\n" "$i" "${!i}"; done; }
 
 # choose_one <prompt> <items...> : sets $PICK (1-based index); returns 1 on cancel/invalid
@@ -1077,44 +1081,57 @@ upload_to_gofile() {
 }
 
 # ================= Partition Image Tools =================
-# Scoped search in Payload, Super, and *OS_files folders
+# Scoped folder-first search in Payload, Super, and *OS_files
 select_partition_img() {
     SELECTED_IMG=""
     local prompt="${1:-Select Partition Image (.img)}"
-    local -a files=()
-    local f
+    local -a raw_dirs=() dirs=()
+    local f d
 
-    # Search specifically in Payload, Super, and *OS_files directories
+    # 1. Collect directories in Payload, Super, and *OS_files that contain .img files
     while IFS= read -r f; do
-        [ -n "$f" ] && files+=("$f")
+        [ -n "$f" ] && raw_dirs+=("$(dirname "$f")")
     done < <(find "$WORK_DIR" -maxdepth 5 -type f -iname "*.img" ! -path "*/.git/*" \
-        \( -path "*/[Pp]ayload/*" -o -path "*/[Ss]uper/*" -o -path "*/*[Oo][Ss]*/*" \) 2>/dev/null | sort -u)
+        \( -path "*/[Pp]ayload/*" -o -path "*/[Ss]uper/*" -o -path "*/*[Oo][Ss]*/*" \) 2>/dev/null | sort)
 
-    # Fallback to any .img in WORK_DIR if none found in designated folders
-    if (( ${#files[@]} == 0 )); then
+    # Fallback to any directory with .img in WORK_DIR if none found in designated folders
+    if (( ${#raw_dirs[@]} == 0 )); then
         while IFS= read -r f; do
-            [ -n "$f" ] && files+=("$f")
+            [ -n "$f" ] && raw_dirs+=("$(dirname "$f")")
         done < <(find "$WORK_DIR" -maxdepth 4 -type f -iname "*.img" ! -path "*/.git/*" 2>/dev/null | sort)
     fi
 
-    local count=${#files[@]}
-    if (( count )); then
-        echo "Available partition images in Payload, Super & OS_files:"
-        local -a display=()
-        for f in "${files[@]}"; do
-            local sz; sz="$(stat -c%s "$f" 2>/dev/null || echo 0)"
-            local readable; readable="$(numfmt --to=iec "$sz" 2>/dev/null || echo "${sz}B")"
-            display+=("${f#"$WORK_DIR/"} ($readable)")
+    # Deduplicate sorted directory names
+    local last=""
+    for d in "${raw_dirs[@]}"; do
+        if [ "$d" != "$last" ]; then
+            dirs+=("$d")
+            last="$d"
+        fi
+    done
+
+    local d_count=${#dirs[@]}
+    local target_dir=""
+    if (( d_count == 1 )); then
+        target_dir="${dirs[0]}"
+    elif (( d_count > 1 )); then
+        echo "Available Image Folders:"
+        local -a d_display=()
+        for d in "${dirs[@]}"; do
+            local num; num="$(find "$d" -maxdepth 1 -type f -iname "*.img" 2>/dev/null | wc -l)"
+            d_display+=("${d#"$WORK_DIR/"} ($num images)")
         done
-        list_items "${display[@]}"
-        echo "  [ m] Enter path manually"; echo ""
-        read -rp "$prompt [1-$count, 'm', or 'c' to cancel]: " ANS
+        list_items "${d_display[@]}"
+        echo "  [ m] Enter image file path manually"; echo ""
+        read -rp "Select folder [1-$d_count, 'm', or 'c' to cancel]: " ANS
         if is_c "$ANS"; then return 1
         elif [[ "$ANS" =~ ^[Mm]$ ]]; then
             ask_file "Enter path to .img file: " || return 1
             SELECTED_IMG="$ANS"
-        elif in_range "$ANS" "$count"; then
-            SELECTED_IMG="${files[ANS-1]}"
+            SELECTED_IMGS=("$ANS")
+            return 0
+        elif in_range "$ANS" "$d_count"; then
+            target_dir="${dirs[ANS-1]}"
         else
             echo "[!] Invalid selection."; return 1
         fi
@@ -1122,8 +1139,42 @@ select_partition_img() {
         echo "[!] No .img files found in Payload, Super, or OS_files folders."
         ask_file "Enter path to .img file (or press Enter to cancel): " || return 1
         SELECTED_IMG="$ANS"
+        SELECTED_IMGS=("$ANS")
+        return 0
     fi
-    [ -n "$SELECTED_IMG" ] && [ -f "$SELECTED_IMG" ]
+
+    # Step 2: Select image inside the chosen folder
+    local -a files=()
+    while IFS= read -r f; do
+        [ -n "$f" ] && files+=("$f")
+    done < <(find "$target_dir" -maxdepth 1 -type f -iname "*.img" 2>/dev/null | sort)
+
+    local f_count=${#files[@]}
+    (( f_count )) || { echo "[!] No .img files found in '$target_dir'."; return 1; }
+
+    echo ""
+    echo "Available images in '${target_dir#"$WORK_DIR/"}':"
+    local -a f_display=()
+    for f in "${files[@]}"; do
+        local sz; sz="$(stat -c%s "$f" 2>/dev/null || echo 0)"
+        local readable; readable="$(numfmt --to=iec "$sz" 2>/dev/null || echo "${sz}B")"
+        f_display+=("$(basename "$f") ($readable)")
+    done
+    list_items "${f_display[@]}"
+    echo ""
+    read -rp "$prompt [1-$f_count, 'all', '1 3', '1-4', or 'c' to cancel]: " ANS
+    SELECTED_IMGS=()
+    if is_c "$ANS"; then return 1
+    elif [ -n "$ANS" ]; then
+        local idx; local indices; indices="$(parse_selection "$f_count" "$ANS")"
+        [ -n "$indices" ] || { fail "Invalid selection."; return 1; }
+        for idx in $indices; do SELECTED_IMGS+=("${files[idx-1]}"); done
+        SELECTED_IMG="${SELECTED_IMGS[0]}"
+    else
+        echo "[!] Invalid selection."; return 1
+    fi
+
+    (( ${#SELECTED_IMGS[@]} ))
 }
 
 select_extracted_partition_dir() {
@@ -1177,119 +1228,172 @@ unpack_partition_img() {
     banner "Unpack Partition Image (EROFS / EXT4)"
     select_partition_img "Select Partition Image to unpack" || { pause; return 0; }
 
-    echo "[*] Analyzing '$(basename "$SELECTED_IMG")'..."
-    local TYPE="" FS="" SPARSE="" SIZE=""
-    eval "$(lp_super_helper detect "$SELECTED_IMG")"
+    local total=${#SELECTED_IMGS[@]}
+    local custom_dest=""
 
-    if [ "$TYPE" = "boot" ]; then
-        fail "Selected file is an Android Boot image (magic: ANDROID!). This tool is for filesystem partitions (EROFS / EXT4)."
-        return 0
-    elif [ "$TYPE" = "super" ]; then
-        fail "Detected Super Dynamic Partition. Please use Standalone super.img Options (Menu Option 6)."
-        return 0
-    fi
+    if (( total == 1 )); then
+        local cur_img="${SELECTED_IMGS[0]}"
+        local pname; pname="$(basename "$cur_img")"
+        pname="${pname%.[Ii][Mm][Gg]}"
 
-    echo "  -> Detected Type   : ${TYPE^^}"
-    echo "  -> Filesystem      : ${FS^^}"
-    echo "  -> Sparse format   : $SPARSE"
-    [ -n "$SIZE" ] && echo "  -> Virtual Size    : $(numfmt --to=iec "$SIZE" 2>/dev/null || echo "$SIZE bytes")"
-
-    local raw_target="$SELECTED_IMG"
-    local is_temp_raw=false
-    if [ "$SPARSE" = "true" ]; then
-        echo "[+] Image is Android Sparse. Unsparsing to temporary raw image..."
-        raw_target="${SELECTED_IMG%.img}_temp_raw.img"
-        if command -v simg2img &>/dev/null; then
-            simg2img "$SELECTED_IMG" "$raw_target"
-        else
-            lp_super_helper unsparse "$SELECTED_IMG" "$raw_target"
+        local parent_dir; parent_dir="$(dirname "$cur_img")"
+        local rom_dir; rom_dir="$(dirname "$parent_dir")"
+        local base_dir="$WORK_DIR"
+        if [ "$rom_dir" != "$WORK_DIR" ] && [ -d "$rom_dir" ]; then
+            base_dir="$rom_dir"
         fi
-        is_temp_raw=true
-        if [ "$FS" = "unknown" ]; then
-            eval "$(lp_super_helper detect "$raw_target")"
+
+        local default_dest="$base_dir/Partition_image/$pname"
+        ask "Extract destination directory [Press Enter for '$default_dest', or 'c' to cancel]: "
+        if is_c "$ANS"; then return 0; fi
+        custom_dest="${ANS:-$default_dest}"
+    else
+        echo "Selected $total partition image(s)."
+        ask "Extract destination parent directory [Press Enter for '<rom_dir>/Partition_image', or 'c' to cancel]: "
+        if is_c "$ANS"; then return 0; fi
+        custom_dest="$ANS"
+    fi
+
+    local current=0
+    local success_count=0
+    local fail_count=0
+
+    for cur_img in "${SELECTED_IMGS[@]}"; do
+        current=$((current + 1))
+        echo ""
+        echo "=========================================================="
+        echo "[$current/$total] Processing: $(basename "$cur_img")"
+        echo "=========================================================="
+
+        local TYPE="" FS="" SPARSE="" SIZE=""
+        eval "$(lp_super_helper detect "$cur_img")"
+
+        if [ "$TYPE" = "boot" ]; then
+            echo "[!] Skipping $(basename "$cur_img"): Android Boot image (magic: ANDROID!)."
+            fail_count=$((fail_count + 1))
+            continue
+        elif [ "$TYPE" = "super" ]; then
+            echo "[!] Skipping $(basename "$cur_img"): Super Dynamic Partition (Use Menu Option 6)."
+            fail_count=$((fail_count + 1))
+            continue
         fi
-    fi
 
-    if [ "$FS" = "unknown" ]; then
-        echo "[!] Filesystem could not be automatically determined."
-        echo "  [1] EROFS (Recommended for OnePlus / ColorOS / Android 13+)"
-        echo "  [2] EXT4"
-        read -rp "Select filesystem type [1-2, or 'c' to cancel]: " ANS
-        if is_c "$ANS"; then
-            [ "$is_temp_raw" = true ] && rm -f "$raw_target"
-            return 0
-        elif [ "$ANS" = "1" ]; then FS="erofs"
-        elif [ "$ANS" = "2" ]; then FS="ext4"
-        else
-            echo "[!] Invalid selection."
-            [ "$is_temp_raw" = true ] && rm -f "$raw_target"
-            pause; return 0
-        fi
-    fi
+        echo "  -> Detected Type   : ${TYPE^^}"
+        echo "  -> Filesystem      : ${FS^^}"
+        echo "  -> Sparse format   : $SPARSE"
+        [ -n "$SIZE" ] && echo "  -> Virtual Size    : $(numfmt --to=iec "$SIZE" 2>/dev/null || echo "$SIZE bytes")"
 
-    # Unpack into <rom_name>/Partition_image/<partition_name>
-    local pname; pname="$(basename "$SELECTED_IMG")"
-    pname="${pname%.[Ii][Mm][Gg]}"
-
-    local parent_dir; parent_dir="$(dirname "$SELECTED_IMG")"
-    local rom_dir; rom_dir="$(dirname "$parent_dir")"
-    local base_dir="$WORK_DIR"
-    if [ "$rom_dir" != "$WORK_DIR" ] && [ -d "$rom_dir" ]; then
-        base_dir="$rom_dir"
-    fi
-
-    local default_dest="$base_dir/Partition_image/$pname"
-    ask "Extract destination directory [Press Enter for '$default_dest', or 'c' to cancel]: "
-    if is_c "$ANS"; then
-        [ "$is_temp_raw" = true ] && rm -f "$raw_target"
-        return 0
-    fi
-    local dest_dir="${ANS:-$default_dest}"
-    mkdir -p "$dest_dir"
-
-    echo "[+] Extracting $FS filesystem to '$dest_dir'..."
-    local success=false
-    if [ "$FS" = "erofs" ]; then
-        ensure_pkg erofs-utils
-        if fsck.erofs --extract="$dest_dir" "$raw_target"; then
-            success=true
-        else
-            echo "[!] fsck.erofs extraction encountered errors."
-        fi
-    elif [ "$FS" = "ext4" ]; then
-        ensure_pkg p7zip-full
-        if 7z x -y "$raw_target" -o"$dest_dir" &>/dev/null; then
-            success=true
-        else
-            echo "[*] 7z extraction failed, attempting loop mount..."
-            local mnt="/tmp/ext4_mnt_$$"
-            mkdir -p "$mnt"
-            if sudo mount -o loop,ro "$raw_target" "$mnt" 2>/dev/null; then
-                cp -a "$mnt"/* "$dest_dir"/ 2>/dev/null || cp -r "$mnt"/* "$dest_dir"/
-                sudo umount "$mnt"
-                rmdir "$mnt"
-                success=true
+        local raw_target="$cur_img"
+        local is_temp_raw=false
+        if [ "$SPARSE" = "true" ]; then
+            echo "[+] Image is Android Sparse. Unsparsing to temporary raw image..."
+            raw_target="${cur_img%.img}_temp_raw.img"
+            if command -v simg2img &>/dev/null; then
+                simg2img "$cur_img" "$raw_target"
             else
-                echo "[!] Failed to loop mount EXT4 image."
+                lp_super_helper unsparse "$cur_img" "$raw_target"
+            fi
+            is_temp_raw=true
+            if [ "$FS" = "unknown" ]; then
+                eval "$(lp_super_helper detect "$raw_target")"
             fi
         fi
-    fi
 
-    [ "$is_temp_raw" = true ] && rm -f "$raw_target"
+        if [ "$FS" = "unknown" ]; then
+            if (( total == 1 )); then
+                echo "[!] Filesystem could not be automatically determined."
+                echo "  [1] EROFS (Recommended for OnePlus / ColorOS / Android 13+)"
+                echo "  [2] EXT4"
+                read -rp "Select filesystem type [1-2, or 'c' to cancel]: " ANS
+                if is_c "$ANS"; then
+                    [ "$is_temp_raw" = true ] && rm -f "$raw_target"
+                    continue
+                elif [ "$ANS" = "1" ]; then FS="erofs"
+                elif [ "$ANS" = "2" ]; then FS="ext4"
+                else
+                    echo "[!] Invalid selection. Skipping $(basename "$cur_img")..."
+                    [ "$is_temp_raw" = true ] && rm -f "$raw_target"
+                    fail_count=$((fail_count + 1))
+                    continue
+                fi
+            else
+                echo "[!] Filesystem unknown, defaulting to EROFS for Android 13+ / OnePlus..."
+                FS="erofs"
+            fi
+        fi
 
-    if [ "$success" = true ]; then
-        cat <<EOF > "$dest_dir/.img_info"
+        local pname; pname="$(basename "$cur_img")"
+        pname="${pname%.[Ii][Mm][Gg]}"
+
+        local dest_dir=""
+        if (( total == 1 )); then
+            dest_dir="$custom_dest"
+        elif [ -n "$custom_dest" ]; then
+            dest_dir="$custom_dest/$pname"
+        else
+            local parent_dir; parent_dir="$(dirname "$cur_img")"
+            local rom_dir; rom_dir="$(dirname "$parent_dir")"
+            local base_dir="$WORK_DIR"
+            if [ "$rom_dir" != "$WORK_DIR" ] && [ -d "$rom_dir" ]; then
+                base_dir="$rom_dir"
+            fi
+            dest_dir="$base_dir/Partition_image/$pname"
+        fi
+
+        mkdir -p "$dest_dir"
+
+        echo "[+] Extracting $FS filesystem to '$dest_dir'..."
+        local success=false
+        if [ "$FS" = "erofs" ]; then
+            ensure_pkg fsck.erofs erofs-utils
+            if fsck.erofs --extract="$dest_dir" "$raw_target"; then
+                success=true
+            else
+                echo "[!] fsck.erofs extraction encountered errors."
+            fi
+        elif [ "$FS" = "ext4" ]; then
+            ensure_pkg 7z p7zip-full
+            if 7z x -y "$raw_target" -o"$dest_dir" &>/dev/null; then
+                success=true
+            else
+                echo "[*] 7z extraction failed, attempting loop mount..."
+                local mnt="/tmp/ext4_mnt_$$"
+                mkdir -p "$mnt"
+                if sudo mount -o loop,ro "$raw_target" "$mnt" 2>/dev/null; then
+                    cp -a "$mnt"/* "$dest_dir"/ 2>/dev/null || cp -r "$mnt"/* "$dest_dir"/
+                    sudo umount "$mnt"
+                    rmdir "$mnt"
+                    success=true
+                else
+                    echo "[!] Failed to loop mount EXT4 image."
+                fi
+            fi
+        fi
+
+        [ "$is_temp_raw" = true ] && rm -f "$raw_target"
+
+        if [ "$success" = true ]; then
+            cat <<EOF > "$dest_dir/.img_info"
 FS_TYPE=$FS
-ORIG_NAME=$(basename "$SELECTED_IMG")
-ORIG_IMG_PATH=$SELECTED_IMG
+ORIG_NAME=$(basename "$cur_img")
+ORIG_IMG_PATH=$cur_img
 WAS_SPARSE=$SPARSE
 ORIG_SIZE=$SIZE
 EOF
-        echo "[✓] Successfully unpacked $(basename "$SELECTED_IMG") ($FS) to:"
-        echo "    $dest_dir"
-    else
-        echo "[!] Unpacking failed or incomplete."
-    fi
+            echo "[✓] Successfully unpacked $(basename "$cur_img") ($FS) to:"
+            echo "    $dest_dir"
+            success_count=$((success_count + 1))
+        else
+            echo "[!] Unpacking failed or incomplete for $(basename "$cur_img")."
+            fail_count=$((fail_count + 1))
+        fi
+    done
+
+    echo ""
+    echo "=========================================================="
+    echo "[✓] Finished! Unpacked $success_count / $total image(s)."
+    [ "$fail_count" -gt 0 ] && echo "[!] Skipped or failed: $fail_count image(s)."
+    echo "=========================================================="
     pause
 }
 
@@ -1318,21 +1422,11 @@ repack_partition_img() {
         echo "[*] Configuration loaded: Format = ${FS_TYPE^^}"
     fi
 
+    local parent_dir; parent_dir="$(dirname "$SELECTED_DIR")"
     local part_name; part_name="$(basename "$SELECTED_DIR")"
-    local base_name="${ORIG_NAME:-${part_name}.img}"
+    local base_name="${ORIG_NAME:-${part_name%.img}.img}"
     [[ "$base_name" =~ \.img$ ]] || base_name="${base_name}.img"
-
-    local default_out="$WORK_DIR/Output/$base_name"
-    if [ -n "$ORIG_IMG_PATH" ] && [ -f "$ORIG_IMG_PATH" ]; then
-        echo ""
-        echo "Repack target options:"
-        echo "  [1] Save to Output folder : $default_out"
-        echo "  [2] Update original image : $ORIG_IMG_PATH"
-        read -rp "Choose target [1-2, default: 1]: " T_ANS
-        if [ "$T_ANS" = "2" ]; then
-            default_out="$ORIG_IMG_PATH"
-        fi
-    fi
+    local default_out="$parent_dir/$base_name"
 
     ask "Enter output image path [Press Enter for '$default_out', or 'c' to cancel]: "
     if is_c "$ANS"; then return 0; fi
@@ -1341,7 +1435,7 @@ repack_partition_img() {
 
     local repack_success=false
     if [ "$FS_TYPE" = "erofs" ]; then
-        ensure_pkg erofs-utils
+        ensure_pkg mkfs.erofs erofs-utils
         echo "Select EROFS compression algorithm:"
         echo "  [1] lz4hc (High compression - Recommended for Android)"
         echo "  [2] lz4   (Fast compression)"
@@ -1357,7 +1451,7 @@ repack_partition_img() {
             repack_success=true
         fi
     elif [ "$FS_TYPE" = "ext4" ]; then
-        ensure_pkg e2fsprogs
+        ensure_pkg mkfs.ext4 e2fsprogs
         local dir_kb overhead_kb rec_mb
         dir_kb="$(du -sk "$SELECTED_DIR" | awk '{print $1}')"
         overhead_kb=$(( dir_kb / 5 + 32768 ))
@@ -1379,7 +1473,7 @@ repack_partition_img() {
         local make_sparse="${SP_ANS:-$def_sparse}"
         if is_yes "$make_sparse"; then
             echo "[+] Converting raw image to Android Sparse format..."
-            ensure_pkg android-sdk-libsparse-utils
+            ensure_pkg img2simg android-sdk-libsparse-utils
             if img2simg "$out_img" "${out_img}.sparse" 2>/dev/null; then
                 mv -f "${out_img}.sparse" "$out_img"
                 echo "[✓] Output converted to sparse format."
@@ -1390,6 +1484,14 @@ repack_partition_img() {
         echo "[✓] Partition image successfully repacked to: $out_img"
         local final_sz; final_sz="$(stat -c%s "$out_img" 2>/dev/null || echo 0)"
         echo "    Final size: $(numfmt --to=iec "$final_sz" 2>/dev/null || echo "$final_sz bytes")"
+
+        if [ -n "$ORIG_IMG_PATH" ] && [ -f "$ORIG_IMG_PATH" ] && [ "$out_img" != "$ORIG_IMG_PATH" ]; then
+            read -rp "Also copy repacked image to original source ('$ORIG_IMG_PATH')? [y/N]: " CP_ANS
+            if is_yes "$CP_ANS"; then
+                cp -f "$out_img" "$ORIG_IMG_PATH"
+                echo "[✓] Updated original: $ORIG_IMG_PATH"
+            fi
+        fi
     else
         echo "[!] Repacking partition image failed."
     fi
@@ -1428,7 +1530,7 @@ convert_img_sparse_raw() {
         local out_sparse="${ANS:-$def_out}"
         mkdir -p "$(dirname "$out_sparse")"
         echo "[+] Converting raw image to Android Sparse format..."
-        ensure_pkg android-sdk-libsparse-utils
+        ensure_pkg img2simg android-sdk-libsparse-utils
         img2simg "$SELECTED_IMG" "$out_sparse"
         echo "[✓] Converted to Android Sparse image at: $out_sparse"
     fi
