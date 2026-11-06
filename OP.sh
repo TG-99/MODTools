@@ -1181,18 +1181,28 @@ select_extracted_partition_dir() {
     SELECTED_DIR=""
     local prompt="${1:-Select an extracted partition folder to repack}"
     local -a dirs=()
-    local d
+    local d p_root
 
-    # Search specifically in Partition_image directories
-    while IFS= read -r d; do
-        [ -n "$d" ] && dirs+=("$d")
-    done < <(find "$WORK_DIR" -maxdepth 4 -type d -path "*/Partition_image/*" ! -path "*/.git/*" 2>/dev/null | sort -u)
+    # Search specifically for immediate partition subdirectories under Partition_image/
+    while IFS= read -r p_root; do
+        [ -d "$p_root" ] || continue
+        while IFS= read -r d; do
+            [ -n "$d" ] && dirs+=("$d")
+        done < <(find "$p_root" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
+    done < <(find "$WORK_DIR" -maxdepth 4 -type d -name "Partition_image" ! -path "*/.git/*" 2>/dev/null | sort -u)
+
+    # Fallback: folders containing .img_info file
+    if (( ${#dirs[@]} == 0 )); then
+        while IFS= read -r info; do
+            [ -n "$info" ] && dirs+=("$(dirname "$info")")
+        done < <(find "$WORK_DIR" -maxdepth 5 -type f -name ".img_info" ! -path "*/.git/*" 2>/dev/null | sort -u)
+    fi
 
     # Fallback to any extracted or unpacked directories if Partition_image is empty
     if (( ${#dirs[@]} == 0 )); then
         while IFS= read -r d; do
             [ -n "$d" ] && dirs+=("$d")
-        done < <(find "$WORK_DIR" -maxdepth 4 -type d \( -iname "*extracted*" -o -iname "*unpacked*" \) ! -path "*/.git/*" 2>/dev/null | sort -u)
+        done < <(find "$WORK_DIR" -maxdepth 3 -type d \( -iname "*extracted*" -o -iname "*unpacked*" \) ! -path "*/.git/*" 2>/dev/null | sort -u)
     fi
 
     local count=${#dirs[@]}
@@ -1204,14 +1214,19 @@ select_extracted_partition_dir() {
         done
         list_items "${display[@]}"
         echo "  [ m] Enter directory path manually"; echo ""
-        read -rp "$prompt [1-$count, 'm', or 'c' to cancel]: " ANS
+        read -rp "$prompt [1-$count, 'all', '1 3', '1-4', 'm', or 'c' to cancel]: " ANS
+        SELECTED_DIRS=()
         if is_c "$ANS"; then return 1
         elif [[ "$ANS" =~ ^[Mm]$ ]]; then
             ask "Enter directory path: " || return 1
             [ -d "$ANS" ] || { echo "[!] Directory not found."; return 1; }
+            SELECTED_DIRS=("$ANS")
             SELECTED_DIR="$ANS"
-        elif in_range "$ANS" "$count"; then
-            SELECTED_DIR="${dirs[ANS-1]}"
+        elif [ -n "$ANS" ]; then
+            local idx; local indices; indices="$(parse_selection "$count" "$ANS")"
+            [ -n "$indices" ] || { fail "Invalid selection."; return 1; }
+            for idx in $indices; do SELECTED_DIRS+=("${dirs[idx-1]}"); done
+            SELECTED_DIR="${SELECTED_DIRS[0]}"
         else
             echo "[!] Invalid selection."; return 1
         fi
@@ -1219,9 +1234,10 @@ select_extracted_partition_dir() {
         echo "[!] No extracted partition folders found in Partition_image/."
         ask "Enter path to extracted partition folder (or press Enter to cancel): " || return 1
         [ -n "$ANS" ] && [ -d "$ANS" ] || { echo "[!] Directory not found."; return 1; }
+        SELECTED_DIRS=("$ANS")
         SELECTED_DIR="$ANS"
     fi
-    [ -n "$SELECTED_DIR" ] && [ -d "$SELECTED_DIR" ]
+    (( ${#SELECTED_DIRS[@]} ))
 }
 
 unpack_partition_img() {
@@ -1340,6 +1356,10 @@ unpack_partition_img() {
             dest_dir="$base_dir/Partition_image/$pname"
         fi
 
+        if [ -d "$dest_dir" ]; then
+            echo "[*] Existing unpacked folder detected. Removing '$dest_dir'..."
+            rm -rf "$dest_dir"
+        fi
         mkdir -p "$dest_dir"
 
         echo "[+] Extracting $FS filesystem to '$dest_dir'..."
@@ -1401,100 +1421,219 @@ repack_partition_img() {
     banner "Repack Partition Image (EROFS / EXT4)"
     select_extracted_partition_dir "Select extracted partition folder to repack" || { pause; return 0; }
 
-    local info_file="$SELECTED_DIR/.img_info"
-    local FS_TYPE="" ORIG_NAME="" WAS_SPARSE="false" ORIG_SIZE="" ORIG_IMG_PATH=""
-    if [ -f "$info_file" ]; then
-        # shellcheck disable=SC1090
-        source "$info_file" 2>/dev/null || true
-    fi
+    local total=${#SELECTED_DIRS[@]}
 
-    if [ -z "$FS_TYPE" ]; then
-        echo "Select target filesystem format:"
-        echo "  [1] EROFS (Recommended for OnePlus / ColorOS / Android 13+)"
-        echo "  [2] EXT4"
-        read -rp "Select filesystem [1-2, or 'c' to cancel]: " ANS
-        if is_c "$ANS"; then return 0
-        elif [ "$ANS" = "1" ]; then FS_TYPE="erofs"
-        elif [ "$ANS" = "2" ]; then FS_TYPE="ext4"
-        else echo "[!] Invalid selection."; pause; return 0
-        fi
-    else
-        echo "[*] Configuration loaded: Format = ${FS_TYPE^^}"
-    fi
-
-    local parent_dir; parent_dir="$(dirname "$SELECTED_DIR")"
-    local part_name; part_name="$(basename "$SELECTED_DIR")"
-    local base_name="${ORIG_NAME:-${part_name%.img}.img}"
-    [[ "$base_name" =~ \.img$ ]] || base_name="${base_name}.img"
-    local default_out="$parent_dir/$base_name"
-
-    ask "Enter output image path [Press Enter for '$default_out', or 'c' to cancel]: "
-    if is_c "$ANS"; then return 0; fi
-    local out_img="${ANS:-$default_out}"
-    mkdir -p "$(dirname "$out_img")"
-
-    local repack_success=false
-    if [ "$FS_TYPE" = "erofs" ]; then
-        ensure_pkg mkfs.erofs erofs-utils
-        echo "Select EROFS compression algorithm:"
-        echo "  [1] lz4hc (High compression - Recommended for Android)"
-        echo "  [2] lz4   (Fast compression)"
-        echo "  [3] none  (Uncompressed)"
-        read -rp "Select compression [1-3, default: 1]: " C_ANS
-        local comp_arg="-z lz4hc"
-        if [ "$C_ANS" = "2" ]; then comp_arg="-z lz4"
-        elif [ "$C_ANS" = "3" ]; then comp_arg=""
+    if (( total == 1 )); then
+        local cur_dir="${SELECTED_DIRS[0]}"
+        local info_file="$cur_dir/.img_info"
+        local FS_TYPE="" ORIG_NAME="" WAS_SPARSE="false" ORIG_SIZE="" ORIG_IMG_PATH=""
+        if [ -f "$info_file" ]; then
+            # shellcheck disable=SC1090
+            source "$info_file" 2>/dev/null || true
         fi
 
-        echo "[+] Compiling EROFS image ($comp_arg)..."
-        if mkfs.erofs $comp_arg -T 0 "$out_img" "$SELECTED_DIR"; then
-            repack_success=true
+        if [ -z "$FS_TYPE" ]; then
+            echo "Select target filesystem format:"
+            echo "  [1] EROFS (Recommended for OnePlus / ColorOS / Android 13+)"
+            echo "  [2] EXT4"
+            read -rp "Select filesystem [1-2, or 'c' to cancel]: " ANS
+            if is_c "$ANS"; then return 0
+            elif [ "$ANS" = "1" ]; then FS_TYPE="erofs"
+            elif [ "$ANS" = "2" ]; then FS_TYPE="ext4"
+            else echo "[!] Invalid selection."; pause; return 0
+            fi
+        else
+            echo "[*] Configuration loaded: Format = ${FS_TYPE^^}"
         fi
-    elif [ "$FS_TYPE" = "ext4" ]; then
-        ensure_pkg mkfs.ext4 e2fsprogs
-        local dir_kb overhead_kb rec_mb
-        dir_kb="$(du -sk "$SELECTED_DIR" | awk '{print $1}')"
-        overhead_kb=$(( dir_kb / 5 + 32768 ))
-        rec_mb=$(( (dir_kb + overhead_kb + 1023) / 1024 ))
 
-        ask "Enter target EXT4 image size in MB [Default: ${rec_mb} MB]: "
-        local chosen_mb="${ANS:-$rec_mb}"
-        echo "[+] Generating EXT4 image (${chosen_mb} MB)..."
-        if mkfs.ext4 -d "$SELECTED_DIR" -F "$out_img" "${chosen_mb}M"; then
-            repack_success=true
-        fi
-    fi
+        local parent_dir; parent_dir="$(dirname "$cur_dir")"
+        local part_name; part_name="$(basename "$cur_dir")"
+        local base_name="${ORIG_NAME:-${part_name%.img}.img}"
+        [[ "$base_name" =~ \.img$ ]] || base_name="${base_name}.img"
+        local default_out="$parent_dir/$base_name"
 
-    if [ "$repack_success" = true ] && [ -s "$out_img" ]; then
-        echo "[✓] Base raw image created at: $out_img"
-        local def_sparse="n"
-        [ "$WAS_SPARSE" = "true" ] && def_sparse="y"
-        read -rp "Convert output to Android Sparse image? [y/N, default: $def_sparse]: " SP_ANS
-        local make_sparse="${SP_ANS:-$def_sparse}"
-        if is_yes "$make_sparse"; then
-            echo "[+] Converting raw image to Android Sparse format..."
-            ensure_pkg img2simg android-sdk-libsparse-utils
-            if img2simg "$out_img" "${out_img}.sparse" 2>/dev/null; then
-                mv -f "${out_img}.sparse" "$out_img"
-                echo "[✓] Output converted to sparse format."
-            else
-                echo "[!] img2simg failed. Kept as raw image."
+        ask "Enter output image path [Press Enter for '$default_out', or 'c' to cancel]: "
+        if is_c "$ANS"; then return 0; fi
+        local out_img="${ANS:-$default_out}"
+        mkdir -p "$(dirname "$out_img")"
+
+        local repack_success=false
+        if [ "$FS_TYPE" = "erofs" ]; then
+            ensure_pkg mkfs.erofs erofs-utils
+            echo "Select EROFS compression algorithm:"
+            echo "  [1] lz4hc (High compression - Recommended for Android)"
+            echo "  [2] lz4   (Fast compression)"
+            echo "  [3] none  (Uncompressed)"
+            read -rp "Select compression [1-3, default: 1]: " C_ANS
+            local comp_arg="-z lz4hc"
+            if [ "$C_ANS" = "2" ]; then comp_arg="-z lz4"
+            elif [ "$C_ANS" = "3" ]; then comp_arg=""
+            fi
+
+            echo "[+] Compiling EROFS image ($comp_arg)..."
+            if mkfs.erofs $comp_arg -T 0 "$out_img" "$cur_dir"; then
+                repack_success=true
+            fi
+        elif [ "$FS_TYPE" = "ext4" ]; then
+            ensure_pkg mkfs.ext4 e2fsprogs
+            local dir_kb overhead_kb rec_mb
+            dir_kb="$(du -sk "$cur_dir" | awk '{print $1}')"
+            overhead_kb=$(( dir_kb / 5 + 32768 ))
+            rec_mb=$(( (dir_kb + overhead_kb + 1023) / 1024 ))
+
+            ask "Enter target EXT4 image size in MB [Default: ${rec_mb} MB]: "
+            local chosen_mb="${ANS:-$rec_mb}"
+            echo "[+] Generating EXT4 image (${chosen_mb} MB)..."
+            if mkfs.ext4 -d "$cur_dir" -F "$out_img" "${chosen_mb}M"; then
+                repack_success=true
             fi
         fi
-        echo "[✓] Partition image successfully repacked to: $out_img"
-        local final_sz; final_sz="$(stat -c%s "$out_img" 2>/dev/null || echo 0)"
-        echo "    Final size: $(numfmt --to=iec "$final_sz" 2>/dev/null || echo "$final_sz bytes")"
 
-        if [ -n "$ORIG_IMG_PATH" ] && [ -f "$ORIG_IMG_PATH" ] && [ "$out_img" != "$ORIG_IMG_PATH" ]; then
-            read -rp "Also copy repacked image to original source ('$ORIG_IMG_PATH')? [y/N]: " CP_ANS
-            if is_yes "$CP_ANS"; then
+        if [ "$repack_success" = true ] && [ -s "$out_img" ]; then
+            echo "[✓] Base raw image created at: $out_img"
+            local def_sparse="n"
+            [ "$WAS_SPARSE" = "true" ] && def_sparse="y"
+            read -rp "Convert output to Android Sparse image? [y/N, default: $def_sparse]: " SP_ANS
+            local make_sparse="${SP_ANS:-$def_sparse}"
+            if is_yes "$make_sparse"; then
+                echo "[+] Converting raw image to Android Sparse format..."
+                ensure_pkg img2simg android-sdk-libsparse-utils
+                if img2simg "$out_img" "${out_img}.sparse" 2>/dev/null; then
+                    mv -f "${out_img}.sparse" "$out_img"
+                    echo "[✓] Output converted to sparse format."
+                else
+                    echo "[!] img2simg failed. Kept as raw image."
+                fi
+            fi
+            echo "[✓] Partition image successfully repacked to: $out_img"
+            local final_sz; final_sz="$(stat -c%s "$out_img" 2>/dev/null || echo 0)"
+            echo "    Final size: $(numfmt --to=iec "$final_sz" 2>/dev/null || echo "$final_sz bytes")"
+
+            if [ -n "$ORIG_IMG_PATH" ] && [ -f "$ORIG_IMG_PATH" ] && [ "$out_img" != "$ORIG_IMG_PATH" ]; then
+                read -rp "Also copy repacked image to original source ('$ORIG_IMG_PATH')? [y/N]: " CP_ANS
+                if is_yes "$CP_ANS"; then
+                    cp -f "$out_img" "$ORIG_IMG_PATH"
+                    echo "[✓] Updated original: $ORIG_IMG_PATH"
+                fi
+            fi
+        else
+            echo "[!] Repacking partition image failed."
+        fi
+        pause
+        return 0
+    fi
+
+    echo "Selected $total partition folder(s) for batch repacking."
+    echo ""
+    echo "Batch Repack Settings:"
+    echo "------------------------------------------------------------"
+
+    # 1. EROFS Compression
+    echo "Select EROFS compression algorithm:"
+    echo "  [1] lz4hc (High compression - Recommended for Android)"
+    echo "  [2] lz4   (Fast compression)"
+    echo "  [3] none  (Uncompressed)"
+    read -rp "Select compression [1-3, default: 1]: " B_C_ANS
+    local comp_arg="-z lz4hc"
+    if [ "$B_C_ANS" = "2" ]; then comp_arg="-z lz4"
+    elif [ "$B_C_ANS" = "3" ]; then comp_arg=""
+    fi
+
+    # 2. Android Sparse
+    echo ""
+    echo "Android Sparse image conversion:"
+    echo "  [1] Auto (Convert if original was sparse, via .img_info) [Default]"
+    echo "  [2] Yes  (Convert all repacked images to sparse)"
+    echo "  [3] No   (Keep all images as raw)"
+    read -rp "Select sparse mode [1-3, default: 1]: " B_SP_ANS
+    local sparse_mode="${B_SP_ANS:-1}"
+
+    # 3. Copy to original source
+    echo ""
+    read -rp "Also copy repacked images to original source locations if available? [y/N, default: N]: " B_CP_ANS
+    local do_copy=false
+    is_yes "$B_CP_ANS" && do_copy=true
+
+    ensure_pkg mkfs.erofs erofs-utils
+    ensure_pkg mkfs.ext4 e2fsprogs
+    ensure_pkg img2simg android-sdk-libsparse-utils
+
+    local current=0
+    local success_count=0
+    local fail_count=0
+
+    for cur_dir in "${SELECTED_DIRS[@]}"; do
+        current=$((current + 1))
+        echo ""
+        echo "=========================================================="
+        echo "[$current/$total] Repacking: $(basename "$cur_dir")"
+        echo "=========================================================="
+
+        local info_file="$cur_dir/.img_info"
+        local FS_TYPE="" ORIG_NAME="" WAS_SPARSE="false" ORIG_SIZE="" ORIG_IMG_PATH=""
+        if [ -f "$info_file" ]; then
+            # shellcheck disable=SC1090
+            source "$info_file" 2>/dev/null || true
+        fi
+        [ -z "$FS_TYPE" ] && FS_TYPE="erofs"
+
+        local parent_dir; parent_dir="$(dirname "$cur_dir")"
+        local part_name; part_name="$(basename "$cur_dir")"
+        local base_name="${ORIG_NAME:-${part_name%.img}.img}"
+        [[ "$base_name" =~ \.img$ ]] || base_name="${base_name}.img"
+        local out_img="$parent_dir/$base_name"
+
+        local repack_success=false
+        if [ "$FS_TYPE" = "erofs" ]; then
+            echo "[+] Compiling EROFS image ($comp_arg)..."
+            if mkfs.erofs $comp_arg -T 0 "$out_img" "$cur_dir"; then
+                repack_success=true
+            fi
+        elif [ "$FS_TYPE" = "ext4" ]; then
+            local dir_kb overhead_kb rec_mb
+            dir_kb="$(du -sk "$cur_dir" | awk '{print $1}')"
+            overhead_kb=$(( dir_kb / 5 + 32768 ))
+            rec_mb=$(( (dir_kb + overhead_kb + 1023) / 1024 ))
+            echo "[+] Generating EXT4 image (${rec_mb} MB)..."
+            if mkfs.ext4 -d "$cur_dir" -F "$out_img" "${rec_mb}M"; then
+                repack_success=true
+            fi
+        fi
+
+        if [ "$repack_success" = true ] && [ -s "$out_img" ]; then
+            local convert_sparse=false
+            if [ "$sparse_mode" = "2" ]; then
+                convert_sparse=true
+            elif [ "$sparse_mode" = "1" ] && [ "$WAS_SPARSE" = "true" ]; then
+                convert_sparse=true
+            fi
+
+            if [ "$convert_sparse" = true ]; then
+                echo "[+] Converting to Android Sparse format..."
+                if img2simg "$out_img" "${out_img}.sparse" 2>/dev/null; then
+                    mv -f "${out_img}.sparse" "$out_img"
+                fi
+            fi
+
+            local final_sz; final_sz="$(stat -c%s "$out_img" 2>/dev/null || echo 0)"
+            echo "[✓] Successfully repacked: $(basename "$out_img") ($(numfmt --to=iec "$final_sz" 2>/dev/null || echo "$final_sz bytes"))"
+
+            if [ "$do_copy" = true ] && [ -n "$ORIG_IMG_PATH" ] && [ -f "$ORIG_IMG_PATH" ] && [ "$out_img" != "$ORIG_IMG_PATH" ]; then
                 cp -f "$out_img" "$ORIG_IMG_PATH"
-                echo "[✓] Updated original: $ORIG_IMG_PATH"
+                echo "    [->] Updated original: $ORIG_IMG_PATH"
             fi
+            success_count=$((success_count + 1))
+        else
+            echo "[!] Repacking failed for $(basename "$cur_dir")."
+            fail_count=$((fail_count + 1))
         fi
-    else
-        echo "[!] Repacking partition image failed."
-    fi
+    done
+
+    echo ""
+    echo "=========================================================="
+    echo "[✓] Finished! Repacked $success_count / $total partition(s)."
+    [ "$fail_count" -gt 0 ] && echo "[!] Failed: $fail_count partition(s)."
+    echo "=========================================================="
     pause
 }
 
