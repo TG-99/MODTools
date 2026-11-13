@@ -1,0 +1,20 @@
+version: 3.1.0-dirty
+apkFileName: Swift Backup_5.1.0-S.apk
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: 26
+  targetSdkVersion: 37
+versionInfo:
+  versionCode: 620
+  versionName: 5.1.0
+resourcesInfo:
+  packageId: 127
+doNotCompress:
+- arsc
+- ogg
+- png
+- webp
+- assets/dexopt/baseline.prof
+- assets/dexopt/baseline.profm
