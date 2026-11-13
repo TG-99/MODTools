@@ -831,7 +831,7 @@
     .catch Ljava/lang/Exception; {:try_start_9 .. :try_end_9} :catch_0
 
     :try_start_a
-    const-string v0, "swift-backup-31751.firebaseio.com"
+    const-string v0, "swiftbackup-rir18-default-rtdb.firebaseio.com"
 
     invoke-static {v0}, Ljava/net/InetAddress;->getAllByName(Ljava/lang/String;)[Ljava/net/InetAddress;
 

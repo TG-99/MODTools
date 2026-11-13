@@ -11,7 +11,7 @@
 
 # direct methods
 .method static constructor <clinit>()V
-    .locals 1
+    .locals 2
 
     sget-object v0, Lorg/swiftapps/swiftbackup/SwiftApp;->d:Lorg/swiftapps/swiftbackup/SwiftApp$Companion;
 
@@ -19,7 +19,13 @@
 
     move-result-object v0
 
-    invoke-virtual {v0}, Lorg/swiftapps/swiftbackup/SwiftApp;->getGoogleAuthAndroidClientId()Ljava/lang/String;
+    const-string v1, "default_web_client_id"
+
+    invoke-static {v1}, Landroid/preference/SettingsHelper;->getStringIdentifier(Ljava/lang/String;)I
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
     move-result-object v0
 

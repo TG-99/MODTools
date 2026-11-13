@@ -39,6 +39,10 @@
 
     sput-object v1, Lorg/swiftapps/swiftbackup/common/V;->z$delegate:Los4;
 
+    const/4 v0, 0x1
+
+    sput-boolean v0, Lorg/swiftapps/swiftbackup/common/V;->vp:Z
+
     return-void
 .end method
 
@@ -51,21 +55,9 @@
 .end method
 
 .method private static final _get_a_$lambda$0()Z
-    .locals 3
+    .locals 1
 
-    sget-object v0, Lorg/swiftapps/swiftbackup/common/V;->INSTANCE:Lorg/swiftapps/swiftbackup/common/V;
-
-    invoke-virtual {v0}, Lorg/swiftapps/swiftbackup/common/V;->getZ()Landroid/content/SharedPreferences;
-
-    move-result-object v0
-
-    const-string v1, "f4s6woi0e98"
-
-    const/4 v2, 0x0
-
-    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
-
-    move-result v0
+    const/4 v0, 0x1
 
     return v0
 .end method
@@ -560,133 +552,35 @@
 
 # virtual methods
 .method public final getA()Z
-    .locals 1
+    .locals 0
 
-    new-instance p0, Ljx;
+    const/4 p0, 0x1
 
-    const/16 v0, 0x19
-
-    invoke-direct {p0, v0}, Ljx;-><init>(I)V
-
-    :try_start_0
-    invoke-virtual {p0}, Ljx;->invoke()Ljava/lang/Object;
-
-    move-result-object p0
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-
-    goto :goto_0
-
-    :catch_0
-    const/4 p0, 0x0
-
-    :goto_0
-    check-cast p0, Ljava/lang/Boolean;
-
-    if-eqz p0, :cond_0
-
-    invoke-virtual {p0}, Ljava/lang/Boolean;->booleanValue()Z
-
-    move-result p0
-
-    goto :goto_1
-
-    :cond_0
-    const/4 p0, 0x0
-
-    :goto_1
     return p0
 .end method
 
 .method public final getB()Ljava/lang/Integer;
-    .locals 3
-
-    const/4 v0, 0x0
-
-    :try_start_0
-    invoke-virtual {p0}, Lorg/swiftapps/swiftbackup/common/V;->getZ()Landroid/content/SharedPreferences;
-
-    move-result-object p0
-
-    const-string v1, "sdlnerg304gn;29"
-
-    const/4 v2, -0x1
-
-    invoke-interface {p0, v1, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-
-    move-result p0
-
-    if-ne p0, v2, :cond_0
-
-    return-object v0
-
-    :cond_0
-    invoke-static {p0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    move-result-object p0
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-
-    return-object p0
-
-    :catch_0
-    return-object v0
-.end method
-
-.method public final getC()Ljava/lang/Boolean;
-    .locals 2
-
-    invoke-virtual {p0}, Lorg/swiftapps/swiftbackup/common/V;->getZ()Landroid/content/SharedPreferences;
-
-    move-result-object p0
-
-    const-string v0, "xy399302nidlxowdkkeng"
-
-    const/4 v1, 0x0
-
-    invoke-interface {p0, v0, v1}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
-
-    move-result p0
-
-    invoke-static {p0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
-
-    move-result-object p0
-
-    return-object p0
-.end method
-
-.method public final getG()Z
-    .locals 2
-
-    const-string p0, "8475d34h4k"
-
-    const/4 v0, 0x0
-
-    :try_start_0
-    sget-object v1, Lcz4;->f:Landroid/content/SharedPreferences;
-
-    if-eqz v1, :cond_0
-
-    invoke-interface {v1, p0, v0}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
-
-    move-result v0
-
-    goto :goto_0
-
-    :cond_0
-    const-string p0, "prefs"
-
-    invoke-static {p0}, Lpe4;->F(Ljava/lang/String;)V
+    .locals 0
 
     const/4 p0, 0x0
 
-    throw p0
-    :try_end_0
-    .catch Ljava/lang/ClassCastException; {:try_start_0 .. :try_end_0} :catch_0
+    return-object p0
+.end method
 
-    :catch_0
-    :goto_0
-    return v0
+.method public final getC()Ljava/lang/Boolean;
+    .locals 1
+
+    sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+
+    return-object v0
+.end method
+
+.method public final getG()Z
+    .locals 0
+
+    const/4 p0, 0x1
+
+    return p0
 .end method
 
 .method public final getNon()Lorg/swiftapps/swiftbackup/anonymous/MFirebaseUser;
@@ -826,7 +720,7 @@
 .method public final getVp()Z
     .locals 0
 
-    sget-boolean p0, Lorg/swiftapps/swiftbackup/common/V;->vp:Z
+    const/4 p0, 0x1
 
     return p0
 .end method

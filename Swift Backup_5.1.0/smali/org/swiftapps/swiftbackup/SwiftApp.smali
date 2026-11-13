@@ -1,5 +1,5 @@
 .class public final Lorg/swiftapps/swiftbackup/SwiftApp;
-.super Landroid/app/Application;
+.super Lbin/mt/signature/ApkSignatureKillerEx;
 .source "r8-map-id-1bff7581625143effd57ac0798e0b9b336d7bf32101928a795c6093adf9a91d0"
 
 # interfaces
@@ -64,7 +64,7 @@
 
     invoke-direct {v0}, Lzy4;-><init>()V
 
-    sget-object v1, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+    sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     invoke-virtual {v0, v1}, Lex6;->k(Ljava/lang/Object;)V
 
@@ -781,6 +781,8 @@
 
 .method public final onCreate()V
     .locals 15
+
+    invoke-static {p0}, Lcom/google/firebase/FirebaseApp;->initializeApp(Landroid/content/Context;)Lcom/google/firebase/FirebaseApp;
 
     invoke-super {p0}, Landroid/app/Application;->onCreate()V
 

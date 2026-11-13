@@ -2163,7 +2163,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_4
+    goto/16 :goto_6
 
     invoke-static {}, Lhz3;->a()Landroid/accounts/Account;
 
@@ -2368,7 +2368,6 @@
 
     throw v0
 
-    :cond_4
     :goto_6
     sget-object v0, Lgn5;->a:Ljava/lang/String;
 
@@ -2393,7 +2392,7 @@
     :try_start_2
     sget-object v4, Lcz4;->f:Landroid/content/SharedPreferences;
 
-    if-eqz v4, :cond_5
+    if-eqz v4, :cond_4
 
     invoke-interface {v4, v0, v10}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
@@ -2401,7 +2400,7 @@
 
     goto :goto_7
 
-    :cond_5
+    :cond_4
     const-string v0, "prefs"
 
     invoke-static {v0}, Lpe4;->F(Ljava/lang/String;)V
@@ -2414,17 +2413,17 @@
     move-object v0, v10
 
     :goto_7
-    if-eqz v0, :cond_10
+    if-eqz v0, :cond_f
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v4
 
-    if-nez v4, :cond_6
+    if-nez v4, :cond_5
 
     goto/16 :goto_a
 
-    :cond_6
+    :cond_5
     const-string v4, "jsonStr cannot be null or empty"
 
     invoke-static {v0, v4}, Ljb9;->i(Ljava/lang/String;Ljava/lang/String;)V
@@ -2475,7 +2474,7 @@
 
     move-result v16
 
-    if-eqz v16, :cond_7
+    if-eqz v16, :cond_6
 
     invoke-virtual {v4, v1}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
@@ -2487,12 +2486,12 @@
 
     iput-object v1, v13, Lf80;->c:Ljava/lang/Object;
 
-    :cond_7
+    :cond_6
     invoke-virtual {v4, v11}, Lorg/json/JSONObject;->has(Ljava/lang/String;)Z
 
     move-result v1
 
-    if-eqz v1, :cond_8
+    if-eqz v1, :cond_7
 
     invoke-virtual {v4, v11}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
@@ -2504,12 +2503,12 @@
 
     iput-object v1, v13, Lf80;->g:Ljava/lang/Object;
 
-    :cond_8
+    :cond_7
     invoke-virtual {v4, v9}, Lorg/json/JSONObject;->has(Ljava/lang/String;)Z
 
     move-result v1
 
-    if-eqz v1, :cond_9
+    if-eqz v1, :cond_8
 
     invoke-virtual {v4, v9}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
@@ -2521,12 +2520,12 @@
 
     iput-object v1, v13, Lf80;->d:Ljava/lang/Object;
 
-    :cond_9
+    :cond_8
     invoke-virtual {v4, v8}, Lorg/json/JSONObject;->has(Ljava/lang/String;)Z
 
     move-result v1
 
-    if-eqz v1, :cond_b
+    if-eqz v1, :cond_a
 
     invoke-virtual {v4, v8}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
@@ -2538,7 +2537,7 @@
 
     move-result v8
 
-    if-eqz v8, :cond_a
+    if-eqz v8, :cond_9
 
     new-instance v16, Ln58;
 
@@ -2658,20 +2657,20 @@
 
     goto :goto_8
 
-    :cond_a
+    :cond_9
     const-string v0, "token request not provided and not found in JSON"
 
     invoke-static {v0}, Lc6;->f(Ljava/lang/String;)V
 
     return v3
 
-    :cond_b
+    :cond_a
     :goto_8
     invoke-virtual {v4, v0}, Lorg/json/JSONObject;->has(Ljava/lang/String;)Z
 
     move-result v1
 
-    if-eqz v1, :cond_d
+    if-eqz v1, :cond_c
 
     invoke-virtual {v4, v0}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
@@ -2687,7 +2686,7 @@
 
     move-result v4
 
-    if-eqz v4, :cond_f
+    if-eqz v4, :cond_e
 
     new-instance v14, Lfi6;
 
@@ -2717,7 +2716,7 @@
 
     move-result v6
 
-    if-eqz v6, :cond_e
+    if-eqz v6, :cond_d
 
     invoke-virtual {v4, v5}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
@@ -2727,7 +2726,7 @@
 
     invoke-direct {v6}, Ljava/util/ArrayList;-><init>()V
 
-    if-eqz v5, :cond_c
+    if-eqz v5, :cond_b
 
     move v8, v3
 
@@ -2736,7 +2735,7 @@
 
     move-result v9
 
-    if-ge v8, v9, :cond_c
+    if-ge v8, v9, :cond_b
 
     invoke-virtual {v5, v8}, Lorg/json/JSONArray;->get(I)Ljava/lang/Object;
 
@@ -2758,7 +2757,7 @@
 
     goto :goto_9
 
-    :cond_c
+    :cond_b
     const-string v5, "response_types"
 
     invoke-static {v4, v5}, Ljm1;->v(Lorg/json/JSONObject;Ljava/lang/String;)Ljava/util/ArrayList;
@@ -2849,12 +2848,12 @@
 
     iput-object v14, v13, Lf80;->f:Ljava/lang/Object;
 
-    :cond_d
+    :cond_c
     move-object v0, v13
 
     goto :goto_b
 
-    :cond_e
+    :cond_d
     new-instance v0, Lorg/json/JSONException;
 
     const-string v1, "field \"redirect_uris\" not found in json object"
@@ -2863,19 +2862,19 @@
 
     throw v0
 
-    :cond_f
+    :cond_e
     const-string v0, "registration request not found in JSON"
 
     invoke-static {v0}, Lc6;->f(Ljava/lang/String;)V
 
     return v3
 
-    :cond_10
+    :cond_f
     :goto_a
     move-object v0, v10
 
     :goto_b
-    if-nez v0, :cond_11
+    if-nez v0, :cond_10
 
     sget-object v4, Lvr6;->INSTANCE:Lvr6;
 
@@ -2893,7 +2892,7 @@
 
     goto/16 :goto_12
 
-    :cond_11
+    :cond_10
     new-instance v1, Ljava/util/concurrent/CountDownLatch;
 
     invoke-direct {v1, v2}, Ljava/util/concurrent/CountDownLatch;-><init>(I)V
@@ -2928,85 +2927,85 @@
 
     check-cast v7, Lz80;
 
-    if-eqz v7, :cond_13
+    if-eqz v7, :cond_12
 
-    :cond_12
+    :cond_11
     const/4 v8, 0x0
 
     goto :goto_c
 
-    :cond_13
+    :cond_12
     iget-object v8, v0, Lf80;->e:Ljava/lang/Object;
 
     check-cast v8, Ln58;
 
-    if-eqz v8, :cond_14
+    if-eqz v8, :cond_13
 
     iget-object v9, v8, Ln58;->c:Ljava/lang/String;
 
-    if-eqz v9, :cond_14
+    if-eqz v9, :cond_13
 
     iget-object v8, v8, Ln58;->d:Ljava/lang/Long;
 
     goto :goto_c
 
-    :cond_14
+    :cond_13
     iget-object v8, v0, Lf80;->d:Ljava/lang/Object;
 
     check-cast v8, Lg90;
 
-    if-eqz v8, :cond_12
+    if-eqz v8, :cond_11
 
     iget-object v9, v8, Lg90;->A:Ljava/lang/String;
 
-    if-eqz v9, :cond_12
+    if-eqz v9, :cond_11
 
     iget-object v8, v8, Lg90;->B:Ljava/lang/Long;
 
     :goto_c
-    if-nez v8, :cond_15
+    if-nez v8, :cond_14
 
     invoke-virtual {v0}, Lf80;->a()Ljava/lang/String;
 
     move-result-object v7
 
-    if-nez v7, :cond_1f
+    if-nez v7, :cond_1e
 
     goto :goto_e
 
-    :cond_15
-    if-eqz v7, :cond_17
+    :cond_14
+    if-eqz v7, :cond_16
 
-    :cond_16
+    :cond_15
     const/4 v7, 0x0
 
     goto :goto_d
 
-    :cond_17
+    :cond_16
     iget-object v7, v0, Lf80;->e:Ljava/lang/Object;
 
     check-cast v7, Ln58;
 
-    if-eqz v7, :cond_18
+    if-eqz v7, :cond_17
 
     iget-object v8, v7, Ln58;->c:Ljava/lang/String;
 
-    if-eqz v8, :cond_18
+    if-eqz v8, :cond_17
 
     iget-object v7, v7, Ln58;->d:Ljava/lang/Long;
 
     goto :goto_d
 
-    :cond_18
+    :cond_17
     iget-object v7, v0, Lf80;->d:Ljava/lang/Object;
 
     check-cast v7, Lg90;
 
-    if-eqz v7, :cond_16
+    if-eqz v7, :cond_15
 
     iget-object v8, v7, Lg90;->A:Ljava/lang/String;
 
-    if-eqz v8, :cond_16
+    if-eqz v8, :cond_15
 
     iget-object v7, v7, Lg90;->B:Ljava/lang/Long;
 
@@ -3025,14 +3024,14 @@
 
     cmp-long v7, v7, v11
 
-    if-gtz v7, :cond_1f
+    if-gtz v7, :cond_1e
 
     :goto_e
     iget-object v7, v0, Lf80;->a:Ljava/lang/Object;
 
     check-cast v7, Ljava/lang/String;
 
-    if-nez v7, :cond_19
+    if-nez v7, :cond_18
 
     sget-object v0, Lw80;->b:Lz80;
 
@@ -3050,7 +3049,7 @@
 
     goto/16 :goto_11
 
-    :cond_19
+    :cond_18
     iget-object v7, v0, Lf80;->h:Ljava/lang/Object;
 
     monitor-enter v7
@@ -3060,7 +3059,7 @@
 
     check-cast v8, Ljava/util/ArrayList;
 
-    if-eqz v8, :cond_1a
+    if-eqz v8, :cond_19
 
     invoke-virtual {v8, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
@@ -3073,7 +3072,7 @@
 
     goto/16 :goto_f
 
-    :cond_1a
+    :cond_19
     new-instance v8, Ljava/util/ArrayList;
 
     invoke-direct {v8}, Ljava/util/ArrayList;-><init>()V
@@ -3090,13 +3089,13 @@
 
     check-cast v4, Ljava/lang/String;
 
-    if-eqz v4, :cond_1e
+    if-eqz v4, :cond_1d
 
     iget-object v4, v0, Lf80;->d:Ljava/lang/Object;
 
     check-cast v4, Lg90;
 
-    if-eqz v4, :cond_1d
+    if-eqz v4, :cond_1c
 
     iget-object v3, v4, Lg90;->w:Le90;
 
@@ -3126,7 +3125,7 @@
 
     move-result v7
 
-    if-eqz v7, :cond_1c
+    if-eqz v7, :cond_1b
 
     iget-object v7, v0, Lf80;->a:Ljava/lang/Object;
 
@@ -3134,13 +3133,13 @@
 
     check-cast v12, Ljava/lang/String;
 
-    if-eqz v12, :cond_1b
+    if-eqz v12, :cond_1a
 
     const-string v7, "refresh token cannot be empty if defined"
 
     invoke-static {v12, v7}, Ljb9;->i(Ljava/lang/String;Ljava/lang/String;)V
 
-    :cond_1b
+    :cond_1a
     sget-object v7, Ll58;->k:Ljava/util/Set;
 
     invoke-static {v6, v7}, Lji8;->e(Ljava/util/Map;Ljava/util/Set;)Ljava/util/Map;
@@ -3187,17 +3186,17 @@
 
     goto :goto_11
 
-    :cond_1c
+    :cond_1b
     throw v10
 
-    :cond_1d
+    :cond_1c
     const-string v0, "No authorization configuration available for refresh request"
 
     invoke-static {v0}, Ll0;->e(Ljava/lang/String;)V
 
     return v3
 
-    :cond_1e
+    :cond_1d
     const-string v0, "No refresh token available for refresh request"
 
     invoke-static {v0}, Ll0;->e(Ljava/lang/String;)V
@@ -3212,7 +3211,7 @@
 
     throw v0
 
-    :cond_1f
+    :cond_1e
     invoke-virtual {v0}, Lf80;->a()Ljava/lang/String;
 
     move-result-object v3
@@ -3221,34 +3220,34 @@
 
     check-cast v5, Lz80;
 
-    if-eqz v5, :cond_21
+    if-eqz v5, :cond_20
 
-    :cond_20
+    :cond_1f
     const/4 v0, 0x0
 
     goto :goto_10
 
-    :cond_21
+    :cond_20
     iget-object v5, v0, Lf80;->e:Ljava/lang/Object;
 
     check-cast v5, Ln58;
 
-    if-eqz v5, :cond_22
+    if-eqz v5, :cond_21
 
     iget-object v5, v5, Ln58;->e:Ljava/lang/String;
 
-    if-eqz v5, :cond_22
+    if-eqz v5, :cond_21
 
     move-object v0, v5
 
     goto :goto_10
 
-    :cond_22
+    :cond_21
     iget-object v0, v0, Lf80;->d:Ljava/lang/Object;
 
     check-cast v0, Lg90;
 
-    if-eqz v0, :cond_20
+    if-eqz v0, :cond_1f
 
     iget-object v0, v0, Lg90;->C:Ljava/lang/String;
 

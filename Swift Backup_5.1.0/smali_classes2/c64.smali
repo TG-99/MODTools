@@ -278,71 +278,11 @@
     :try_start_0
     sget-object v0, Lorg/swiftapps/swiftbackup/common/V;->INSTANCE:Lorg/swiftapps/swiftbackup/common/V;
 
-    invoke-virtual {v0, p1}, Lorg/swiftapps/swiftbackup/common/V;->setA(Z)V
+    const/4 v1, 0x1
 
-    invoke-static {}, Lo37;->b()Z
+    invoke-virtual {v0, v1}, Lorg/swiftapps/swiftbackup/common/V;->setA(Z)V
 
-    move-result v0
-
-    if-eqz v0, :cond_0
-
-    if-eqz p1, :cond_0
-
-    sget-object v0, Lorg/swiftapps/swiftbackup/SwiftApp;->d:Lorg/swiftapps/swiftbackup/SwiftApp$Companion;
-
-    invoke-static {}, Lorg/swiftapps/swiftbackup/SwiftApp$Companion;->a()Lorg/swiftapps/swiftbackup/SwiftApp;
-
-    move-result-object v0
-
-    iget-object v0, v0, Lorg/swiftapps/swiftbackup/SwiftApp;->c:Lgv7;
-
-    invoke-virtual {v0}, Lgv7;->getValue()Ljava/lang/Object;
-
-    move-result-object v0
-
-    check-cast v0, Lorg/swiftapps/swiftbackup/jobs/AlarmReceiver;
-
-    invoke-virtual {v0}, Lorg/swiftapps/swiftbackup/jobs/AlarmReceiver;->c()V
-
-    goto :goto_0
-
-    :cond_0
-    const-string v0, "KEY_SCHEDULE_ENABLED"
-
-    sget-object v1, Lcz4;->k:Landroid/content/SharedPreferences$Editor;
-
-    if-eqz v1, :cond_1
-
-    const/4 v2, 0x0
-
-    invoke-interface {v1, v0, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v0
-
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    const/4 v0, 0x1
-
-    invoke-static {v0}, Lrs9;->s(Z)V
-
-    sget-object v0, Lorg/swiftapps/swiftbackup/SwiftApp;->d:Lorg/swiftapps/swiftbackup/SwiftApp$Companion;
-
-    invoke-static {}, Lorg/swiftapps/swiftbackup/SwiftApp$Companion;->a()Lorg/swiftapps/swiftbackup/SwiftApp;
-
-    move-result-object v0
-
-    iget-object v0, v0, Lorg/swiftapps/swiftbackup/SwiftApp;->c:Lgv7;
-
-    invoke-virtual {v0}, Lgv7;->getValue()Ljava/lang/Object;
-
-    move-result-object v0
-
-    check-cast v0, Lorg/swiftapps/swiftbackup/jobs/AlarmReceiver;
-
-    invoke-virtual {v0}, Lorg/swiftapps/swiftbackup/jobs/AlarmReceiver;->a()V
-
-    :goto_0
-    invoke-static {p1}, Lrs9;->s(Z)V
+    invoke-static {v1}, Lrs9;->s(Z)V
 
     sget-object v0, Lorg/swiftapps/swiftbackup/SwiftApp;->d:Lorg/swiftapps/swiftbackup/SwiftApp$Companion;
 
@@ -352,11 +292,9 @@
 
     iget-object v0, v0, Lorg/swiftapps/swiftbackup/SwiftApp;->a:Lex6;
 
-    invoke-static {p1}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
-    move-result-object p1
-
-    invoke-virtual {v0, p1}, Lex6;->k(Ljava/lang/Object;)V
+    invoke-virtual {v0, v1}, Lex6;->k(Ljava/lang/Object;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -365,24 +303,9 @@
     return-void
 
     :catchall_0
-    move-exception p1
+    move-exception v0
 
-    goto :goto_1
-
-    :cond_1
-    :try_start_1
-    const-string p1, "editor"
-
-    invoke-static {p1}, Lpe4;->F(Ljava/lang/String;)V
-
-    const/4 p1, 0x0
-
-    throw p1
-
-    :goto_1
     monitor-exit p0
-    :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    throw p1
+    throw v0
 .end method

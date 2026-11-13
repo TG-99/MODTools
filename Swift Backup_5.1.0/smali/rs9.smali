@@ -1506,6 +1506,8 @@
 .method public static s(Z)V
     .locals 9
 
+    const/4 p0, 0x1
+
     sget-object v0, Lorg/swiftapps/swiftbackup/SwiftApp;->d:Lorg/swiftapps/swiftbackup/SwiftApp$Companion;
 
     invoke-static {}, Lorg/swiftapps/swiftbackup/SwiftApp$Companion;->c()Landroid/content/Context;

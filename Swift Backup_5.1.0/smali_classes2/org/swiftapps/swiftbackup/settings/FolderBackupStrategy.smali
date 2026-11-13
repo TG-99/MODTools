@@ -244,6 +244,10 @@
 .method public final isPremium()Z
     .locals 0
 
+    const/4 p0, 0x1
+
+    return p0
+
     iget-boolean p0, p0, Lorg/swiftapps/swiftbackup/settings/FolderBackupStrategy;->isPremium:Z
 
     return p0

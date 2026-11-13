@@ -79,7 +79,7 @@
 .end method
 
 .method public static final N(Lorg/swiftapps/swiftbackup/cloud/connect/GmsSignInActivity;)Lzv3;
-    .locals 2
+    .locals 3
 
     sget-object p0, Lorg/swiftapps/swiftbackup/SwiftApp;->d:Lorg/swiftapps/swiftbackup/SwiftApp$Companion;
 
@@ -87,7 +87,13 @@
 
     move-result-object p0
 
-    invoke-virtual {p0}, Lorg/swiftapps/swiftbackup/SwiftApp;->getGoogleAuthWebClientId()Ljava/lang/String;
+    const-string v2, "default_web_client_id"
+
+    invoke-static {v2}, Landroid/preference/SettingsHelper;->getStringIdentifier(Ljava/lang/String;)I
+
+    move-result v2
+
+    invoke-virtual {p0, v2}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
     move-result-object p0
 

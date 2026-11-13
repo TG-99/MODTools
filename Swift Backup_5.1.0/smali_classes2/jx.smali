@@ -2032,7 +2032,7 @@
 
     invoke-virtual {v5}, Lxa4;->isLifetime()Z
 
-    move-result v5
+    const/4 v5, 0x1
 
     if-eqz v5, :cond_61
 

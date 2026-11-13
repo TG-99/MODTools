@@ -589,7 +589,7 @@ No app-specific firewall rule was found for the resolved Firebase address(es): %
     <string name="firebase_backend_diagnostics_workaround_allowlist">Allowlist swift-backup-31751.firebaseio.com or *.firebaseio.com.</string>
     <string name="firebase_backend_diagnostics_workaround_disable_filters">Temporarily disable Private DNS, ad blockers, VPN, DNS filtering, or firewall rules.</string>
     <string name="firebase_backend_diagnostics_workaround_network_vpn">Use a different network, or use a VPN if Firebase is blocked in your region.</string>
-    <string name="firebase_database_url">https://swift-backup-31751.firebaseio.com</string>
+    <string name="firebase_database_url">https://swiftbackup-rir18-default-rtdb.firebaseio.com</string>
     <string name="folder">Folder</string>
     <string name="folder_already_exists">Folder already exists!</string>
     <string name="folder_backup">Folder backup</string>
@@ -634,15 +634,15 @@ You can still continue, but it may be harder to tell them apart."</string>
     <string name="from_cloud">From cloud</string>
     <string name="from_device">From device</string>
     <string name="ftp">FTP</string>
-    <string name="gcm_defaultSenderId">65312358122</string>
+    <string name="gcm_defaultSenderId">222515037486</string>
     <string name="general">General</string>
     <string name="get_in_touch">Email, Telegram</string>
     <string name="get_premium">Get premium</string>
     <string name="getting_started">Getting started!</string>
-    <string name="google_api_key">AIzaSyAz1CRU8T8s6bobSAXv9IZNkEv3V5yeY1s</string>
-    <string name="google_app_id">1:65312358122:android:ea39a9e3952e6522</string>
+    <string name="google_api_key">AIzaSyDYgWqBSu8_GEiYOMwrWHQ8RW2Qao-Ou6Y</string>
+    <string name="google_app_id">1:222515037486:android:af2d0552561108af26e6bf</string>
     <string name="google_drive">Google Drive</string>
-    <string name="google_storage_bucket">swift-backup-31751.appspot.com</string>
+    <string name="google_storage_bucket">swiftbackup-rir18.firebasestorage.app</string>
     <string name="got_it">Got it</string>
     <string name="grant_notifications_permission">Grant Notifications permission</string>
     <string name="grant_permissions">Grant permissions</string>
@@ -1003,7 +1003,7 @@ When you setup Swift Backup, you need to enter your password again so it can dec
     <string name="private_key_passphrase">Key passphrase</string>
     <string name="processing">Processing</string>
     <string name="processing_please_wait">Processing, please wait as this may take a while…</string>
-    <string name="project_id">swift-backup-31751</string>
+    <string name="project_id">swiftbackup-rir18</string>
     <string name="protect_backup">Protect backup</string>
     <string name="protected_backup">Protected backup</string>
     <string name="protected_backup_description">"Protected backups are backups that you want to keep safe from updates and deletion.
@@ -1428,4 +1428,6 @@ Solution: Format your storage with exFAT and use a kernel that supports mounting
     <string name="yubikit_prompt_plug_in">Connect your YubiKey.</string>
     <string name="yubikit_prompt_plug_in_or_tap">Hold your YubiKey flat against the back of your device, or connect it via USB.</string>
     <string name="yubikit_prompt_wait">Please wait…</string>
+    <string name="google_crash_reporting_api_key">AIzaSyDYgWqBSu8_GEiYOMwrWHQ8RW2Qao-Ou6Y</string>
+    <string name="default_web_client_id">222515037486-sipq4veskrhor2bf1a0pkm1m0t858b71.apps.googleusercontent.com</string>
 </resources>

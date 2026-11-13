@@ -1129,7 +1129,7 @@
 .method public final isPurchased()Z
     .locals 0
 
-    iget-boolean p0, p0, Lxa4;->isPurchased:Z
+    const/4 p0, 0x1
 
     return p0
 .end method
