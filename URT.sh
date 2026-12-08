@@ -61,14 +61,27 @@ parse_selection() {
     fi
 }
 
+install_jar_wrapper() {
+    local bin_name="$1"
+    local jar_name="$2"
+    local wrapper_path="$INSTALL_DIR/$bin_name"
+    local script_content
+
+    script_content="#!/usr/bin/env bash
+exec java -jar \"\$(dirname \"\$(readlink -f \"\$0\" 2>/dev/null || echo \"\$0\")\")/${jar_name}\" \"\$@\""
+
+    printf '%s\n' "$script_content" | sudo tee "$wrapper_path" >/dev/null 2>&1 || printf '%s\n' "$script_content" > "$wrapper_path"
+    sudo chmod +x "$wrapper_path" 2>/dev/null || chmod +x "$wrapper_path" 2>/dev/null || true
+}
+
 install_dependencies() {
     log_info "Updating system packages and installing prerequisites..."
     if command -v apt-get >/dev/null 2>&1; then
-        sudo apt-get update && sudo apt-get install -y default-jre unzip zip zipalign curl jq
+        sudo apt-get update && sudo apt-get install -y default-jre unzip zip zipalign apksigner curl jq
     elif command -v apt >/dev/null 2>&1; then
-        sudo apt update && sudo apt install -y default-jre unzip zip zipalign curl jq
+        sudo apt update && sudo apt install -y default-jre unzip zip zipalign apksigner curl jq
     else
-        log_warn "apt package manager not found. Please ensure Java, unzip, zip, zipalign, curl, and jq are installed manually."
+        log_warn "apt package manager not found. Please ensure Java, unzip, zip, zipalign, apksigner, curl, and jq are installed manually."
     fi
 
     INSTALL_DIR="${INSTALL_DIR:-/usr/local/bin}"
@@ -83,29 +96,141 @@ install_dependencies() {
     log_info "Downloading smali from: $smali_url"
     sudo curl -fL -o "$INSTALL_DIR/smali.jar" "$smali_url" 2>/dev/null || curl -fL -o "$INSTALL_DIR/smali.jar" "$smali_url"
 
+    local apkeditor_url="https://github.com/REAndroid/APKEditor/releases/download/V1.4.9/APKEditor-1.4.9.jar"
+    log_info "Downloading APKEditor from: $apkeditor_url"
+    sudo curl -fL -o "$INSTALL_DIR/APKEditor.jar" "$apkeditor_url" 2>/dev/null || curl -fL -o "$INSTALL_DIR/APKEditor.jar" "$apkeditor_url"
+
     log_info "Creating executable wrappers in $INSTALL_DIR..."
-    local baksmali_wrapper="$INSTALL_DIR/baksmali"
-    local smali_wrapper="$INSTALL_DIR/smali"
+    install_jar_wrapper "baksmali" "baksmali.jar"
+    install_jar_wrapper "smali" "smali.jar"
+    if [ -f "$INSTALL_DIR/APKEditor.jar" ]; then
+        install_jar_wrapper "apkeditor" "APKEditor.jar"
+    fi
 
-    sudo bash -c "cat << 'EOF' > '$baksmali_wrapper'
-#!/usr/bin/env bash
-exec java -jar \"\$(dirname \"\$(readlink -f \"\$0\" 2>/dev/null || echo \"\$0\")\")/baksmali.jar\" \"\$@\"
-EOF" 2>/dev/null || cat << 'EOF' > "$baksmali_wrapper"
-#!/usr/bin/env bash
-exec java -jar "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")/baksmali.jar" "$@"
-EOF
-    sudo chmod +x "$baksmali_wrapper" 2>/dev/null || chmod +x "$baksmali_wrapper" 2>/dev/null || true
+    log_success "All dependencies (including smali, baksmali, APKEditor, zipalign & apksigner) successfully installed."
+}
 
-    sudo bash -c "cat << 'EOF' > '$smali_wrapper'
-#!/usr/bin/env bash
-exec java -jar \"\$(dirname \"\$(readlink -f \"\$0\" 2>/dev/null || echo \"\$0\")\")/smali.jar\" \"\$@\"
-EOF" 2>/dev/null || cat << 'EOF' > "$smali_wrapper"
-#!/usr/bin/env bash
-exec java -jar "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")/smali.jar" "$@"
-EOF
-    sudo chmod +x "$smali_wrapper" 2>/dev/null || chmod +x "$smali_wrapper" 2>/dev/null || true
+ensure_signing_keystore() {
+    local ks_path="$1"
+    local key_alias="$2"
+    local store_pass="$3"
+    local key_pass="$4"
 
-    log_success "All dependencies (including smali & baksmali) successfully installed."
+    if [ -f "$ks_path" ]; then
+        return 0
+    fi
+
+    if [ -n "${URT_KEYSTORE:-}" ]; then
+        log_error "Specified URT_KEYSTORE does not exist: $ks_path"
+        return 1
+    fi
+
+    if ! command -v keytool >/dev/null 2>&1; then
+        log_error "keytool command not found (install default-jre / JDK) to generate signing keystore."
+        return 1
+    fi
+
+    mkdir -p "$(dirname "$ks_path")"
+    log_info "Generating debug signing keystore at $ks_path..."
+    if ! keytool -genkeypair -noprompt \
+        -keystore "$ks_path" \
+        -storetype PKCS12 \
+        -storepass "$store_pass" \
+        -alias "$key_alias" \
+        -keypass "$key_pass" \
+        -keyalg RSA \
+        -keysize 2048 \
+        -validity 10000 \
+        -dname "CN=URT, OU=Android, O=MODTools, L=Unknown, ST=Unknown, C=US" >/dev/null 2>&1; then
+        log_error "Failed to generate signing keystore at $ks_path."
+        return 1
+    fi
+}
+
+align_apk() {
+    local apk_path="$1"
+    local aligned_apk="${apk_path%.*}_aligned.apk"
+
+    if ! command -v zipalign >/dev/null 2>&1; then
+        log_error "zipalign command not found. Run option 1 (Install Dependencies) or install zipalign."
+        return 1
+    fi
+
+    local -a align_flags=(-f -p 4)
+    if zipalign 2>&1 | grep -qE '(^|[[:space:]])-P([[:space:]<]|$)'; then
+        align_flags=(-f -P 16 4)
+        log_info "Aligning $apk_path with 16KB page alignment (-P 16)..."
+    else
+        log_warn "Installed zipalign does not support -P 16; falling back to 4KB page alignment (-p)."
+    fi
+
+    if ! zipalign "${align_flags[@]}" "$apk_path" "$aligned_apk"; then
+        rm -f "$aligned_apk"
+        log_error "zipalign failed for $apk_path."
+        return 1
+    fi
+
+    mv "$aligned_apk" "$apk_path"
+    log_success "APK aligned successfully."
+}
+
+sign_apk() {
+    local apk_path="$1"
+    local signed_apk="${apk_path%.*}_signed.apk"
+
+    if ! command -v apksigner >/dev/null 2>&1; then
+        log_error "apksigner command not found. Run option 1 (Install Dependencies) or install apksigner."
+        return 1
+    fi
+
+    local default_ks_dir="${HOME:-$WORK_DIR}/.urt"
+    local ks_path="${URT_KEYSTORE:-$default_ks_dir/debug.keystore}"
+    local key_alias="${URT_KEY_ALIAS:-urt}"
+    local store_pass="${URT_STORE_PASS:-android}"
+    local key_pass="${URT_KEY_PASS:-android}"
+
+    ensure_signing_keystore "$ks_path" "$key_alias" "$store_pass" "$key_pass" || return 1
+
+    log_info "Signing $apk_path with apksigner..."
+    if ! apksigner sign \
+        --ks "$ks_path" \
+        --ks-key-alias "$key_alias" \
+        --ks-pass "pass:$store_pass" \
+        --key-pass "pass:$key_pass" \
+        --out "$signed_apk" \
+        "$apk_path"; then
+        rm -f "$signed_apk" "${signed_apk}.idsig"
+        log_error "apksigner failed to sign $apk_path."
+        return 1
+    fi
+
+    rm -f "${signed_apk}.idsig" "${apk_path}.idsig"
+    mv "$signed_apk" "$apk_path"
+
+    if ! apksigner verify "$apk_path" >/dev/null 2>&1; then
+        log_error "apksigner verification failed for $apk_path."
+        return 1
+    fi
+
+    log_success "APK signed and verified successfully."
+}
+
+finalize_apk() {
+    local apk_file="$1"
+    local do_align="${2:-true}"
+    local do_sign="${3:-true}"
+
+    if [ "$do_align" = "true" ]; then
+        align_apk "$apk_file" || return 1
+    else
+        log_info "Skipping zipalign (disabled by user)."
+    fi
+
+    if [ "$do_sign" = "true" ]; then
+        sign_apk "$apk_file" || return 1
+    else
+        log_info "Skipping apksigner (disabled by user)."
+    fi
 }
 
 calc_sha256() {
@@ -167,6 +292,7 @@ unpack_component() {
     local target_dir="$1"
     local file_name="$2"
     local base_name="$3"
+    local apk_mode="${4:-raw}"
     local full_file_path="$target_dir/$file_name"
     local dest_dir="$target_dir/$base_name"
     local hashes_dir="$dest_dir/hashes"
@@ -196,8 +322,32 @@ unpack_component() {
         return 0
     fi
 
-    # Archive (.jar / .apk) Unpack
+    local use_apkeditor=false
+    if [[ "${file_name,,}" =~ \.apk$ ]] && { [ "$apk_mode" = "raw" ] || [ "$apk_mode" = "xml" ]; }; then
+        if ! command -v apkeditor >/dev/null 2>&1; then
+            log_error "apkeditor command not found. Run option 1 (Install Dependencies) or install APKEditor.jar."
+            rm -rf "$dest_dir"
+            return 1
+        fi
+        use_apkeditor=true
+        log_info "Unpacking APK container with APKEditor (-t $apk_mode -dex)..."
+        if ! apkeditor d -f -dex -t "$apk_mode" -i "$full_file_path" -o "$dest_dir/apkeditor"; then
+            log_error "APKEditor failed to decode $file_name."
+            rm -rf "$dest_dir"
+            return 1
+        fi
+        echo "apkeditor:$apk_mode" > "$hashes_dir/unpack_mode"
+    else
+        echo "smali" > "$hashes_dir/unpack_mode"
+    fi
+
+    # Archive (.jar / .apk) DEX Unpack (selective baksmali + SHA-256 baseline)
     if ! unzip -q "$full_file_path" 'classes*.dex' -d "$dest_dir/input" 2>/dev/null; then
+        if [ "$use_apkeditor" = true ]; then
+            log_warn "No classes*.dex found in $file_name (resource-only APKEditor workspace kept)."
+            log_success "Finished unpacking: $file_name -> $dest_dir"
+            return 0
+        fi
         log_warn "No classes*.dex found in $file_name."
         rm -rf "$dest_dir"
         return 0
@@ -226,7 +376,7 @@ unpack_component() {
         count=$((count + 1))
     done
 
-    if [ "$count" -eq 0 ]; then
+    if [ "$count" -eq 0 ] && [ "$use_apkeditor" = false ]; then
         log_warn "No dex files disassembled for $file_name."
         return 0
     fi
@@ -264,13 +414,49 @@ unpack_files() {
         return 0
     fi
 
+    local has_apk=false
+    for idx in $selected_indices; do
+        if [[ "${files[$((idx - 1))],,}" =~ \.apk$ ]]; then
+            has_apk=true
+            break
+        fi
+    done
+
+    local apk_mode="raw"
+    if [ "$has_apk" = true ]; then
+        echo ""
+        echo -e "${CYAN}APK unpack mode: full resource decoding (-t xml) or just smali (-t raw)?${NC}"
+        echo "  [1] Just smali (-t raw)            [APKEditor raw resources + selective baksmali/smali]"
+        echo "  [2] Full resource decoding (-t xml)  [APKEditor XML resources + selective baksmali/smali]"
+        echo "  [c] Cancel"
+        echo ""
+        read -rp "Select APK unpack mode [1-2, or 'c' to cancel]: " mode_choice
+        [[ "$mode_choice" =~ ^[Cc]$ ]] && return 0
+        case "$mode_choice" in
+            1) apk_mode="raw" ;;
+            2) apk_mode="xml" ;;
+            *)
+                log_warn "Invalid mode selection."
+                return 0
+                ;;
+        esac
+    fi
+
+    local had_error=0
     for idx in $selected_indices; do
         local file_name="${files[$((idx - 1))]}"
         local base_name="${file_name%.*}"
-        unpack_component "$WORK_DIR" "$file_name" "$base_name"
+        if ! unpack_component "$WORK_DIR" "$file_name" "$base_name" "$apk_mode"; then
+            had_error=1
+        fi
     done
 
-    log_success "Completed unpacking selected components."
+    if [ "$had_error" -eq 0 ]; then
+        log_success "Completed unpacking selected components."
+    else
+        log_warn "Completed with errors on one or more components."
+        return 1
+    fi
 }
 
 repack_component() {
@@ -278,6 +464,8 @@ repack_component() {
     local file_name="$2"
     local base_name="$3"
     local file_type="$4"
+    local do_align="${5:-true}"
+    local do_sign="${6:-true}"
     local full_file_path="$target_dir/$file_name"
     local work_dir="$target_dir/$base_name"
     local hashes_dir="$work_dir/hashes"
@@ -415,7 +603,12 @@ repack_component() {
         fi
     done
 
-    if [ "$assembled" -eq 0 ]; then
+    local unpack_mode="smali"
+    if [ -f "$hashes_dir/unpack_mode" ]; then
+        unpack_mode=$(cat "$hashes_dir/unpack_mode" 2>/dev/null || echo "smali")
+    fi
+
+    if [ "$assembled" -eq 0 ] && ! { [ "$file_type" = "apk" ] && [[ "$unpack_mode" == apkeditor:* ]] && [ -d "$work_dir/apkeditor" ]; }; then
         log_warn "No smali folders found inside $work_dir. Nothing to assemble."
         return 0
     fi
@@ -448,28 +641,63 @@ repack_component() {
 
     log_info "DEX reassembly summary: ${#modified_dexes[@]} modified (reassembled), ${#untouched_dexes[@]} untouched (verified & preserved)"
 
-    cp "$full_file_path" "$work_dir/output/"
+    local abs_work_dir
+    abs_work_dir=$(readlink -f "$work_dir" 2>/dev/null || (cd "$work_dir" && pwd))
 
-    (
-        cd "$work_dir/output"
-        zip -0 -u "$file_name" classes*.dex >/dev/null
-        if [ "$file_type" = "apk" ]; then
-            log_info "Stripping signature and aligning $file_name..."
-            zip -d "$file_name" \
-                "META-INF/*.SF" \
-                "META-INF/*.RSA" \
-                "META-INF/*.DSA" \
-                "META-INF/*.EC" \
-                "META-INF/MANIFEST.MF" \
-                "META-INF/SIG-*" >/dev/null 2>&1 || true
-            if command -v zipalign >/dev/null 2>&1; then
-                zipalign -f -p 4 "$file_name" "${base_name}_aligned.apk" && mv "${base_name}_aligned.apk" "$file_name"
-                log_success "APK 4-byte page aligned successfully."
-            else
-                log_warn "zipalign command not found. Skipping APK 4-byte page alignment."
+    if [ "$file_type" = "apk" ] && [[ "$unpack_mode" == apkeditor:* ]] && [ -d "$abs_work_dir/apkeditor" ]; then
+        if ! command -v apkeditor >/dev/null 2>&1; then
+            log_error "apkeditor command not found. Run option 1 (Install Dependencies) or install APKEditor.jar."
+            return 1
+        fi
+
+        local apkeditor_dir="$abs_work_dir/apkeditor"
+        local apkeditor_dex_dir=""
+        local found_dex
+        found_dex=$(find "$apkeditor_dir" -maxdepth 4 -type f -name 'classes*.dex' -print -quit 2>/dev/null)
+        if [ -n "$found_dex" ]; then
+            apkeditor_dex_dir=$(dirname "$found_dex")
+            rm -f "$apkeditor_dex_dir"/classes*.dex
+            if ls "$abs_work_dir/output"/classes*.dex >/dev/null 2>&1; then
+                cp "$abs_work_dir/output"/classes*.dex "$apkeditor_dex_dir/"
             fi
         fi
-    )
+
+        log_info "Building APK resources & container with APKEditor..."
+        if ! apkeditor b -f -i "$apkeditor_dir" -o "$abs_work_dir/output/$file_name"; then
+            log_error "APKEditor failed to build $file_name."
+            return 1
+        fi
+
+        if ! (
+            cd "$abs_work_dir/output" || exit 1
+            if [ -z "$apkeditor_dex_dir" ] && ls classes*.dex >/dev/null 2>&1; then
+                if ! zip -0 "$file_name" classes*.dex >/dev/null; then
+                    log_error "Failed to inject classes*.dex into $file_name."
+                    exit 1
+                fi
+            fi
+            finalize_apk "$file_name" "$do_align" "$do_sign" || exit 1
+        ); then
+            log_error "Repack failed for $file_name."
+            return 1
+        fi
+    else
+        cp "$full_file_path" "$abs_work_dir/output/"
+
+        if ! (
+            cd "$abs_work_dir/output" || exit 1
+            if ! zip -0 "$file_name" classes*.dex >/dev/null; then
+                log_error "Failed to update classes*.dex in $file_name."
+                exit 1
+            fi
+            if [ "$file_type" = "apk" ]; then
+                finalize_apk "$file_name" "$do_align" "$do_sign" || exit 1
+            fi
+        ); then
+            log_error "Repack failed for $file_name."
+            return 1
+        fi
+    fi
 
     log_success "Repack complete: $work_dir/output/$file_name"
 }
@@ -488,7 +716,9 @@ repack_files() {
         for s in "$dir"/smali_classes* "$dir"/smali_*; do
             [ -d "$s" ] && has_smali=true && break
         done
-        [ "$has_smali" = false ] && continue
+        if [ "$has_smali" = false ] && [ ! -d "$dir/apkeditor" ]; then
+            continue
+        fi
 
         if [ -f "$WORK_DIR/$base_name.apk" ]; then
             targets+=("$base_name.apk")
@@ -525,14 +755,47 @@ repack_files() {
         return 0
     fi
 
+    local has_apk=false
+    for idx in $selected_indices; do
+        if [ "${file_types[$((idx - 1))]}" = "apk" ]; then
+            has_apk=true
+            break
+        fi
+    done
+
+    local do_align="true"
+    local do_sign="true"
+    if [ "$has_apk" = true ]; then
+        echo ""
+        read -rp "Align repacked APK(s) with zipalign? [Y/n]: " align_choice
+        case "$align_choice" in
+            [Nn]|[Nn][Oo]) do_align="false" ;;
+            *) do_align="true" ;;
+        esac
+
+        read -rp "Sign repacked APK(s) with apksigner? [Y/n]: " sign_choice
+        case "$sign_choice" in
+            [Nn]|[Nn][Oo]) do_sign="false" ;;
+            *) do_sign="true" ;;
+        esac
+    fi
+
+    local had_error=0
     for idx in $selected_indices; do
         local file_name="${targets[$((idx - 1))]}"
         local f_type="${file_types[$((idx - 1))]}"
         local base_name="${file_name%.*}"
-        repack_component "$WORK_DIR" "$file_name" "$base_name" "$f_type"
+        if ! repack_component "$WORK_DIR" "$file_name" "$base_name" "$f_type" "$do_align" "$do_sign"; then
+            had_error=1
+        fi
     done
 
-    log_success "Completed repacking selected components."
+    if [ "$had_error" -eq 0 ]; then
+        log_success "Completed repacking selected components."
+    else
+        log_warn "Completed with errors on one or more components."
+        return 1
+    fi
 }
 
 zip_and_upload() {
