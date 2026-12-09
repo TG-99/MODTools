@@ -68,10 +68,63 @@ install_jar_wrapper() {
     local script_content
 
     script_content="#!/usr/bin/env bash
-exec java -jar \"\$(dirname \"\$(readlink -f \"\$0\" 2>/dev/null || echo \"\$0\")\")/${jar_name}\" \"\$@\""
+exec java \${URT_JAVA_OPTS:-} -jar \"\$(dirname \"\$(readlink -f \"\$0\" 2>/dev/null || echo \"\$0\")\")/${jar_name}\" \"\$@\""
 
     printf '%s\n' "$script_content" | sudo tee "$wrapper_path" >/dev/null 2>&1 || printf '%s\n' "$script_content" > "$wrapper_path"
     sudo chmod +x "$wrapper_path" 2>/dev/null || chmod +x "$wrapper_path" 2>/dev/null || true
+}
+
+get_java_xmx() {
+    if [ -n "${URT_JAVA_XMX:-}" ]; then
+        echo "-Xmx${URT_JAVA_XMX}"
+        return 0
+    fi
+
+    local mem_kb=0
+    if [ -r /proc/meminfo ]; then
+        mem_kb=$(awk '/^MemTotal:/ {print $2; exit}' /proc/meminfo 2>/dev/null || echo 0)
+    fi
+
+    if [[ "$mem_kb" =~ ^[0-9]+$ ]] && [ "$mem_kb" -gt 0 ]; then
+        local mem_mb=$((mem_kb / 1024))
+        local heap_mb=$((mem_mb * 75 / 100))
+        if [ "$heap_mb" -lt 512 ]; then
+            heap_mb=512
+        fi
+        echo "-Xmx${heap_mb}m"
+    else
+        echo "-Xmx2048m"
+    fi
+}
+
+run_apkeditor() {
+    local xmx_flag
+    xmx_flag=$(get_java_xmx)
+
+    local apkeditor_bin
+    apkeditor_bin=$(command -v apkeditor 2>/dev/null || true)
+    local jar_path=""
+
+    if [ -n "$apkeditor_bin" ]; then
+        local resolved_bin
+        resolved_bin=$(readlink -f "$apkeditor_bin" 2>/dev/null || echo "$apkeditor_bin")
+        local bin_dir
+        bin_dir=$(dirname "$resolved_bin")
+        if [ -f "$bin_dir/APKEditor.jar" ]; then
+            jar_path="$bin_dir/APKEditor.jar"
+        fi
+    elif [ -f "${INSTALL_DIR:-/usr/local/bin}/APKEditor.jar" ]; then
+        jar_path="${INSTALL_DIR:-/usr/local/bin}/APKEditor.jar"
+    fi
+
+    if [ -n "$jar_path" ]; then
+        java "$xmx_flag" -jar "$jar_path" "$@"
+    elif [ -n "$apkeditor_bin" ]; then
+        JAVA_TOOL_OPTIONS="$xmx_flag ${JAVA_TOOL_OPTIONS:-}" "$apkeditor_bin" "$@"
+    else
+        log_error "apkeditor command not found. Run option 1 (Install Dependencies) or install APKEditor.jar."
+        return 1
+    fi
 }
 
 install_dependencies() {
@@ -323,20 +376,31 @@ unpack_component() {
     fi
 
     local use_apkeditor=false
-    if [[ "${file_name,,}" =~ \.apk$ ]] && { [ "$apk_mode" = "raw" ] || [ "$apk_mode" = "xml" ]; }; then
-        if ! command -v apkeditor >/dev/null 2>&1; then
+    local apke_type="$apk_mode"
+    [ "$apk_mode" = "xml_res_only" ] && apke_type="xml"
+
+    if [[ "${file_name,,}" =~ \.apk$ ]] && { [ "$apk_mode" = "raw" ] || [ "$apk_mode" = "xml" ] || [ "$apk_mode" = "xml_res_only" ]; }; then
+        if ! command -v apkeditor >/dev/null 2>&1 && [ ! -f "${INSTALL_DIR:-/usr/local/bin}/APKEditor.jar" ]; then
             log_error "apkeditor command not found. Run option 1 (Install Dependencies) or install APKEditor.jar."
             rm -rf "$dest_dir"
             return 1
         fi
         use_apkeditor=true
-        log_info "Unpacking APK container with APKEditor (-t $apk_mode -dex)..."
-        if ! apkeditor d -f -dex -t "$apk_mode" -i "$full_file_path" -o "$dest_dir/apkeditor"; then
+        local xmx_flag
+        xmx_flag=$(get_java_xmx)
+        log_info "Unpacking APK container with APKEditor (-t $apke_type -dex, JVM $xmx_flag)..."
+        if ! run_apkeditor d -f -dex -t "$apke_type" -i "$full_file_path" -o "$dest_dir/apkeditor"; then
             log_error "APKEditor failed to decode $file_name."
+            log_warn "Tip: APKEditor loads resources.arsc into RAM even in -t raw. Set URT_JAVA_XMX (e.g. 3584m) or add swap if heap space is exhausted."
             rm -rf "$dest_dir"
             return 1
         fi
         echo "apkeditor:$apk_mode" > "$hashes_dir/unpack_mode"
+
+        if [ "$apk_mode" = "xml_res_only" ]; then
+            log_success "Finished unpacking resources only (-t xml, DEX skipped): $file_name -> $dest_dir"
+            return 0
+        fi
     else
         echo "smali" > "$hashes_dir/unpack_mode"
     fi
@@ -425,16 +489,18 @@ unpack_files() {
     local apk_mode="raw"
     if [ "$has_apk" = true ]; then
         echo ""
-        echo -e "${CYAN}APK unpack mode: full resource decoding (-t xml) or just smali (-t raw)?${NC}"
-        echo "  [1] Just smali (-t raw)            [APKEditor raw resources + selective baksmali/smali]"
-        echo "  [2] Full resource decoding (-t xml)  [APKEditor XML resources + selective baksmali/smali]"
+        echo -e "${CYAN}APK unpack mode:${NC}"
+        echo "  [1] Just smali (-t raw)                [APKEditor raw resources + selective baksmali/smali]"
+        echo "  [2] Only resource decoding (-t xml)    [APKEditor XML resources only — skip dex disassembly]"
+        echo "  [3] Full resource + smali (-t xml)     [APKEditor XML resources + selective baksmali/smali]"
         echo "  [c] Cancel"
         echo ""
-        read -rp "Select APK unpack mode [1-2, or 'c' to cancel]: " mode_choice
+        read -rp "Select APK unpack mode [1-3, or 'c' to cancel]: " mode_choice
         [[ "$mode_choice" =~ ^[Cc]$ ]] && return 0
         case "$mode_choice" in
             1) apk_mode="raw" ;;
-            2) apk_mode="xml" ;;
+            2) apk_mode="xml_res_only" ;;
+            3) apk_mode="xml" ;;
             *)
                 log_warn "Invalid mode selection."
                 return 0
@@ -639,31 +705,39 @@ repack_component() {
         done
     fi
 
-    log_info "DEX reassembly summary: ${#modified_dexes[@]} modified (reassembled), ${#untouched_dexes[@]} untouched (verified & preserved)"
+    if [ "$unpack_mode" = "apkeditor:xml_res_only" ]; then
+        log_info "Resource-only APKEditor mode: keeping raw DEX files untouched."
+    else
+        log_info "DEX reassembly summary: ${#modified_dexes[@]} modified (reassembled), ${#untouched_dexes[@]} untouched (verified & preserved)"
+    fi
 
     local abs_work_dir
     abs_work_dir=$(readlink -f "$work_dir" 2>/dev/null || (cd "$work_dir" && pwd))
 
     if [ "$file_type" = "apk" ] && [[ "$unpack_mode" == apkeditor:* ]] && [ -d "$abs_work_dir/apkeditor" ]; then
-        if ! command -v apkeditor >/dev/null 2>&1; then
+        if ! command -v apkeditor >/dev/null 2>&1 && [ ! -f "${INSTALL_DIR:-/usr/local/bin}/APKEditor.jar" ]; then
             log_error "apkeditor command not found. Run option 1 (Install Dependencies) or install APKEditor.jar."
             return 1
         fi
 
         local apkeditor_dir="$abs_work_dir/apkeditor"
         local apkeditor_dex_dir=""
-        local found_dex
-        found_dex=$(find "$apkeditor_dir" -maxdepth 4 -type f -name 'classes*.dex' -print -quit 2>/dev/null)
-        if [ -n "$found_dex" ]; then
-            apkeditor_dex_dir=$(dirname "$found_dex")
-            rm -f "$apkeditor_dex_dir"/classes*.dex
-            if ls "$abs_work_dir/output"/classes*.dex >/dev/null 2>&1; then
-                cp "$abs_work_dir/output"/classes*.dex "$apkeditor_dex_dir/"
+        if [ "$unpack_mode" != "apkeditor:xml_res_only" ] && [ "$assembled" -gt 0 ]; then
+            local found_dex
+            found_dex=$(find "$apkeditor_dir" -maxdepth 4 -type f -name 'classes*.dex' -print -quit 2>/dev/null)
+            if [ -n "$found_dex" ]; then
+                apkeditor_dex_dir=$(dirname "$found_dex")
+                rm -f "$apkeditor_dex_dir"/classes*.dex
+                if ls "$abs_work_dir/output"/classes*.dex >/dev/null 2>&1; then
+                    cp "$abs_work_dir/output"/classes*.dex "$apkeditor_dex_dir/"
+                fi
             fi
         fi
 
-        log_info "Building APK resources & container with APKEditor..."
-        if ! apkeditor b -f -i "$apkeditor_dir" -o "$abs_work_dir/output/$file_name"; then
+        local xmx_flag
+        xmx_flag=$(get_java_xmx)
+        log_info "Building APK resources & container with APKEditor (JVM $xmx_flag)..."
+        if ! run_apkeditor b -f -i "$apkeditor_dir" -o "$abs_work_dir/output/$file_name"; then
             log_error "APKEditor failed to build $file_name."
             return 1
         fi
