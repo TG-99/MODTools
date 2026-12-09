@@ -1047,99 +1047,59 @@ get_github_token() {
     return 1
 }
 
-resolve_github_release_dex_url() {
-    local api_url="$1"
-    local fallback_url="$2"
-    local gh_token="$3"
+download_remote_file() {
+    local target_url="$1"
+    local token="$2"
+    local out_target="$3"
 
-    local -a auth_hdr=()
-    if [ -n "$gh_token" ]; then
-        auth_hdr=(-H "Authorization: Bearer $gh_token")
-    fi
-
-    local release_json
-    release_json=$(curl -sSL -H "User-Agent: bash-URT" "${auth_hdr[@]}" "$api_url" 2>/dev/null || true)
-
-    if [ -z "$release_json" ]; then
-        log_warn "Failed to fetch release info from GitHub API. Falling back to direct URL." >&2
-        echo "$fallback_url"
-        return 0
-    fi
-
-    local -a asset_names=()
-    local -a asset_urls=()
-    local -a asset_api_urls=()
-
-    if command -v jq >/dev/null 2>&1; then
-        while IFS='|' read -r aname aurl aapi; do
-            [ -n "$aname" ] && [ -n "$aurl" ] || continue
-            asset_names+=("$aname")
-            asset_urls+=("$aurl")
-            asset_api_urls+=("$aapi")
-        done < <(echo "$release_json" | jq -r '.assets[]? | select(.name | test("\\.dex$"; "i")) | "\(.name)|\(.browser_download_url)|\(.url)"' 2>/dev/null || true)
-    fi
-
-    if [ ${#asset_names[@]} -eq 0 ]; then
-        while read -r aurl; do
-            [ -n "$aurl" ] || continue
-            local aname
-            aname=$(basename "$aurl")
-            asset_names+=("$aname")
-            asset_urls+=("$aurl")
-            asset_api_urls+=("$aurl")
-        done < <(echo "$release_json" | grep -o 'https://github\.com/[^"]*\.dex' || true)
-    fi
-
-    local total_assets=${#asset_names[@]}
-    if [ "$total_assets" -eq 0 ]; then
-        log_warn "No .dex asset found in GitHub release metadata. Falling back to direct URL." >&2
-        echo "$fallback_url"
-        return 0
-    elif [ "$total_assets" -eq 1 ]; then
-        log_info "Found DEX asset in release: ${asset_names[0]}" >&2
-        if [ -n "$gh_token" ] && [ -n "${asset_api_urls[0]}" ] && [[ "${asset_api_urls[0]}" =~ api\.github\.com ]]; then
-            echo "${asset_api_urls[0]}"
-        else
-            echo "${asset_urls[0]}"
+    local -a curl_cmd=(curl -fL --progress-bar -H "User-Agent: bash-URT")
+    if [ -n "$token" ]; then
+        if [[ "$target_url" =~ api\.github\.com/.*/releases/assets/ ]]; then
+            curl_cmd+=(-H "Authorization: Bearer $token" -H "Accept: application/octet-stream")
+        elif [[ "$target_url" =~ api\.github\.com ]]; then
+            curl_cmd+=(-H "Authorization: Bearer $token")
+        elif [[ "$target_url" =~ raw\.githubusercontent\.com ]] || [[ "$target_url" =~ github\.com ]]; then
+            curl_cmd+=(-H "Authorization: token $token")
         fi
-        return 0
-    else
-        echo "" >&2
-        echo -e "${CYAN}Multiple .dex assets found in GitHub release:${NC}" >&2
-        for i in "${!asset_names[@]}"; do
-            printf "  [%2d] %s\n" "$((i + 1))" "${asset_names[$i]}" >&2
-        done
-        echo "" >&2
-        local asset_choice=""
-        if [ -e /dev/tty ]; then
-            read -rp "Select DEX asset to download [1-$total_assets]: " asset_choice </dev/tty
-        else
-            read -rp "Select DEX asset to download [1-$total_assets]: " asset_choice
-        fi
-        local sel_idx=0
-        if [[ "$asset_choice" =~ ^[0-9]+$ ]] && (( asset_choice >= 1 && asset_choice <= total_assets )); then
-            sel_idx=$((asset_choice - 1))
-        else
-            log_warn "Invalid selection. Defaulting to first asset." >&2
-            sel_idx=0
-        fi
-
-        if [ -n "$gh_token" ] && [ -n "${asset_api_urls[$sel_idx]}" ] && [[ "${asset_api_urls[$sel_idx]}" =~ api\.github\.com ]]; then
-            echo "${asset_api_urls[$sel_idx]}"
-        else
-            echo "${asset_urls[$sel_idx]}"
-        fi
-        return 0
     fi
+
+    "${curl_cmd[@]}" -o "$out_target" "$target_url"
 }
 
-download_and_unpack_dex() {
-    if ! command -v baksmali >/dev/null 2>&1; then
-        log_error "baksmali is not installed or not in PATH. Please run option 1 (Install Dependencies) first."
-        return 1
+prompt_github_token() {
+    local input_token=""
+    if [ -e /dev/tty ]; then
+        read -rp "Enter GitHub Personal Access Token (PAT) [or 'c' to cancel]: " input_token </dev/tty
+    else
+        read -rp "Enter GitHub Personal Access Token (PAT) [or 'c' to cancel]: " input_token
     fi
+    [[ "$input_token" =~ ^[Cc]$ ]] && return 1
+    input_token="$(echo "$input_token" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+    [ -n "$input_token" ] || return 1
+    SCRIPT_GH_TOKEN="$input_token"
+    echo "$input_token"
+}
 
-    # Find candidate workspace directories
+github_api_fetch() {
+    local api_url="$1"
+    local token="${2:-}"
+    local -a auth_hdr=()
+    [ -n "$token" ] && auth_hdr=(-H "Authorization: Bearer $token")
+
+    local resp
+    resp=$(curl -fsSL -H "User-Agent: bash-URT" "${auth_hdr[@]}" "$api_url" 2>/dev/null || true)
+    if [ -z "$resp" ] && [ -z "$token" ]; then
+        log_warn "GitHub API lookup failed (repository may be private)." >&2
+        local new_tok
+        new_tok=$(prompt_github_token || true)
+        if [ -n "$new_tok" ]; then
+            resp=$(curl -fsSL -H "User-Agent: bash-URT" -H "Authorization: Bearer $new_tok" "$api_url" 2>/dev/null || true)
+        fi
+    fi
+    echo "$resp"
+}
+
+select_workspace_dir() {
     local -a workspaces=()
     for dir in "$WORK_DIR"/*/; do
         [ -d "$dir" ] || continue
@@ -1150,195 +1110,338 @@ download_and_unpack_dex() {
     local total=${#workspaces[@]}
 
     if [ "$total" -gt 0 ]; then
-        echo ""
-        echo -e "${CYAN}Available workspace folders in '$WORK_DIR':${NC}"
-        for i in "${!workspaces[@]}"; do
-            printf "  [%2d] %s\n" "$((i + 1))" "${workspaces[$i]}"
-        done
-        echo "  [ m] Enter custom directory path manually"
-        echo ""
+        {
+            echo ""
+            echo -e "${CYAN}Available workspace folders in '$WORK_DIR':${NC}"
+            for i in "${!workspaces[@]}"; do
+                printf "  [%2d] %s\n" "$((i + 1))" "${workspaces[$i]}"
+            done
+            echo "  [ m] Enter custom directory path manually"
+            echo ""
+        } >&2
         read -rp "Select target workspace folder [1-$total, 'm', or 'c' to cancel]: " ws_choice
 
-        [[ "$ws_choice" =~ ^[Cc]$ ]] && return 0
+        [[ "$ws_choice" =~ ^[Cc]$ ]] && return 1
 
         if [[ "$ws_choice" =~ ^[Mm]$ ]]; then
             read -rp "Enter target workspace directory path: " custom_dir
             if [ -z "$custom_dir" ] || [ ! -d "$custom_dir" ]; then
-                log_error "Directory '$custom_dir' does not exist."
+                log_error "Directory '$custom_dir' does not exist." >&2
                 return 1
             fi
             target_dir="$custom_dir"
         elif [[ "$ws_choice" =~ ^[0-9]+$ ]] && (( ws_choice >= 1 && ws_choice <= total )); then
             target_dir="$WORK_DIR/${workspaces[$((ws_choice - 1))]}"
         else
-            log_warn "Invalid selection."
+            log_warn "Invalid selection." >&2
             return 1
         fi
     else
         read -rp "Enter target workspace directory path (or 'c' to cancel): " custom_dir
-        [[ "$custom_dir" =~ ^[Cc]$ ]] && return 0
+        [[ "$custom_dir" =~ ^[Cc]$ ]] && return 1
         if [ -z "$custom_dir" ] || [ ! -d "$custom_dir" ]; then
-            log_error "Directory '$custom_dir' does not exist."
+            log_error "Directory '$custom_dir' does not exist." >&2
             return 1
         fi
         target_dir="$custom_dir"
     fi
 
-    # Prompt for URL
+    echo "$target_dir"
+}
+
+# Resolves .<ext> assets from a GitHub release API URL; outputs "<name>|<url>" line(s).
+resolve_github_release_assets() {
+    local api_url="$1"
+    local ext="$2"
+    local fallback_url="$3"
+    local multi="${4:-false}"
+    local gh_token="${5:-}"
+
+    local release_json
+    release_json=$(github_api_fetch "$api_url" "$gh_token")
+    [ -n "${SCRIPT_GH_TOKEN:-}" ] && gh_token="$SCRIPT_GH_TOKEN"
+
+    if [ -z "$release_json" ]; then
+        if [ -n "$fallback_url" ]; then
+            log_warn "Failed to fetch release info from GitHub API. Falling back to direct URL." >&2
+            echo "$(basename "${fallback_url%%\?*}")|$fallback_url"
+        fi
+        return 0
+    fi
+
+    local -a asset_names=() asset_urls=() asset_api_urls=()
+    if command -v jq >/dev/null 2>&1; then
+        while IFS='|' read -r aname aurl aapi; do
+            [ -n "$aname" ] && [ -n "$aurl" ] || continue
+            asset_names+=("$aname")
+            asset_urls+=("$aurl")
+            asset_api_urls+=("$aapi")
+        done < <(echo "$release_json" | jq -r --arg ext "$ext" '.assets[]? | select(.name | test("\\." + $ext + "$"; "i")) | "\(.name)|\(.browser_download_url)|\(.url)"' 2>/dev/null || true)
+    fi
+
+    if [ ${#asset_names[@]} -eq 0 ]; then
+        while read -r aurl; do
+            [ -n "$aurl" ] || continue
+            asset_names+=("$(basename "$aurl")")
+            asset_urls+=("$aurl")
+            asset_api_urls+=("$aurl")
+        done < <(echo "$release_json" | grep -oE "https://github\.com/[^\"]*\.${ext}" || true)
+    fi
+
+    local total_assets=${#asset_names[@]}
+    if [ "$total_assets" -eq 0 ]; then
+        if [ -n "$fallback_url" ]; then
+            log_warn "No .${ext} asset found in GitHub release metadata. Falling back to direct URL." >&2
+            echo "$(basename "${fallback_url%%\?*}")|$fallback_url"
+        else
+            log_error "No .${ext} assets found in release." >&2
+        fi
+        return 0
+    elif [ "$total_assets" -eq 1 ]; then
+        log_info "Found .${ext} asset in release: ${asset_names[0]}" >&2
+        if [ -n "$gh_token" ] && [ -n "${asset_api_urls[0]}" ] && [[ "${asset_api_urls[0]}" =~ api\.github\.com ]]; then
+            echo "${asset_names[0]}|${asset_api_urls[0]}"
+        else
+            echo "${asset_names[0]}|${asset_urls[0]}"
+        fi
+        return 0
+    fi
+
+    echo "" >&2
+    echo -e "${CYAN}Multiple .${ext} assets found in GitHub release:${NC}" >&2
+    for i in "${!asset_names[@]}"; do
+        printf "  [%2d] %s\n" "$((i + 1))" "${asset_names[$i]}" >&2
+    done
+    echo "" >&2
+
+    local asset_choice=""
+    if [ "$multi" = "true" ]; then
+        if [ -e /dev/tty ]; then
+            read -rp "Select .${ext} asset(s) (e.g. 1 2, 'all', or 'c' to cancel): " asset_choice </dev/tty
+        else
+            read -rp "Select .${ext} asset(s) (e.g. 1 2, 'all', or 'c' to cancel): " asset_choice
+        fi
+        [[ "$asset_choice" =~ ^[Cc]$ ]] && return 0
+        local sel_indices
+        sel_indices=$(parse_selection "$total_assets" "$asset_choice")
+        for sidx in $sel_indices; do
+            local idx=$((sidx - 1))
+            if [ -n "$gh_token" ] && [ -n "${asset_api_urls[$idx]}" ] && [[ "${asset_api_urls[$idx]}" =~ api\.github\.com ]]; then
+                echo "${asset_names[$idx]}|${asset_api_urls[$idx]}"
+            else
+                echo "${asset_names[$idx]}|${asset_urls[$idx]}"
+            fi
+        done
+    else
+        if [ -e /dev/tty ]; then
+            read -rp "Select .${ext} asset to download [1-$total_assets]: " asset_choice </dev/tty
+        else
+            read -rp "Select .${ext} asset to download [1-$total_assets]: " asset_choice
+        fi
+        local sel_idx=0
+        if [[ "$asset_choice" =~ ^[0-9]+$ ]] && (( asset_choice >= 1 && asset_choice <= total_assets )); then
+            sel_idx=$((asset_choice - 1))
+        else
+            log_warn "Invalid selection. Defaulting to first asset." >&2
+        fi
+        if [ -n "$gh_token" ] && [ -n "${asset_api_urls[$sel_idx]}" ] && [[ "${asset_api_urls[$sel_idx]}" =~ api\.github\.com ]]; then
+            echo "${asset_names[$sel_idx]}|${asset_api_urls[$sel_idx]}"
+        else
+            echo "${asset_names[$sel_idx]}|${asset_urls[$sel_idx]}"
+        fi
+    fi
+}
+
+# Resolves .<ext> files from a GitHub tree folder URL; outputs "<name>|<url>" line(s).
+resolve_github_tree_assets() {
+    local gh_owner="$1" gh_repo="$2" gh_branch="$3" gh_path="$4" ext="$5" gh_token="${6:-}"
+    local api_url="https://api.github.com/repos/${gh_owner}/${gh_repo}/contents/${gh_path}?ref=${gh_branch}"
+
+    log_info "Listing .${ext} files from GitHub folder ($gh_owner/$gh_repo/$gh_path)..." >&2
+    local dir_json
+    dir_json=$(github_api_fetch "$api_url" "$gh_token")
+
+    local -a cand_names=() cand_urls=()
+    if [ -n "$dir_json" ] && command -v jq >/dev/null 2>&1; then
+        while IFS='|' read -r fname fdl; do
+            [ -n "$fname" ] && [ -n "$fdl" ] || continue
+            cand_names+=("$fname")
+            cand_urls+=("$fdl")
+        done < <(echo "$dir_json" | jq -r --arg ext "$ext" '.[]? | select(.type=="file" and (.name | test("\\." + $ext + "$"; "i"))) | "\(.name)|\(.download_url)"' 2>/dev/null || true)
+    fi
+
+    if [ ${#cand_names[@]} -eq 0 ]; then
+        log_error "No .${ext} files found in GitHub folder '$gh_path'." >&2
+        return 0
+    fi
+
+    echo "" >&2
+    echo -e "${CYAN}Available .${ext} files in GitHub folder:${NC}" >&2
+    for i in "${!cand_names[@]}"; do
+        printf "  [%2d] %s\n" "$((i + 1))" "${cand_names[$i]}" >&2
+    done
+    echo "" >&2
+
+    local sel_choice=""
+    if [ -e /dev/tty ]; then
+        read -rp "Select .${ext} file(s) to download (e.g. 1 2, 1-3, 'all', or 'c' to cancel): " sel_choice </dev/tty
+    else
+        read -rp "Select .${ext} file(s) to download (e.g. 1 2, 1-3, 'all', or 'c' to cancel): " sel_choice
+    fi
+    [[ "$sel_choice" =~ ^[Cc]$ ]] && return 0
+
+    local sel_indices
+    sel_indices=$(parse_selection "${#cand_names[@]}" "$sel_choice")
+    for sidx in $sel_indices; do
+        echo "${cand_names[$((sidx - 1))]}|${cand_urls[$((sidx - 1))]}"
+    done
+}
+
+# Resolves a direct/blob/tree/release/repo URL into "<name>|<download_url>" line(s).
+resolve_url_targets() {
+    local url_input="$1"
+    local ext="$2"
+    local multi="${3:-false}"
+    local gh_token="${4:-}"
+
+    if [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.+)$ ]]; then
+        url_input="https://raw.githubusercontent.com/${BASH_REMATCH[1]}/${BASH_REMATCH[2]}/${BASH_REMATCH[3]}/${BASH_REMATCH[4]}"
+    fi
+
+    if [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/tree/([^/]+)/(.*)$ ]]; then
+        resolve_github_tree_assets "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]%/}" "$ext" "$gh_token"
+    elif [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/releases/download/([^/]+)/(.+)$ ]]; then
+        if [ -n "$gh_token" ]; then
+            local api_url="https://api.github.com/repos/${BASH_REMATCH[1]}/${BASH_REMATCH[2]}/releases/tags/${BASH_REMATCH[3]}"
+            resolve_github_release_assets "$api_url" "$ext" "$url_input" "$multi" "$gh_token"
+        else
+            echo "$(basename "${url_input%%\?*}")|$url_input"
+        fi
+    elif [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/releases/tag/([^/?#]+) ]]; then
+        local api_url="https://api.github.com/repos/${BASH_REMATCH[1]}/${BASH_REMATCH[2]}/releases/tags/${BASH_REMATCH[3]}"
+        log_info "Querying GitHub API for release tag '${BASH_REMATCH[3]}' (${BASH_REMATCH[1]}/${BASH_REMATCH[2]})..." >&2
+        resolve_github_release_assets "$api_url" "$ext" "$url_input" "$multi" "$gh_token"
+    elif [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/releases(/latest)?/?$ ]] || [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/?$ ]]; then
+        local api_url="https://api.github.com/repos/${BASH_REMATCH[1]}/${BASH_REMATCH[2]}/releases/latest"
+        log_info "Querying GitHub API for latest release (${BASH_REMATCH[1]}/${BASH_REMATCH[2]})..." >&2
+        resolve_github_release_assets "$api_url" "$ext" "$url_input" "$multi" "$gh_token"
+    else
+        local fname
+        fname=$(basename "${url_input%%\?*}")
+        if [[ ! "${fname,,}" =~ \.${ext}$ ]]; then
+            fname="${fname}.${ext}"
+        fi
+        echo "${fname}|${url_input}"
+    fi
+}
+
+download_with_github_retry() {
+    local download_url="$1"
+    local orig_url="$2"
+    local ext="$3"
+    local out_file="$4"
+    local gh_token="${5:-}"
+
+    if download_remote_file "$download_url" "$gh_token" "$out_file" && [ -s "$out_file" ]; then
+        return 0
+    fi
+
+    if [[ "$orig_url" =~ (github\.com|githubusercontent\.com) ]] || [[ "$download_url" =~ (github\.com|githubusercontent\.com) ]]; then
+        if [ -z "$gh_token" ]; then
+            log_warn "Download failed or repository may be private."
+            local input_token
+            input_token=$(prompt_github_token || true)
+            if [ -n "$input_token" ]; then
+                log_info "Retrying download with provided GitHub token..."
+                local resolved_pair
+                resolved_pair=$(resolve_url_targets "$orig_url" "$ext" "false" "$input_token" | head -n 1 || true)
+                local retry_url="${resolved_pair#*|}"
+                [ -z "$retry_url" ] && retry_url="$download_url"
+                if download_remote_file "$retry_url" "$input_token" "$out_file" && [ -s "$out_file" ]; then
+                    return 0
+                fi
+            fi
+        fi
+    fi
+
+    return 1
+}
+
+download_and_unpack_dex() {
+    if ! command -v baksmali >/dev/null 2>&1; then
+        log_error "baksmali is not installed or not in PATH. Please run option 1 (Install Dependencies) first."
+        return 1
+    fi
+
+    local target_dir
+    target_dir=$(select_workspace_dir) || return 0
+    [ -n "$target_dir" ] || return 0
+
     echo ""
-    read -rp "Enter direct DEX URL or GitHub release URL (or 'c' to cancel): " url_input
-    [[ "$url_input" =~ ^[Cc]$ ]] && return 0
+    read -rp "Enter DEX URL(s) (direct/blob, GitHub tree folder, or GitHub release; 'c' to cancel): " url_line
+    [[ "$url_line" =~ ^[Cc]$ ]] && return 0
+    url_line="$(echo "$url_line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 
-    # Trim input
-    url_input="$(echo "$url_input" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
-
-    if [ -z "$url_input" ]; then
+    if [ -z "$url_line" ]; then
         log_error "URL cannot be empty."
         return 1
     fi
 
     local gh_token
     gh_token=$(get_github_token || true)
-    if [ -n "$gh_token" ] && [[ "$url_input" =~ (github\.com|githubusercontent\.com) ]]; then
+    if [ -n "$gh_token" ] && [[ "$url_line" =~ (github\.com|githubusercontent\.com) ]]; then
         log_info "Using GitHub authentication token."
     fi
 
-    # Convert GitHub blob URL to raw URL (e.g. github.com/owner/repo/blob/main/path/file.dex)
-    if [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.+)$ ]]; then
-        local gh_owner="${BASH_REMATCH[1]}"
-        local gh_repo="${BASH_REMATCH[2]}"
-        local gh_branch="${BASH_REMATCH[3]}"
-        local gh_filepath="${BASH_REMATCH[4]}"
-        url_input="https://raw.githubusercontent.com/${gh_owner}/${gh_repo}/${gh_branch}/${gh_filepath}"
-    fi
+    local -a dex_names=() dex_urls=() dex_orig_urls=()
+    local cleaned_urls="${url_line//,/ }"
+    for url_input in $cleaned_urls; do
+        while IFS='|' read -r rname rurl; do
+            [ -n "$rname" ] && [ -n "$rurl" ] || continue
+            dex_names+=("$rname")
+            dex_urls+=("$rurl")
+            dex_orig_urls+=("$url_input")
+        done < <(resolve_url_targets "$url_input" "dex" "true" "$gh_token")
+        [ -n "${SCRIPT_GH_TOKEN:-}" ] && gh_token="$SCRIPT_GH_TOKEN"
+    done
 
-    local download_url="$url_input"
-
-    # Check if URL is a GitHub release page/repo (and not already a direct asset download link)
-    if [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/releases/download/([^/]+)/(.+)$ ]]; then
-        local gh_owner="${BASH_REMATCH[1]}"
-        local gh_repo="${BASH_REMATCH[2]}"
-        local gh_tag="${BASH_REMATCH[3]}"
-        local gh_asset="${BASH_REMATCH[4]}"
-        if [ -n "$gh_token" ]; then
-            local api_url="https://api.github.com/repos/${gh_owner}/${gh_repo}/releases/tags/${gh_tag}"
-            download_url=$(resolve_github_release_dex_url "$api_url" "$url_input" "$gh_token")
-        else
-            download_url="$url_input"
-        fi
-    elif [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/releases/tag/([^/?#]+) ]]; then
-        local gh_owner="${BASH_REMATCH[1]}"
-        local gh_repo="${BASH_REMATCH[2]}"
-        local gh_tag="${BASH_REMATCH[3]}"
-        local api_url="https://api.github.com/repos/${gh_owner}/${gh_repo}/releases/tags/${gh_tag}"
-        log_info "Querying GitHub API for release tag '$gh_tag' ($gh_owner/$gh_repo)..."
-        download_url=$(resolve_github_release_dex_url "$api_url" "$url_input" "$gh_token")
-    elif [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/releases(/latest)?/?$ ]] || [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/?$ ]]; then
-        local gh_owner="${BASH_REMATCH[1]}"
-        local gh_repo="${BASH_REMATCH[2]}"
-        local api_url="https://api.github.com/repos/${gh_owner}/${gh_repo}/releases/latest"
-        log_info "Querying GitHub API for latest release ($gh_owner/$gh_repo)..."
-        download_url=$(resolve_github_release_dex_url "$api_url" "$url_input" "$gh_token")
-    fi
-
-    if [ -z "$download_url" ]; then
-        log_error "Could not resolve download URL."
+    if [ ${#dex_urls[@]} -eq 0 ]; then
+        log_error "Could not resolve any DEX download URL."
         return 1
     fi
 
-    local tmp_dex
-    tmp_dex=$(mktemp 2>/dev/null || echo "$WORK_DIR/.tmp_download_$$.dex")
+    local -a tmp_dexes=()
+    for i in "${!dex_urls[@]}"; do
+        local download_url="${dex_urls[$i]}"
+        local orig_url="${dex_orig_urls[$i]}"
+        local tmp_dex
+        tmp_dex=$(mktemp 2>/dev/null || echo "$WORK_DIR/.tmp_download_$$_${i}.dex")
 
-    download_dex_file() {
-        local target_url="$1"
-        local token="$2"
-        local out_target="$3"
-
-        local -a curl_cmd=(curl -fL --progress-bar -H "User-Agent: bash-URT")
-        if [ -n "$token" ]; then
-            if [[ "$target_url" =~ api\.github\.com/.*/releases/assets/ ]]; then
-                curl_cmd+=(-H "Authorization: Bearer $token" -H "Accept: application/octet-stream")
-            elif [[ "$target_url" =~ raw\.githubusercontent\.com ]] || [[ "$target_url" =~ github\.com ]]; then
-                curl_cmd+=(-H "Authorization: token $token")
-            fi
+        log_info "Downloading ${dex_names[$i]} from: $download_url"
+        if ! download_with_github_retry "$download_url" "$orig_url" "dex" "$tmp_dex" "$gh_token"; then
+            log_error "Failed to download ${dex_names[$i]} from '$download_url'."
+            rm -f "$tmp_dex" "${tmp_dexes[@]}"
+            return 1
         fi
-
-        "${curl_cmd[@]}" -o "$out_target" "$target_url"
-    }
-
-    log_info "Downloading DEX from: $download_url"
-    local dl_ok=false
-    if download_dex_file "$download_url" "$gh_token" "$tmp_dex" && [ -s "$tmp_dex" ]; then
-        dl_ok=true
-    fi
-
-    # If download failed and it's a GitHub URL without token, prompt for token and retry
-    if [ "$dl_ok" = false ] && [[ "$url_input" =~ (github\.com|githubusercontent\.com) ]]; then
-        log_warn "Download failed or repository may be private."
-        echo ""
-        local input_token=""
-        if [ -e /dev/tty ]; then
-            read -rp "Enter GitHub Personal Access Token (PAT) [or 'c' to cancel]: " input_token </dev/tty
-        else
-            read -rp "Enter GitHub Personal Access Token (PAT) [or 'c' to cancel]: " input_token
-        fi
-        [[ "$input_token" =~ ^[Cc]$ ]] && { rm -f "$tmp_dex"; return 1; }
-
-        input_token="$(echo "$input_token" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
-        if [ -n "$input_token" ]; then
-            gh_token="$input_token"
-            SCRIPT_GH_TOKEN="$input_token"
-            log_info "Retrying download with provided GitHub token..."
-
-            # Re-resolve release URL if applicable
-            if [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/releases/download/([^/]+)/ ]]; then
-                local gh_owner="${BASH_REMATCH[1]}"
-                local gh_repo="${BASH_REMATCH[2]}"
-                local gh_tag="${BASH_REMATCH[3]}"
-                local api_url="https://api.github.com/repos/${gh_owner}/${gh_repo}/releases/tags/${gh_tag}"
-                download_url=$(resolve_github_release_dex_url "$api_url" "$url_input" "$gh_token")
-            elif [[ "$url_input" =~ ^https?://github\.com/([^/]+)/([^/]+)/releases/tag/([^/?#]+) ]]; then
-                local gh_owner="${BASH_REMATCH[1]}"
-                local gh_repo="${BASH_REMATCH[2]}"
-                local gh_tag="${BASH_REMATCH[3]}"
-                local api_url="https://api.github.com/repos/${gh_owner}/${gh_repo}/releases/tags/${gh_tag}"
-                download_url=$(resolve_github_release_dex_url "$api_url" "$url_input" "$gh_token")
-            elif [[ "$url_input" =~ releases ]]; then
-                if [[ "$url_input" =~ github\.com/([^/]+)/([^/]+) ]]; then
-                    local gh_owner="${BASH_REMATCH[1]}"
-                    local gh_repo="${BASH_REMATCH[2]}"
-                    local api_url="https://api.github.com/repos/${gh_owner}/${gh_repo}/releases/latest"
-                    download_url=$(resolve_github_release_dex_url "$api_url" "$url_input" "$gh_token")
-                fi
-            fi
-
-            if download_dex_file "$download_url" "$gh_token" "$tmp_dex" && [ -s "$tmp_dex" ]; then
-                dl_ok=true
-            fi
-        fi
-    fi
-
-    if [ "$dl_ok" = false ] || [ ! -s "$tmp_dex" ]; then
-        log_error "Failed to download DEX from '$download_url'."
-        rm -f "$tmp_dex"
-        return 1
-    fi
+        [ -n "${SCRIPT_GH_TOKEN:-}" ] && gh_token="$SCRIPT_GH_TOKEN"
+        tmp_dexes+=("$tmp_dex")
+    done
 
     # Check existing smali structure to offer choice: new smali_classes vs merge into last smali_classes
     local last_idx
     last_idx=$(get_last_smali_index "$target_dir")
-    local next_idx
-    next_idx=$(get_next_smali_index "$target_dir")
 
     local unpack_mode="new"
     if [ "$last_idx" -gt 0 ]; then
         local last_folder="smali_classes"
         [ "$last_idx" -gt 1 ] && last_folder="smali_classes${last_idx}"
-        local new_folder="smali_classes${next_idx}"
+        local next_idx_preview
+        next_idx_preview=$(get_next_smali_index "$target_dir")
+        local new_folder="smali_classes${next_idx_preview}"
 
         echo ""
         echo -e "${CYAN}Choose unpack destination in '$(basename "$target_dir")':${NC}"
-        echo "  [1] Unpack as new smali folder ($new_folder) [Default]"
+        echo "  [1] Unpack into 1 new smali folder ($new_folder) [Default]"
         echo "  [2] Merge into last existing smali folder ($last_folder)"
         echo ""
         local dest_choice=""
@@ -1347,7 +1450,7 @@ download_and_unpack_dex() {
         else
             read -rp "Select option [1-2, default 1, or 'c' to cancel]: " dest_choice
         fi
-        [[ "$dest_choice" =~ ^[Cc]$ ]] && { rm -f "$tmp_dex"; return 0; }
+        [[ "$dest_choice" =~ ^[Cc]$ ]] && { rm -f "${tmp_dexes[@]}"; return 0; }
 
         if [ "$dest_choice" = "2" ]; then
             unpack_mode="merge"
@@ -1358,39 +1461,39 @@ download_and_unpack_dex() {
 
     if [ "$unpack_mode" = "merge" ]; then
         local target_folder="smali_classes"
-        local target_dex="classes.dex"
         if [ "$last_idx" -gt 1 ]; then
             target_folder="smali_classes${last_idx}"
-            target_dex="classes${last_idx}.dex"
         fi
-
         local dest_smali_dir="$target_dir/$target_folder"
 
-        log_info "Target destination: Merge into $target_folder in $(basename "$target_dir")"
-        log_info "Disassembling downloaded DEX into temporary folder (API target: $API_LEVEL)..."
+        for tmp_dex in "${tmp_dexes[@]}"; do
+            log_info "Target destination: Merge into $target_folder in $(basename "$target_dir")"
+            log_info "Disassembling downloaded DEX into temporary folder (API target: $API_LEVEL)..."
 
-        local tmp_disasm_dir
-        tmp_disasm_dir=$(mktemp -d 2>/dev/null || echo "$WORK_DIR/.tmp_disasm_$$")
-        rm -rf "$tmp_disasm_dir" && mkdir -p "$tmp_disasm_dir"
+            local tmp_disasm_dir
+            tmp_disasm_dir=$(mktemp -d 2>/dev/null || echo "$WORK_DIR/.tmp_disasm_$$")
+            rm -rf "$tmp_disasm_dir" && mkdir -p "$tmp_disasm_dir"
 
-        if ! baksmali d --api "$API_LEVEL" "$tmp_dex" -o "$tmp_disasm_dir"; then
-            log_error "baksmali failed to disassemble downloaded DEX."
+            if ! baksmali d --api "$API_LEVEL" "$tmp_dex" -o "$tmp_disasm_dir"; then
+                log_error "baksmali failed to disassemble downloaded DEX."
+                rm -rf "$tmp_disasm_dir" "${tmp_dexes[@]}"
+                return 1
+            fi
+
+            log_info "Moving unpacked smali files into $target_folder..."
+            mkdir -p "$dest_smali_dir"
+            (cd "$tmp_disasm_dir" && cp -rf . "$dest_smali_dir"/ ) 2>/dev/null || cp -rf "$tmp_disasm_dir"/* "$dest_smali_dir"/ 2>/dev/null || true
             rm -rf "$tmp_disasm_dir" "$tmp_dex"
-            return 1
-        fi
 
-        log_info "Moving unpacked smali files into $target_folder..."
-        mkdir -p "$dest_smali_dir"
-        (cd "$tmp_disasm_dir" && cp -rf . "$dest_smali_dir"/ ) 2>/dev/null || cp -rf "$tmp_disasm_dir"/* "$dest_smali_dir"/ 2>/dev/null || true
-        rm -rf "$tmp_disasm_dir" "$tmp_dex"
-
-        log_success "Successfully moved / merged downloaded DEX into $target_folder in $(basename "$target_dir")"
+            log_success "Successfully moved / merged downloaded DEX into $target_folder in $(basename "$target_dir")"
+        done
         return 0
     fi
 
-    # Unpack as new smali folder
-    local folder_name
-    local dex_name
+    # Unpack all downloaded DEX(s) into 1 new smali folder
+    local next_idx
+    next_idx=$(get_next_smali_index "$target_dir")
+    local folder_name dex_name
     if [ "$next_idx" -le 1 ]; then
         folder_name="smali_classes"
         dex_name="classes.dex"
@@ -1402,35 +1505,198 @@ download_and_unpack_dex() {
     local dest_smali_dir="$target_dir/$folder_name"
     local hashes_dir="$target_dir/hashes"
     local input_dir="$target_dir/input"
+    local total_dexes=${#tmp_dexes[@]}
 
     log_info "Target destination: $folder_name ($dex_name) in $(basename "$target_dir")"
-    log_info "Disassembling DEX into $folder_name (API target: $API_LEVEL)..."
+    rm -rf "$dest_smali_dir" && mkdir -p "$dest_smali_dir"
 
-    rm -rf "$dest_smali_dir"
-    if ! baksmali d --api "$API_LEVEL" "$tmp_dex" -o "$dest_smali_dir"; then
-        log_error "baksmali failed to disassemble downloaded DEX."
-        rm -f "$tmp_dex"
+    local idx_dex=0
+    for tmp_dex in "${tmp_dexes[@]}"; do
+        idx_dex=$((idx_dex + 1))
+        log_info "Disassembling DEX ($idx_dex/$total_dexes) into $folder_name (API target: $API_LEVEL)..."
+
+        if [ "$idx_dex" -eq 1 ]; then
+            if ! baksmali d --api "$API_LEVEL" "$tmp_dex" -o "$dest_smali_dir"; then
+                log_error "baksmali failed to disassemble downloaded DEX."
+                rm -f "${tmp_dexes[@]}"
+                return 1
+            fi
+        else
+            local tmp_disasm_dir
+            tmp_disasm_dir=$(mktemp -d 2>/dev/null || echo "$WORK_DIR/.tmp_disasm_$$")
+            rm -rf "$tmp_disasm_dir" && mkdir -p "$tmp_disasm_dir"
+
+            if ! baksmali d --api "$API_LEVEL" "$tmp_dex" -o "$tmp_disasm_dir"; then
+                log_error "baksmali failed to disassemble downloaded DEX."
+                rm -rf "$tmp_disasm_dir" "${tmp_dexes[@]}"
+                return 1
+            fi
+
+            (cd "$tmp_disasm_dir" && cp -rf . "$dest_smali_dir"/ ) 2>/dev/null || cp -rf "$tmp_disasm_dir"/* "$dest_smali_dir"/ 2>/dev/null || true
+            rm -rf "$tmp_disasm_dir"
+        fi
+    done
+
+    if [ "$total_dexes" -eq 1 ]; then
+        # Single DEX: save to input/ and snapshot hashes for selective repack support
+        mkdir -p "$input_dir" "$hashes_dir"
+        cp "${tmp_dexes[0]}" "$input_dir/$dex_name"
+        rm -f "${tmp_dexes[0]}"
+
+        local dex_hash
+        dex_hash=$(calc_sha256 "$input_dir/$dex_name")
+        local hash_file="$hashes_dir/dex_hashes.sha256"
+        if [ -f "$hash_file" ]; then
+            grep -v "^${dex_name}:" "$hash_file" > "${hash_file}.tmp" 2>/dev/null || true
+            mv "${hash_file}.tmp" "$hash_file"
+        fi
+        echo "${dex_name}:${dex_hash}" >> "$hash_file"
+
+        save_smali_snapshot "$dest_smali_dir" "$hashes_dir/snapshot_${folder_name}.sha256"
+        log_success "Successfully unpacked DEX as $folder_name in $(basename "$target_dir")"
+        log_info "Cached DEX saved to: $input_dir/$dex_name"
+    else
+        # Multiple DEXs merged into 1 folder: force repack to assemble the combined folder
+        rm -f "${tmp_dexes[@]}" "$input_dir/$dex_name" "$hashes_dir/snapshot_${folder_name}.sha256"
+        log_success "Successfully unpacked $total_dexes DEX files into 1 folder: $folder_name in $(basename "$target_dir")"
+    fi
+}
+
+register_xml_in_public() {
+    local public_xml="$1"
+    local xml_name="$2"
+    [ -f "$public_xml" ] || return 0
+
+    if grep -qE "type=\"xml\"[[:space:]]+name=\"${xml_name}\"|name=\"${xml_name}\"[[:space:]]+type=\"xml\"" "$public_xml" 2>/dev/null; then
+        return 0
+    fi
+
+    local max_hex next_id=""
+    max_hex=$(grep 'type="xml"' "$public_xml" 2>/dev/null | sed -n 's/.*id="0x\([0-9a-fA-F]*\)".*/\1/p' | tr 'A-F' 'a-f' | sort | tail -n 1)
+    if [ -n "$max_hex" ]; then
+        next_id=$(printf '0x%x' $(( 16#$max_hex + 1 )) 2>/dev/null || true)
+    fi
+
+    [ -n "$next_id" ] || return 0
+
+    awk -v nid="$next_id" -v xname="$xml_name" '
+        BEGIN { inserted = 0 }
+        {
+            gsub(/\r/, "")
+            if (!inserted && /<\/resources>/) {
+                printf "  <public id=\"%s\" type=\"xml\" name=\"%s\" />\n", nid, xname
+                inserted = 1
+            }
+            print
+        }
+    ' "$public_xml" > "${public_xml}.tmp" && mv "${public_xml}.tmp" "$public_xml"
+
+    log_info "Registered ${xml_name}.xml in public.xml as ${next_id}"
+}
+
+download_xml_files() {
+    local target_dir
+    target_dir=$(select_workspace_dir) || return 0
+    [ -n "$target_dir" ] || return 0
+
+    local -a xml_dirs=()
+    while IFS= read -r d; do
+        [ -n "$d" ] && xml_dirs+=("$d")
+    done < <(find "$target_dir" -maxdepth 6 -type d -path "*/res/xml" 2>/dev/null | sort)
+
+    if [ ${#xml_dirs[@]} -eq 0 ]; then
+        log_error "No res/xml directory found inside '$target_dir'."
+        log_warn "Unpack the APK with APKEditor XML mode (-t xml) first."
         return 1
     fi
 
-    # Save to input/ and snapshot hashes for selective repack support
-    mkdir -p "$input_dir" "$hashes_dir"
-    cp "$tmp_dex" "$input_dir/$dex_name"
-    rm -f "$tmp_dex"
-
-    local dex_hash
-    dex_hash=$(calc_sha256 "$input_dir/$dex_name")
-    local hash_file="$hashes_dir/dex_hashes.sha256"
-    if [ -f "$hash_file" ]; then
-        grep -v "^${dex_name}:" "$hash_file" > "${hash_file}.tmp" 2>/dev/null || true
-        mv "${hash_file}.tmp" "$hash_file"
+    local res_xml_dir="${xml_dirs[0]}"
+    if [ ${#xml_dirs[@]} -gt 1 ]; then
+        echo ""
+        echo -e "${CYAN}Multiple res/xml directories found:${NC}"
+        for i in "${!xml_dirs[@]}"; do
+            printf "  [%2d] %s\n" "$((i + 1))" "${xml_dirs[$i]}"
+        done
+        echo ""
+        read -rp "Select target res/xml directory [1-${#xml_dirs[@]}, or 'c' to cancel]: " xdir_choice
+        [[ "$xdir_choice" =~ ^[Cc]$ ]] && return 0
+        if [[ "$xdir_choice" =~ ^[0-9]+$ ]] && (( xdir_choice >= 1 && xdir_choice <= ${#xml_dirs[@]} )); then
+            res_xml_dir="${xml_dirs[$((xdir_choice - 1))]}"
+        else
+            log_warn "Invalid selection."
+            return 1
+        fi
     fi
-    echo "${dex_name}:${dex_hash}" >> "$hash_file"
 
-    save_smali_snapshot "$dest_smali_dir" "$hashes_dir/snapshot_${folder_name}.sha256"
+    local res_dir public_xml
+    res_dir=$(dirname "$res_xml_dir")
+    public_xml="$res_dir/values/public.xml"
+    log_info "Target res/xml directory: $res_xml_dir"
 
-    log_success "Successfully unpacked DEX as $folder_name in $(basename "$target_dir")"
-    log_info "Cached DEX saved to: $input_dir/$dex_name"
+    local total_saved=0
+    while true; do
+        echo ""
+        read -rp "Enter XML URL(s) (direct/blob, GitHub tree folder, or GitHub release; 'c' to finish): " url_line
+        url_line="$(echo "$url_line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+        [[ "$url_line" =~ ^[Cc]$ ]] && break
+        [ -z "$url_line" ] && break
+
+        local gh_token
+        gh_token=$(get_github_token || true)
+        if [ -n "$gh_token" ] && [[ "$url_line" =~ (github\.com|githubusercontent\.com) ]]; then
+            log_info "Using GitHub authentication token."
+        fi
+
+        local cleaned_urls="${url_line//,/ }"
+        for url_input in $cleaned_urls; do
+            local -a batch_names=() batch_urls=()
+            while IFS='|' read -r rname rurl; do
+                [ -n "$rname" ] && [ -n "$rurl" ] || continue
+                batch_names+=("$rname")
+                batch_urls+=("$rurl")
+            done < <(resolve_url_targets "$url_input" "xml" "true" "$gh_token")
+            [ -n "${SCRIPT_GH_TOKEN:-}" ] && gh_token="$SCRIPT_GH_TOKEN"
+
+            for i in "${!batch_urls[@]}"; do
+                local xml_name="${batch_names[$i]}"
+                local dl_url="${batch_urls[$i]}"
+                local tmp_xml
+                tmp_xml=$(mktemp 2>/dev/null || echo "$WORK_DIR/.tmp_xml_$$_${i}.xml")
+
+                log_info "Downloading $xml_name from: $dl_url"
+                if ! download_with_github_retry "$dl_url" "$url_input" "xml" "$tmp_xml" "$gh_token"; then
+                    log_error "Failed to download $xml_name."
+                    rm -f "$tmp_xml"
+                    continue
+                fi
+                [ -n "${SCRIPT_GH_TOKEN:-}" ] && gh_token="$SCRIPT_GH_TOKEN"
+
+                if ! grep -q '<' "$tmp_xml" 2>/dev/null; then
+                    log_error "Downloaded file '$xml_name' does not appear to be valid XML."
+                    rm -f "$tmp_xml"
+                    continue
+                fi
+
+                mv "$tmp_xml" "$res_xml_dir/$xml_name"
+                log_success "Saved $xml_name -> $res_xml_dir/$xml_name"
+                if [ -f "$public_xml" ]; then
+                    register_xml_in_public "$public_xml" "${xml_name%.xml}"
+                fi
+                total_saved=$((total_saved + 1))
+            done
+        done
+
+        echo ""
+        read -rp "Download more XML file(s) into res/xml? [y/N]: " more_choice
+        case "$more_choice" in
+            [Yy]|[Yy][Ee][Ss]) ;;
+            *) break ;;
+        esac
+    done
+
+    if [ "$total_saved" -gt 0 ]; then
+        log_success "Added $total_saved XML file(s) to $res_xml_dir."
+    fi
 }
 
 delete_decompiled_folders() {
@@ -1526,13 +1792,14 @@ while true; do
     echo "2. Unpack (.jar / .apk / .dex)"
     echo "3. Repack (Workspace folders)"
     echo "4. Download DEX & Unpack as smali_classes"
-    echo "5. Delete Decompiled Folder(s)"
-    echo "6. Change Working Directory"
-    echo "7. Zip Recompiled Files & Upload to Gofile"
-    echo "8. Set API default"
+    echo "5. Download XML(s) to res/xml"
+    echo "6. Delete Decompiled Folder(s)"
+    echo "7. Change Working Directory"
+    echo "8. Zip Recompiled Files & Upload to Gofile"
+    echo "9. Set API default"
     echo "0. Exit"
     echo "--------------------------------------"
-    read -rp "Select an option [0-8]: " choice || { echo ""; exit 0; }
+    read -rp "Select an option [0-9]: " choice || { echo ""; exit 0; }
     choice="${choice%$'\r'}"
 
     case "$choice" in
@@ -1540,11 +1807,12 @@ while true; do
         2) unpack_files ;;
         3) repack_files ;;
         4) download_and_unpack_dex ;;
-        5) delete_decompiled_folders ;;
-        6) change_working_directory ;;
-        7) zip_and_upload ;;
-        8) set_api_level ;;
+        5) download_xml_files ;;
+        6) delete_decompiled_folders ;;
+        7) change_working_directory ;;
+        8) zip_and_upload ;;
+        9) set_api_level ;;
         0) log_info "Exiting."; exit 0 ;;
-        *) log_warn "Invalid selection. Please enter 0-8." ;;
+        *) log_warn "Invalid selection. Please enter 0-9." ;;
     esac
 done

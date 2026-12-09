@@ -22,6 +22,9 @@
 #     Landroid/security/KeyStore2; -> deleteKey, getKeyEntry (OemPorts10TUtils.onDeleteKey/onGetKeyEntry)
 #     Landroid/security/KeyStoreSecurityLevel; -> generateKey (OemPorts10TUtils.genCertificate)
 #
+#   - Modded Settings Menu (Settings.apk res/):
+#     res/xml/top_level_settings_oplus.xml -> BlackTape Tweaks (com.macan.settings.MacanModsMain)
+#
 # Usage:
 #   ./KO_patch.sh [options] [patches]
 #
@@ -37,7 +40,8 @@
 #   --gphotos-unlimited, -gp 2. Google Photos Unlimited (framework.jar)
 #   --secure-flag, -sf       3. Disable Secure Flag (services.jar)
 #   --ota-update, -ou        4. OTA Update Availability (settings.apk)
-#   --speed-interval, -si    5. Network Speed Interval (systemui.apk)
+#   --modded-menu, -mm       5. Modded Settings Menu (settings.apk res/)
+#   --speed-interval, -si    6. Network Speed Interval (systemui.apk)
 #   --dsv                    Run dsv_patch.sh (framework + services)
 #   --dsv-lite               Run dsv_patch_lite.sh (framework + services)
 #
@@ -165,7 +169,7 @@ find_candidate_dirs() {
     case "$target_type" in
         framework) name_pat="[Ff]ramework"; sig_file="ActivityThread.smali" ;;
         services)  name_pat="[Ss]ervice";   sig_file="WindowState.smali" ;;
-        settings)  name_pat="[Ss]etting";   sig_file="OtaUpdateController.smali" ;;
+        settings)  name_pat="[Ss]etting";   sig_file="OtaUpdateController.smali"; alt_sig="top_level_settings_oplus.xml" ;;
         systemui)  name_pat="[Ss]ystem[Uu][Ii]"; sig_file="OplusNetworkSpeedControllerExImpl.smali" ;;
     esac
 
@@ -179,7 +183,7 @@ find_candidate_dirs() {
     done < <(
         find "$base_wd" -mindepth 1 -maxdepth 5 -type d \( \
             -name ".git" -prune -o \
-            \( -name "smali" -o -name "smali_classes*" -o -name "classes" -o -name "classes[0-9]*" \) -prune -print \
+            \( -name "smali" -o -name "smali_classes*" -o -name "classes" -o -name "classes[0-9]*" -o -name "apkeditor" -o -name "res" \) -prune -print \
         \) 2>/dev/null | while IFS= read -r smali_d; do
             dirname "$smali_d"
         done | sort -u
@@ -193,6 +197,8 @@ find_candidate_dirs() {
             continue
         fi
         if [[ -n "$sig_file" && -n "$(find_smali "$dir" "$sig_file")" ]]; then
+            echo "$dir"
+        elif [[ -n "${alt_sig:-}" && -n "$(find_smali "$dir" "$alt_sig")" ]]; then
             echo "$dir"
         fi
     done | sort -u
@@ -663,6 +669,113 @@ apply_ota_update_patch() {
     ' "$f_ota" > "${f_ota}.tmp" && mv "${f_ota}.tmp" "$f_ota"
 
     log_ok "Patched getAvailabilityStatus in $(basename "$f_ota")"
+    ((PATCHED_COUNT++))
+    return 0
+}
+
+# =============================================================================
+# PATCH: Modded Settings Menu (Settings.apk res/)
+# Adds BlackTape Tweaks (com.macan.settings.MacanModsMain) entry to
+# res/xml/top_level_settings_oplus.xml
+# =============================================================================
+apply_modded_settings_menu_patch() {
+    local settings_dir="$1"
+    log_info "--- Applying Patch: Modded Settings Menu (Settings.apk res/) ---"
+
+    local f_top
+    f_top=$(find "$settings_dir" -type f -path "*/res/xml/top_level_settings_oplus.xml" -print -quit 2>/dev/null)
+    if [[ -z "$f_top" ]]; then
+        log_skip "res/xml/top_level_settings_oplus.xml not found in Settings (unpack Settings.apk with APKEditor -t xml first)."
+        ((SKIPPED_COUNT++))
+        return 1
+    fi
+
+    log_info "Processing $(basename "$f_top")..."
+
+    if grep -qF "com.macan.settings.MacanModsMain" "$f_top" 2>/dev/null; then
+        if [[ "$FORCE_PATCH" -ne 1 ]]; then
+            log_already_patched "$(basename "$f_top") -> BlackTape Tweaks menu"
+            ((ALREADY_COUNT++))
+            return 0
+        fi
+        log_info "Force re-patching $(basename "$f_top") -> BlackTape Tweaks menu..."
+        awk '
+            BEGIN { buf = ""; in_cat = 0 }
+            {
+                gsub(/\r/, "")
+                if (/<com\.oplus\.settings\.widget\.preference\.SettingsPreferenceCategory([[:space:]>]|$)/) {
+                    in_cat = 1
+                    buf = $0 "\n"
+                    next
+                }
+                if (in_cat) {
+                    buf = buf $0 "\n"
+                    if (/<\/com\.oplus\.settings\.widget\.preference\.SettingsPreferenceCategory>/) {
+                        if (index(buf, "com.macan.settings.MacanModsMain") == 0) {
+                            printf "%s", buf
+                        }
+                        in_cat = 0
+                        buf = ""
+                    }
+                    next
+                }
+                print
+            }
+            END { if (in_cat && buf != "") printf "%s", buf }
+        ' "$f_top" > "${f_top}.tmp" && mv "${f_top}.tmp" "$f_top"
+    fi
+
+    local menu_block
+    menu_block='  <com.oplus.settings.widget.preference.SettingsPreferenceCategory android:key="">
+    <com.oplus.settings.widget.preference.SettingsSimpleJumpPreference android:icon="@drawable/settings_system_breeno_ic"
+                          android:title="BlackTape Tweaks"
+                          android:fragment="com.macan.settings.MacanModsMain" />
+  </com.oplus.settings.widget.preference.SettingsPreferenceCategory>'
+
+    local inserted="no"
+    if grep -qF "<com.oplus.settings.widget.preference.SettingsPreferenceFooter" "$f_top" 2>/dev/null; then
+        if MENU_BLK="$menu_block" awk '
+            BEGIN { done = 0 }
+            {
+                gsub(/\r/, "")
+                if (!done && /<com\.oplus\.settings\.widget\.preference\.SettingsPreferenceFooter([[:space:]>\/]|$)/) {
+                    print ENVIRON["MENU_BLK"]
+                    done = 1
+                }
+                print
+            }
+            END { if (!done) exit 2 }
+        ' "$f_top" > "${f_top}.tmp" && mv "${f_top}.tmp" "$f_top"; then
+            inserted="yes"
+        else
+            rm -f "${f_top}.tmp"
+        fi
+    elif grep -qE "</(androidx\.preference\.)?PreferenceScreen>" "$f_top" 2>/dev/null; then
+        if MENU_BLK="$menu_block" awk '
+            BEGIN { done = 0 }
+            {
+                gsub(/\r/, "")
+                if (!done && /<\/(androidx\.preference\.)?PreferenceScreen>/) {
+                    print ENVIRON["MENU_BLK"]
+                    done = 1
+                }
+                print
+            }
+            END { if (!done) exit 2 }
+        ' "$f_top" > "${f_top}.tmp" && mv "${f_top}.tmp" "$f_top"; then
+            inserted="yes"
+        else
+            rm -f "${f_top}.tmp"
+        fi
+    fi
+
+    if [[ "$inserted" != "yes" ]] || ! grep -qF "com.macan.settings.MacanModsMain" "$f_top" 2>/dev/null; then
+        log_skip "Could not find insertion anchor in $(basename "$f_top")."
+        ((SKIPPED_COUNT++))
+        return 1
+    fi
+
+    log_ok "Patched Modded Settings Menu in $(basename "$f_top")"
     ((PATCHED_COUNT++))
     return 0
 }
@@ -1602,7 +1715,7 @@ apply_pif_patch() {
 # Alphabetical order: Framework (F) -> Services (Se) -> Settings (Set) -> SystemUI (Sy)
 # =============================================================================
 execute_patches() {
-    local do_sec="$1" do_ota="$2" do_speed="$3" do_gphotos="${4:-false}" do_pif="${5:-false}"
+    local do_sec="$1" do_ota="$2" do_speed="$3" do_gphotos="${4:-false}" do_pif="${5:-false}" do_mod_menu="${6:-false}"
 
     reset_stats
 
@@ -1617,19 +1730,21 @@ execute_patches() {
     log_info "Force Re-patch      : $([ "$FORCE_PATCH" -eq 1 ] && echo "YES" || echo "NO")"
     echo ""
     echo "Selected Patches to Run:"
-    [[ "$do_pif" == "true" ]]     && echo "  [x] 1. Play Integrity Fix (framework.jar)"
-    [[ "$do_gphotos" == "true" ]] && echo "  [x] 2. Google Photos Unlimited (framework.jar)"
-    [[ "$do_sec" == "true" ]]     && echo "  [x] 3. Disable Secure Flag (services.jar)"
-    [[ "$do_ota" == "true" ]]     && echo "  [x] 4. OTA Update Availability (settings.apk)"
-    [[ "$do_speed" == "true" ]]   && echo "  [x] 5. Network Speed Interval (systemui.apk)"
+    [[ "$do_pif" == "true" ]]      && echo "  [x] 1. Play Integrity Fix (framework.jar)"
+    [[ "$do_gphotos" == "true" ]]  && echo "  [x] 2. Google Photos Unlimited (framework.jar)"
+    [[ "$do_sec" == "true" ]]      && echo "  [x] 3. Disable Secure Flag (services.jar)"
+    [[ "$do_ota" == "true" ]]      && echo "  [x] 4. OTA Update Availability (settings.apk)"
+    [[ "$do_mod_menu" == "true" ]] && echo "  [x] 5. Modded Settings Menu (settings.apk res/)"
+    [[ "$do_speed" == "true" ]]    && echo "  [x] 6. Network Speed Interval (systemui.apk)"
     echo "============================================================"
     echo ""
 
-    [[ "$do_pif" == "true" ]]     && apply_pif_patch "$FRAMEWORK_DIR"
-    [[ "$do_gphotos" == "true" ]] && apply_gphotos_unlimited_patch "$FRAMEWORK_DIR"
-    [[ "$do_sec" == "true" ]]     && apply_disable_secure_flag_patch "$SERVICES_DIR"
-    [[ "$do_ota" == "true" ]]     && apply_ota_update_patch "$SETTINGS_DIR"
-    [[ "$do_speed" == "true" ]]   && apply_speed_interval_patch "$SYSTEMUI_DIR"
+    [[ "$do_pif" == "true" ]]      && apply_pif_patch "$FRAMEWORK_DIR"
+    [[ "$do_gphotos" == "true" ]]  && apply_gphotos_unlimited_patch "$FRAMEWORK_DIR"
+    [[ "$do_sec" == "true" ]]      && apply_disable_secure_flag_patch "$SERVICES_DIR"
+    [[ "$do_ota" == "true" ]]      && apply_ota_update_patch "$SETTINGS_DIR"
+    [[ "$do_mod_menu" == "true" ]] && apply_modded_settings_menu_patch "$SETTINGS_DIR"
+    [[ "$do_speed" == "true" ]]    && apply_speed_interval_patch "$SYSTEMUI_DIR"
 
     echo ""
     echo "============================================================"
@@ -1682,7 +1797,8 @@ Patch Selection:
   --gphotos-unlimited, -gp 2. Google Photos Unlimited (framework.jar)
   --secure-flag, -sf       3. Disable Secure Flag (services.jar)
   --ota-update, -ou        4. OTA Update Availability (settings.apk)
-  --speed-interval, -si    5. Network Speed Interval (systemui.apk)
+  --modded-menu, -mm       5. Modded Settings Menu (settings.apk res/)
+  --speed-interval, -si    6. Network Speed Interval (systemui.apk)
   --dsv                    Run dsv_patch.sh (framework + services)
   --dsv-lite               Run dsv_patch_lite.sh (framework + services)
 
@@ -1788,6 +1904,7 @@ SYSTEMUI_DIR=""
 WORK_DIR="."
 DO_SECURE_FLAG=false
 DO_OTA_UPDATE=false
+DO_MODDED_MENU=false
 DO_SPEED_INTERVAL=false
 DO_GPHOTOS=false
 DO_PIF=false
@@ -1806,6 +1923,7 @@ while [[ $# -gt 0 ]]; do
         --work-dir|-w)               WORK_DIR="$2";            shift 2 ;;
         --secure-flag|-sf)           DO_SECURE_FLAG=true;      CLI_MODE=true; shift 1 ;;
         --ota-update|-ou)            DO_OTA_UPDATE=true;       CLI_MODE=true; shift 1 ;;
+        --modded-menu|-mm)           DO_MODDED_MENU=true;      CLI_MODE=true; shift 1 ;;
         --speed-interval|-si)        DO_SPEED_INTERVAL=true;   CLI_MODE=true; shift 1 ;;
         --gphotos-unlimited|--gphotos|-gp) DO_GPHOTOS=true;    CLI_MODE=true; shift 1 ;;
         --pif|-pf)                   DO_PIF=true;              CLI_MODE=true; shift 1 ;;
@@ -1820,21 +1938,21 @@ done
 
 # If CLI mode with flags, validate and run non-interactively
 if [[ "$CLI_MODE" == "true" && "$FORCE_INTERACTIVE" == "false" ]]; then
-    if [[ "$DO_SECURE_FLAG" == "false" && "$DO_OTA_UPDATE" == "false" && "$DO_SPEED_INTERVAL" == "false" && "$DO_GPHOTOS" == "false" && "$DO_PIF" == "false" && "$DO_DSV" == "false" && "$DO_DSV_LITE" == "false" ]]; then
+    if [[ "$DO_SECURE_FLAG" == "false" && "$DO_OTA_UPDATE" == "false" && "$DO_MODDED_MENU" == "false" && "$DO_SPEED_INTERVAL" == "false" && "$DO_GPHOTOS" == "false" && "$DO_PIF" == "false" && "$DO_DSV" == "false" && "$DO_DSV_LITE" == "false" ]]; then
         [[ -n "$FRAMEWORK_DIR" ]] && { DO_GPHOTOS=true; DO_PIF=true; }
         [[ -n "$SERVICES_DIR" ]]  && DO_SECURE_FLAG=true
-        [[ -n "$SETTINGS_DIR" ]]  && DO_OTA_UPDATE=true
+        [[ -n "$SETTINGS_DIR" ]]  && { DO_OTA_UPDATE=true; DO_MODDED_MENU=true; }
         [[ -n "$SYSTEMUI_DIR" ]]  && DO_SPEED_INTERVAL=true
     fi
 
     # Validation in alphabetical order: Framework -> Services -> Settings -> SystemUI
     [[ "$DO_GPHOTOS" == "true" || "$DO_PIF" == "true" || "$DO_DSV" == "true" || "$DO_DSV_LITE" == "true" ]] && validate_cli_dir "$FRAMEWORK_DIR" "Framework" "--framework"
     [[ "$DO_SECURE_FLAG" == "true" || "$DO_DSV" == "true" || "$DO_DSV_LITE" == "true" ]] && validate_cli_dir "$SERVICES_DIR"  "Services"  "--services"
-    [[ "$DO_OTA_UPDATE" == "true" ]]     && validate_cli_dir "$SETTINGS_DIR"  "Settings"  "--settings"
+    [[ "$DO_OTA_UPDATE" == "true" || "$DO_MODDED_MENU" == "true" ]] && validate_cli_dir "$SETTINGS_DIR"  "Settings"  "--settings"
     [[ "$DO_SPEED_INTERVAL" == "true" ]] && validate_cli_dir "$SYSTEMUI_DIR"  "SystemUI"  "--systemui"
 
-    if [[ "$DO_SECURE_FLAG" == "true" || "$DO_OTA_UPDATE" == "true" || "$DO_SPEED_INTERVAL" == "true" || "$DO_GPHOTOS" == "true" || "$DO_PIF" == "true" ]]; then
-        execute_patches "$DO_SECURE_FLAG" "$DO_OTA_UPDATE" "$DO_SPEED_INTERVAL" "$DO_GPHOTOS" "$DO_PIF"
+    if [[ "$DO_SECURE_FLAG" == "true" || "$DO_OTA_UPDATE" == "true" || "$DO_MODDED_MENU" == "true" || "$DO_SPEED_INTERVAL" == "true" || "$DO_GPHOTOS" == "true" || "$DO_PIF" == "true" ]]; then
+        execute_patches "$DO_SECURE_FLAG" "$DO_OTA_UPDATE" "$DO_SPEED_INTERVAL" "$DO_GPHOTOS" "$DO_PIF" "$DO_MODDED_MENU"
     fi
     [[ "$DO_DSV" == "true" ]]      && { run_dsv_patcher "dsv_patch.sh" || exit 1; }
     [[ "$DO_DSV_LITE" == "true" ]] && { run_dsv_patcher "dsv_patch_lite.sh" || exit 1; }
@@ -1857,35 +1975,39 @@ while true; do
     echo "3. Google Photos Unlimited (framework.jar)"
     echo "4. Disable Secure Flag (services.jar)"
     echo "5. OTA Update Availability (settings.apk)"
-    echo "6. Network Speed Interval (systemui.apk)"
-    echo "7. Custom Patch Selection (e.g. 1 3, 1-6, all)"
-    echo "8. Toggle Force Re-patch (Current: $([ "$FORCE_PATCH" -eq 1 ] && echo "ON" || echo "OFF"))"
-    echo "9. Change Working Directory"
+    echo "6. Modded Settings Menu (settings.apk res/)"
+    echo "7. Network Speed Interval (systemui.apk)"
+    echo "8. Custom Patch Selection (e.g. 1 3, 1-7, all)"
+    echo "9. Toggle Force Re-patch (Current: $([ "$FORCE_PATCH" -eq 1 ] && echo "ON" || echo "OFF"))"
+    echo "10. Change Working Directory"
     echo "0. Exit"
     echo "------------------------------------------------------------"
-    read -rp "Select an option [0-9]: " main_choice || { echo ""; exit 0; }
+    read -rp "Select an option [0-10]: " main_choice || { echo ""; exit 0; }
     main_choice="${main_choice%$'\r'}"
 
     case "$main_choice" in
         1)
-            prompt_for_targets true false false false && execute_patches false false false false true
+            prompt_for_targets true false false false && execute_patches false false false false true false
             ;;
         2)
             select_and_run_dsv_patcher
             ;;
         3)
-            prompt_for_targets true false false false && execute_patches false false false true false
+            prompt_for_targets true false false false && execute_patches false false false true false false
             ;;
         4)
-            prompt_for_targets false true false false && execute_patches true false false false false
+            prompt_for_targets false true false false && execute_patches true false false false false false
             ;;
         5)
-            prompt_for_targets false false true false && execute_patches false true false false false
+            prompt_for_targets false false true false && execute_patches false true false false false false
             ;;
         6)
-            prompt_for_targets false false false true && execute_patches false false true false false
+            prompt_for_targets false false true false && execute_patches false false false false false true
             ;;
         7)
+            prompt_for_targets false false false true && execute_patches false false true false false false
+            ;;
+        8)
             echo ""
             echo "Available Patches:"
             echo "  [1] Play Integrity Fix (framework.jar)"
@@ -1893,15 +2015,16 @@ while true; do
             echo "  [3] Google Photos Unlimited (framework.jar)"
             echo "  [4] Disable Secure Flag (services.jar)"
             echo "  [5] OTA Update Availability (settings.apk)"
-            echo "  [6] Network Speed Interval (systemui.apk)"
+            echo "  [6] Modded Settings Menu (settings.apk res/)"
+            echo "  [7] Network Speed Interval (systemui.apk)"
             echo ""
-            read -rp "Enter selection (e.g. 1 3, 1-6, all, or 'c' to cancel): " custom_sel || continue
+            read -rp "Enter selection (e.g. 1 3, 1-7, all, or 'c' to cancel): " custom_sel || continue
             custom_sel="${custom_sel%$'\r'}"
             [[ "$custom_sel" =~ ^[Cc]$ ]] && continue
 
-            selected_patches=$(parse_selection 6 "$custom_sel")
-            run_dsv=false run_sec=false run_ota=false run_speed=false run_gphotos=false run_pif=false
-            req_fw=false req_svc=false
+            selected_patches=$(parse_selection 7 "$custom_sel")
+            run_dsv=false run_sec=false run_ota=false run_mod_menu=false run_speed=false run_gphotos=false run_pif=false
+            req_fw=false req_svc=false req_st=false
 
             for p in $selected_patches; do
                 [ "$p" -eq 1 ] && run_pif=true
@@ -1909,10 +2032,11 @@ while true; do
                 [ "$p" -eq 3 ] && run_gphotos=true
                 [ "$p" -eq 4 ] && run_sec=true
                 [ "$p" -eq 5 ] && run_ota=true
-                [ "$p" -eq 6 ] && run_speed=true
+                [ "$p" -eq 6 ] && run_mod_menu=true
+                [ "$p" -eq 7 ] && run_speed=true
             done
 
-            if [ "$run_dsv" = false ] && [ "$run_sec" = false ] && [ "$run_ota" = false ] && [ "$run_speed" = false ] && [ "$run_gphotos" = false ] && [ "$run_pif" = false ]; then
+            if [ "$run_dsv" = false ] && [ "$run_sec" = false ] && [ "$run_ota" = false ] && [ "$run_mod_menu" = false ] && [ "$run_speed" = false ] && [ "$run_gphotos" = false ] && [ "$run_pif" = false ]; then
                 log_warn "No valid patches selected."
                 continue
             fi
@@ -1928,15 +2052,18 @@ while true; do
             if [[ "$run_sec" == "true" ]]; then
                 req_svc=true
             fi
+            if [[ "$run_ota" == "true" || "$run_mod_menu" == "true" ]]; then
+                req_st=true
+            fi
 
-            if prompt_for_targets "$req_fw" "$req_svc" "$run_ota" "$run_speed"; then
+            if prompt_for_targets "$req_fw" "$req_svc" "$req_st" "$run_speed"; then
                 [[ "$run_dsv" == "true" ]] && run_dsv_patcher "$CHOSEN_DSV_SCRIPT"
-                if [[ "$run_sec" == "true" || "$run_ota" == "true" || "$run_speed" == "true" || "$run_gphotos" == "true" || "$run_pif" == "true" ]]; then
-                    execute_patches "$run_sec" "$run_ota" "$run_speed" "$run_gphotos" "$run_pif"
+                if [[ "$run_sec" == "true" || "$run_ota" == "true" || "$run_mod_menu" == "true" || "$run_speed" == "true" || "$run_gphotos" == "true" || "$run_pif" == "true" ]]; then
+                    execute_patches "$run_sec" "$run_ota" "$run_speed" "$run_gphotos" "$run_pif" "$run_mod_menu"
                 fi
             fi
             ;;
-        8)
+        9)
             if [ "$FORCE_PATCH" -eq 1 ]; then
                 FORCE_PATCH=0
                 log_info "Force re-patch mode DISABLED."
@@ -1945,7 +2072,7 @@ while true; do
                 log_warn "Force re-patch mode ENABLED."
             fi
             ;;
-        9)
+        10)
             read -rp "Enter new working directory path [current: $WORK_DIR]: " new_wd
             new_wd="$(echo "$new_wd" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
             new_wd="${new_wd:-.}"
@@ -1963,7 +2090,7 @@ while true; do
             exit 0
             ;;
         *)
-            log_warn "Invalid selection. Please choose 0-9."
+            log_warn "Invalid selection. Please choose 0-10."
             ;;
     esac
 done
