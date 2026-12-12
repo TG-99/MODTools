@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<PreferenceScreen android:title="Battery stats" xmlns:android="http://schemas.android.com/apk/res/android">
+  <com.oplus.settings.widget.preference.SettingsPreferenceCategory>
+    <com.macan.settings.BatteryDynamicPreference android:title="Max Battery Capacity"
+                          android:key="wukong_battery_soh" />
+    <com.macan.settings.BatteryDynamicPreference android:title="Current battery level"
+                          android:key="wukong_battery_level" />
+    <com.macan.settings.BatteryDynamicPreference android:title="Design Capacity"
+                          android:key="wukong_battery_design" />
+    <com.macan.settings.BatteryDynamicPreference android:title="Current Capacity"
+                          android:key="wukong_battery_real_capacity" />
+    <com.macan.settings.BatteryDynamicPreference android:title="Charge Cycles"
+                          android:key="wukong_battery_cycle" />
+    <com.macan.settings.BatteryDynamicPreference android:title="Charging status"
+                          android:key="wukong_battery_status" />
+    <com.macan.settings.BatteryDynamicPreference android:title="Temperature"
+                          android:key="wukong_battery_temp" />
+    <com.macan.settings.BatteryDynamicPreference android:title="Voltage"
+                          android:key="wukong_battery_voltage" />
+    <com.macan.settings.BatteryDynamicPreference android:title="Current rate"
+                          android:key="wukong_battery_current_now" />
+    <com.macan.settings.BatteryDynamicPreference android:title="Battery capacity"
+                          android:key="wukong_battery_power" />
+  </com.oplus.settings.widget.preference.SettingsPreferenceCategory>
+</PreferenceScreen>

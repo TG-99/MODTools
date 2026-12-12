@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<PreferenceScreen android:title="BlackTape Tweaks" xmlns:android="http://schemas.android.com/apk/res/android">
+  <com.oplus.settings.widget.preference.SettingsPreferenceCategory android:persistent="false"
+                        android:title="System"
+                        android:key="mods"
+                        android:order="1">
+    <XdCheckBoxPreference android:title="Update Network Speed Interval"
+                          android:key="status_bar_network_speed_interval"
+                          android:summary="Change status bar network speed interval 4 sec to 1 sec"
+                          android:defaultValue="true" />
+    <XdCheckBoxPreference android:title="Enable Developer Options"
+                          android:key="development_settings_enabled"
+                          android:summary="Enable/Disable developer mode"
+                          android:defaultValue="false"
+                          isProp="false"
+                          storeType="2" />
+  </com.oplus.settings.widget.preference.SettingsPreferenceCategory>
+  <com.oplus.settings.widget.preference.SettingsPreferenceCategory android:persistent="false"
+                        android:title="Miscellaneous"
+                        android:key="mods"
+                        android:order="2">
+    <com.oplus.settings.widget.preference.SettingsSimpleJumpPreference android:title="Battery Stats"
+                          android:summary="View detailed battery statistics"
+                          android:fragment="com.macan.settings.MacanBattery" />
+    <com.oplus.settings.widget.preference.SettingsSimpleJumpPreference android:title="Kaorios Toolbox"
+                          android:summary="Play Integrity fix, Per-app spoofing, Google Photos unlimited, Unlock high-FPS modes in games">
+      <intent android:targetPackage="com.kousei.kaorios"
+              android:action="android.intent.action.MAIN"
+              android:targetClass="com.kousei.kaorios.MainActivity" />
+    </com.oplus.settings.widget.preference.SettingsSimpleJumpPreference>
+  </com.oplus.settings.widget.preference.SettingsPreferenceCategory>
+</PreferenceScreen>
